@@ -130,6 +130,14 @@ Facts for the fun side's learning log (`back/`, desk). Summaries of Shafik's own
 
 3 days → under 5 minutes; 9-month MVP in a 3-person team, approved by Azbil Japan leadership; 100 records per batch / 330 mocked records; 5-month build cycle.
 
+## Singapore on Paper and the channel (Shafik, 2026-12-03)
+
+Shown in the table behind the title block (since v1.7.0).
+
+- Shafik makes paper cut-out videos for his YouTube channel, "Teardown on Paper", which takes apart everyday things.
+- Singapore on Paper is the live table from his MRT video ("The map that grew"): a paper map of Singapore with a timeline from 1925 to 2040. Each video adds places to it; future video ideas (the Merlion, Marina Bay Sands, airports, zoos) stand on it as previews.
+- The MRT video's link: not published yet (Shafik, 2026-12-03).
+
 ## Facts Shafik added later (not on the resume)
 
 - Loves cats and pandas.

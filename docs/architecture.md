@@ -12,7 +12,7 @@ One page, three files, no build step:
 
 | File | Job |
 |---|---|
-| `index.html` | All content and structure: the bar, the opening (the card `#card` lying over About), then Experience, Projects, Lessons learned, Skills and Education, Contact, and the title block footer. The riddle, its Bonus and the fun side were retired in v1.6.0 ([decisions/0006-retire-the-fun-side.md](decisions/0006-retire-the-fun-side.md)). |
+| `index.html` | All content and structure: the bar, the opening (the card `#card` lying over About), then Experience, Projects, Lessons learned, Skills and Education, Contact, and the title block footer with its "Next sheet" row, then `#table-view`, where Singapore on Paper opens. The riddle, its Bonus and the fun side were retired in v1.6.0 ([decisions/0006-retire-the-fun-side.md](decisions/0006-retire-the-fun-side.md)). |
 | `assets/styles.css` | Layout, both themes, the type ramp, the card and the CSS variables the transition drives. Colours and font sizes come from tokens in `:root` and `[data-theme]`. |
 | `assets/main.js` | Behaviour: the card-to-sheet transition (two states: wheel, touch, keys and the button; returning visitors, replay, keyboard), theme toggle, section highlight. |
 | `assets/vendor/` | GSAP 3.15.0 (`gsap.min.js`, `ScrollTrigger.min.js`), self-hosted. Licences and sources in `.claude/skills/THIRD_PARTY.md`. |
@@ -52,6 +52,23 @@ Since v1.2.0, as two states since v1.2.1 ([decisions/0004-card-into-portfolio.md
 ## Phones
 
 Below 900px the bar grows to two rows (name and theme button, then the links in a row that scrolls sideways and fades at the edge only when it overflows). Content pairs become one column. Below 600px the About link leaves the bar (the name links there), the card's dimension marks go, and the theme button shows only its icon.
+
+## Singapore on Paper (the table)
+
+Since v1.7.0 ([decisions/0007-the-table-behind-the-title-block.md](decisions/0007-the-table-behind-the-title-block.md)). The live paper table from the MRT video, opened from the title block.
+
+| File | Job |
+|---|---|
+| `table/src/` | The table's source, copied from video-studio-code (`table/SOURCE.md`): `artifact/live/main.ts` (scene, clock, UI), `facts.ts`, `art-live.ts`, `live.src.html` (its markup and CSS), and the video modules under `remotion/`. `entry.ts` exposes `window.SgTable.mount(root)`. |
+| `tools/build-table.mjs` | `npm run -s table`: checks every event's date against the clock, scopes the CSS under `#table-view`, puts the markup into the bundle, and writes the two built files. |
+| `assets/table/table.js`, `table.css` | Built and committed (638 KB with three.js 0.187.0). Never edited by hand. |
+
+- **Mount.** `mount(root)` inserts the markup once and builds the scene. `start()` and `stop()` run and halt the `requestAnimationFrame` loop; `ready` resolves after the first frame. A `ResizeObserver` on the canvas sizes it; Space only works with focus inside the table.
+- **Layer.** `#table-view` is fixed over the page, laid out at full size but `visibility: hidden` until `.is-open`, so the table can draw unseen.
+- **Loading.** An `IntersectionObserver` on the title block adds `<link rel=prefetch>` for both files (desktop, no Data Saver, no reduced motion). `pointerenter` or `focus` on "Open the table" runs them when idle (`warmTable()`): mount, draw one frame, stop.
+- **Open.** `openTable()` pushes `#table`, locks the page (`html.is-table-open`), makes everything else `inert`, grows `.table-grow` from the title block's box to the viewport (Web Animations, 0.9s), starts the table, and shows the layer once both the grow and the table are ready. Focus goes to "Back to the portfolio". Under reduced motion, or arriving on `#table`, it opens at once and the table's own "Cutting the paper…" shows until it is ready.
+- **Close.** Esc and "Back to the portfolio" go through history (`history.back()` if this visit pushed `#table`), so Back, the button and Esc share one path (`popstate` → `closeTable()`). The layer fades, the panel shrinks back into the title block if it is on screen, the table stops, focus returns to the button. Animations are raced against a timer, so a background tab never leaves the page locked.
+- **Scroll trigger.** The page must have rested at the bottom for 400ms, and the wheel event must start a fresh move (250ms since the last one). Keys (PageDown, ArrowDown, End, Space) the same. Not on phones. The card's own wheel and key handling ignore everything while the table is open.
 
 ## Hosting
 

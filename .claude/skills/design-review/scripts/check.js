@@ -9,6 +9,9 @@
 //   - the card: on the first screen with no bar, the button opens the portfolio, the name lands on the bar's name,
 //     the theme icon lands on the bar's, every visit opens on the card, the replay link, keyboard focus, the theme switches
 //   - the same checks again landing past the card with every project story unfolded
+//   - Singapore on Paper: nothing loads before the title block is near; the button grows a panel and opens the table,
+//     which draws (software WebGL); Esc and Back close it; #table opens it; resting at the bottom then scrolling opens it,
+//     a flick does not; reduced motion and phones; axe, overflow and touch targets on the open table
 //   - the project stories: folded at first, Enter and a click open them, focus ring, Highlights still land
 // Usage: node .claude/skills/design-review/scripts/check.js [--out DIR] [--widths 390,1280] [--themes dark,light]
 // Exit code 1 when any check fails, so it can gate hooks and CI.
@@ -89,7 +92,9 @@ const audit = async (page, phone) => {
   const url = `http://localhost:${server.address().port}/`;
   // Cloud sessions ship one Chromium at this path; Playwright's own download may not match the pinned version.
   const CLOUD_CHROMIUM = "/opt/pw-browsers/chromium";
-  const browser = await chromium.launch(fs.existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM } : {});
+  // Software WebGL (SwiftShader), so Singapore on Paper draws on machines without a GPU.
+  const GL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
+  const browser = await chromium.launch(fs.existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM, args: GL_ARGS } : { args: GL_ARGS });
   // Dark is the site's default theme. Seed each page's saved theme from its colour scheme,
   // so the light runs really are light.
   const newPage = async opts => {
@@ -228,6 +233,115 @@ const audit = async (page, phone) => {
     await sp.waitForTimeout(300);
   }
   await sp.close();
+
+  // Singapore on Paper: the table behind the title block.
+  const tbl = {};
+  const isTableFile = u => /\/assets\/table\//.test(u);
+  const tableOpen = p => p.evaluate(() => document.getElementById("table-view").classList.contains("is-open") && location.hash === "#table");
+  const tableReady = p => p.waitForFunction(() => { const v = document.getElementById("table-view"); return v.classList.contains("is-open") && v.classList.contains("ready"); }, null, { timeout: 90000 }).then(() => true, () => false);
+  const toBottom = p => p.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  // How much the centre of the screen varies: a drawn table is far from flat.
+  const centreSpread = async p => {
+    const png = (await p.screenshot({ clip: { x: 440, y: 250, width: 400, height: 300 } })).toString("base64");
+    return p.evaluate(async src => {
+      const img = new Image(); img.src = "data:image/png;base64," + src; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let s = 0, s2 = 0, n = 0;
+      for (let i = 0; i < d.length; i += 16) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3; s += v; s2 += v * v; n++; }
+      return Math.sqrt(s2 / n - (s / n) ** 2);
+    }, png);
+  };
+  {
+    // Desktop: nothing before intent; the title block in view prefetches; the button grows the panel and opens the table.
+    const tp = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
+    const reqs = [], errs = [];
+    tp.on("request", r => reqs.push(r.url()));
+    tp.on("pageerror", e => errs.push(e.message));
+    tp.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+    await tp.goto(url, { waitUntil: "networkidle" });
+    await tp.waitForTimeout(1500);
+    tbl.nothingOnCard = !reqs.some(isTableFile);
+    await tp.goto(url + "#about", { waitUntil: "networkidle" });
+    await tp.waitForTimeout(1500);
+    tbl.nothingAtTop = !reqs.some(isTableFile);
+    await toBottom(tp);
+    await tp.waitForTimeout(1500);
+    tbl.prefetchNear = reqs.some(u => /table\.js$/.test(u));
+    tbl.doorway = await tp.evaluate(() => !!document.querySelector(".table-open")?.getBoundingClientRect().height);
+    await tp.click(".table-open");
+    await tp.waitForTimeout(300);
+    tbl.grows = await tp.evaluate(() => !!document.querySelector(".table-grow"));
+    tbl.opens = await tableReady(tp) && await tableOpen(tp);
+    await tp.waitForTimeout(1500);
+    tbl.focusBack = await tp.evaluate(() => document.activeElement?.matches("[data-table-close]"));
+    tbl.pageInert = await tp.evaluate(() => document.querySelector("main").inert && document.documentElement.classList.contains("is-table-open"));
+    tbl.drawn = await centreSpread(tp);
+    await tp.screenshot({ path: path.join(OUT, "table-1280.png") });
+    tbl.audit = await audit(tp, false);
+    // Esc closes: rendering stops, focus returns, the hash goes.
+    await tp.keyboard.press("Escape");
+    await tp.waitForTimeout(1600);
+    tbl.escCloses = await tp.evaluate(() => !document.getElementById("table-view").classList.contains("is-open") && !window.__table.running()
+      && location.hash !== "#table" && document.activeElement?.classList.contains("table-open") && !document.querySelector("main").inert
+      && !document.documentElement.classList.contains("is-table-open") && !document.querySelector(".table-grow"));
+    // The browser's Back closes it too.
+    await tp.click(".table-open");
+    tbl.reopens = await tableReady(tp);
+    await tp.goBack();
+    await tp.waitForTimeout(1600);
+    tbl.backCloses = await tp.evaluate(() => !document.getElementById("table-view").classList.contains("is-open") && !window.__table.running());
+    tbl.errors = errs;
+    await tp.close();
+
+    // Arriving on #table: the table at once; "Back to the portfolio" leaves the portfolio, not the site.
+    const dl = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
+    await dl.goto(url + "#table", { waitUntil: "domcontentloaded" });
+    tbl.deepLink = await tableReady(dl);
+    await dl.waitForTimeout(500);
+    await dl.click("[data-table-close]");
+    await dl.waitForTimeout(800);
+    tbl.deepLinkBack = await dl.evaluate(() => location.pathname === "/" && location.hash === "" && !document.getElementById("table-view").classList.contains("is-open")
+      && getComputedStyle(document.querySelector(".bar")).visibility === "visible");
+    await dl.close();
+
+    // Scrolling on past the end: after resting at the bottom, one wheel step opens it; a flick that runs into the bottom does not.
+    const sp2 = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
+    await sp2.goto(url + "#contact", { waitUntil: "networkidle" });
+    await sp2.waitForTimeout(1200);
+    await sp2.mouse.move(640, 400);
+    await sp2.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight - 1500, behavior: "instant" }));
+    for (let i = 0; i < 40; i++) { await sp2.mouse.wheel(0, 120); await sp2.waitForTimeout(25); }   // a long flick, still going at the bottom
+    await sp2.waitForTimeout(100);
+    tbl.flickStays = await sp2.evaluate(() => !document.documentElement.classList.contains("is-table-open"));
+    await sp2.waitForTimeout(700);
+    await sp2.mouse.wheel(0, 60);
+    await sp2.waitForTimeout(300);
+    tbl.restedOpens = await sp2.evaluate(() => document.documentElement.classList.contains("is-table-open"));
+    await sp2.close();
+
+    // Reduced motion: no grow, the table just opens.
+    const rmT = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", reducedMotion: "reduce" });
+    await rmT.goto(url + "#contact", { waitUntil: "networkidle" });
+    await toBottom(rmT);
+    await rmT.evaluate(() => { window.__grew = false; new MutationObserver(() => { if (document.querySelector(".table-grow")) window.__grew = true; }).observe(document.body, { childList: true }); });
+    await rmT.click(".table-open");
+    tbl.reducedOpens = await tableReady(rmT) && !(await rmT.evaluate(() => window.__grew));
+    await rmT.close();
+
+    // Phone: the same button opens it; the table's phone layout passes the audit.
+    const ph = await newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: "dark", hasTouch: true });
+    await ph.goto(url + "#contact", { waitUntil: "networkidle" });
+    await toBottom(ph);
+    await ph.waitForTimeout(500);
+    tbl.phoneNoPrefetch = !(await ph.evaluate(() => performance.getEntriesByType("resource").some(e => /assets\/table\//.test(e.name))));
+    await ph.tap(".table-open");
+    tbl.phoneOpens = await tableReady(ph);
+    await ph.waitForTimeout(1500);
+    await ph.screenshot({ path: path.join(OUT, "table-390.png") });
+    tbl.phoneAudit = await audit(ph, true);
+    await ph.close();
+  }
 
   // Reduced motion: the card, the bar and About show as plain sections, with nothing animating.
   const rm = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", reducedMotion: "reduce" });
@@ -390,16 +504,41 @@ const audit = async (page, phone) => {
     if (!r.replayShowsCard) fails.push(`${t}: "See my card again" should play back to the card and focus its button`);
     if (!r.tabPastCardVisible) fails.push(`${t}: tabbing past the card should show the focused link, not leave it under the card`);
   }
+  if (!tbl.nothingOnCard || !tbl.nothingAtTop) fails.push("table: nothing from assets/table/ may load before the title block is near");
+  if (!tbl.prefetchNear) fails.push("table: with the title block in view on a desktop, table.js should be prefetched");
+  if (!tbl.doorway) fails.push('table: "Open the table" should be in the title block');
+  if (!tbl.grows) fails.push("table: the button should grow a panel out of the title block");
+  if (!tbl.opens) fails.push("table: the button should open the table (#table) and it should become ready");
+  if (!(tbl.drawn > 12)) fails.push(`table: the table is not drawn in the centre of the screen (spread ${tbl.drawn?.toFixed(1)})`);
+  if (!tbl.focusBack) fails.push('table: once open, focus should be on "Back to the portfolio"');
+  if (!tbl.pageInert) fails.push("table: while it is open, the page behind should be inert and locked");
+  if (!tbl.escCloses) fails.push("table: Esc should close it, stop rendering, clear #table, unlock the page and focus the button");
+  if (!tbl.reopens || !tbl.backCloses) fails.push("table: the browser's Back should close it");
+  if (!tbl.deepLink) fails.push("table: arriving on #table should open the table");
+  if (!tbl.deepLinkBack) fails.push('table: from #table, "Back to the portfolio" should show the portfolio and clear the hash');
+  if (!tbl.flickStays) fails.push("table: a flick that runs into the bottom should not open the table");
+  if (!tbl.restedOpens) fails.push("table: after resting at the bottom, one wheel step down should open the table");
+  if (!tbl.reducedOpens) fails.push("table: under reduced motion it should open with no grow");
+  if (!tbl.phoneNoPrefetch) fails.push("table: a phone should not prefetch the table");
+  if (!tbl.phoneOpens) fails.push("table: on a phone the button should open the table");
+  (tbl.errors || []).forEach(e => fails.push(`table: JS error: ${e}`));
+  for (const [name, a] of [["1280", tbl.audit], ["390", tbl.phoneAudit]]) {
+    if (!a) continue;
+    if (a.overflow > 0) fails.push(`table @ ${name}px: horizontal overflow ${a.overflow}px`);
+    a.axe.forEach(v => fails.push(`table @ ${name}px: axe ${v.impact} ${v.id} (${v.help}) at ${v.targets.join(", ")}`));
+    a.smallTargets.forEach(t => fails.push(`table @ ${name}px: touch target "${t.name}" is ${t.w}×${t.h}px (needs 44×44)`));
+  }
   if (!darkByDefault) fails.push("theme: a first-time visitor should get the dark theme, whatever their system setting");
   if (reducedMotion.running > 0) fails.push(`reduced motion: ${reducedMotion.running} animations running`);
 
-  const report = { url: "local", when: new Date().toISOString(), pass: fails.length === 0, fails, darkByDefault, reducedMotion, stories, card, results, cfResults };
+  const report = { url: "local", when: new Date().toISOString(), pass: fails.length === 0, fails, darkByDefault, reducedMotion, stories, table: tbl, card, results, cfResults };
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2));
 
   console.log(`Design check: ${report.pass ? "PASS" : `FAIL (${fails.length})`}`);
   fails.forEach(f => console.log(`  ✗ ${f}`));
   for (const r of results) console.log(`  ${r.theme} @ ${r.width}px: ${r.screens.length} screens, contact sheet ${r.sheet}`);
   console.log(`  Stories open: ${cfResults.length} passes, screenshots .review${path.sep}<theme>-<width>-cf-{about,projects,contact}.png`);
+  console.log(`  Table: screenshots .review${path.sep}table-{1280,390}.png`);
   console.log(`  report: ${path.relative(ROOT, path.join(OUT, "report.json"))}`);
   process.exit(report.pass ? 0 : 1);
 })().catch(e => { console.error(e); server.close(); process.exit(2); });

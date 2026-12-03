@@ -56,6 +56,156 @@
   // The riddle and its Bonus were retired in v1.6.0: forget what returning visitors had saved.
   try { ["bonus", "centrefold", "b1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
+  /* ---------- Singapore on Paper: the table behind the title block ----------
+     The table never leaves the page (decision 0007). Intent loads it: the title block in view on a desktop prefetches
+     the files; hovering or focusing "Open the table" runs them and builds the table, unseen, with one frame drawn.
+     Opening grows a panel in the table's ground colour out of the title block, then the table fades in on that colour.
+     #table in the URL is the open table, so links can point at it and Back closes it. */
+  const tableView = document.getElementById("table-view");
+  const tableBtn = document.querySelector(".table-open");
+  const titleblock = document.querySelector(".titleblock");
+  const tableIsOpen = () => root.classList.contains("is-table-open");
+  const isPhone = window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
+  const saveData = !!navigator.connection?.saveData;
+  const hasGL = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
+  const whenIdle = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
+  let tableFiles = null, table = null, tableState = "closed", pushed = false;
+
+  // The two files, once. Prefetch first (lowest priority), so running them later costs no download.
+  const prefetchTable = () => {
+    if (tableFiles || document.querySelector('link[href^="assets/table/"]')) return;
+    for (const href of ["assets/table/table.css", "assets/table/table.js"]) {
+      const l = document.createElement("link"); l.rel = "prefetch"; l.href = href; document.head.appendChild(l);
+    }
+  };
+  const loadTable = () => tableFiles ||= new Promise((resolve, reject) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "assets/table/table.css";
+    const js = document.createElement("script"); js.src = "assets/table/table.js";
+    js.onload = () => window.SgTable ? resolve(window.SgTable) : reject(new Error("table did not load"));
+    js.onerror = () => { tableFiles = null; reject(new Error("table did not load")); };
+    document.head.append(css, js);
+  });
+  // Build the table and draw its first frame while it is still hidden; stop again unless it opened meanwhile.
+  const warmTable = () => loadTable().then(api => {
+    if (!table) { table = api.mount(tableView); table.start(); table.ready.then(() => { if (tableState === "closed") table.stop(); }); }
+    return table;
+  });
+
+  // Everything but the table leaves the keyboard and screen readers while it is open.
+  const setPageInert = on => [...document.body.children].forEach(el => { if (el !== tableView && el.tagName !== "SCRIPT") el.inert = on; });
+  const growFrom = () => {
+    const r = titleblock.getBoundingClientRect();
+    const g = document.createElement("div");
+    g.className = "table-grow";
+    Object.assign(g.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    document.body.appendChild(g);
+    const full = `translate(${-r.left}px, ${-r.top}px) scale(${window.innerWidth / r.width}, ${window.innerHeight / r.height})`;
+    return { g, full };
+  };
+  const GROW = { duration: 900, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "forwards" };
+  // An animation in a background tab may never finish: never let the page wait on one for long.
+  const settle = anim => Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, GROW.duration + 250))]);
+
+  const openTable = ({ instant = false, push = true } = {}) => {
+    if (tableState !== "closed" || !tableView || !hasGL) return;
+    tableState = "opening";
+    if (push && location.hash !== "#table") { history.pushState({ table: true }, "", "#table"); pushed = true; }
+    root.classList.add("is-table-open");
+    setPageInert(true);
+    const built = warmTable().then(t => { t.start(); return t; });
+    const show = () => {
+      tableView.classList.add("is-open");
+      tableState = "open";
+      tableView.querySelector("[data-table-close]")?.focus({ preventScroll: true });
+    };
+    if (instant || reduceMotion || !titleblock) {
+      // The view shows its own "Cutting the paper…" on the ground colour until the table is ready.
+      built.then(show, () => closeTable({ instant: true }));
+      return;
+    }
+    const { g, full } = growFrom();
+    const grow = settle(g.animate([{ transform: "none", opacity: 0 }, { opacity: 1, offset: .3 }, { transform: full, opacity: 1 }], GROW));
+    Promise.all([grow, built.catch(() => null)]).then(([, t]) => {
+      if (!t) { g.remove(); return closeTable({ instant: true }); }
+      show();
+      setTimeout(() => g.remove(), 320);   // under the table by then
+    });
+  };
+
+  const closeTable = ({ instant = false } = {}) => {
+    if (tableState !== "open" && tableState !== "opening") return;
+    tableState = "closing";
+    table?.stop();   // at once: the fading layer keeps its last frame, and the shrink gets the whole frame budget
+    const done = () => {
+      root.classList.remove("is-table-open");
+      setPageInert(false);
+      tableState = "closed";
+      tableBtn?.focus({ preventScroll: true });
+    };
+    tableView.classList.remove("is-open");
+    // Arrived on #table (or no motion): just fade back to the page. Otherwise shrink into the title block.
+    const r = titleblock?.getBoundingClientRect();
+    const inView = r && r.top < window.innerHeight && r.bottom > 0;
+    if (instant || reduceMotion || !inView) { done(); return; }
+    const { g, full } = growFrom();
+    g.style.transform = full;
+    settle(g.animate([{ transform: full, opacity: 1 }, { opacity: 1, offset: .7 }, { transform: "none", opacity: 0 }], GROW)).then(() => { g.remove(); done(); });
+  };
+
+  // Closing from the table goes through history, so Back and "Back to the portfolio" agree.
+  const leaveTable = () => {
+    if (pushed) { pushed = false; history.back(); }
+    else { history.replaceState(null, "", location.pathname + location.search); closeTable(); }
+  };
+  window.addEventListener("popstate", () => {
+    if (location.hash === "#table") openTable({ push: false });
+    else closeTable();
+  });
+
+  if (tableView && tableBtn) {
+    if (!hasGL) {
+      tableBtn.hidden = true;
+      document.querySelector(".next__nogl").hidden = false;
+    } else {
+      tableBtn.addEventListener("click", () => openTable());
+      // Intent: pointing at or focusing the button builds the table, unseen, when the browser is idle.
+      const intent = () => whenIdle(() => warmTable().catch(() => {}));
+      tableBtn.addEventListener("pointerenter", intent, { once: true });
+      tableBtn.addEventListener("focus", intent, { once: true });
+      // The title block in view, on a desktop that isn't saving data: fetch the files, but run nothing yet.
+      if (!isPhone && !saveData && !reduceMotion && "IntersectionObserver" in window) {
+        const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); prefetchTable(); } }, { rootMargin: "300px 0px" });
+        near.observe(titleblock);
+      }
+      tableView.addEventListener("click", e => { if (e.target.closest("[data-table-close]")) leaveTable(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && tableIsOpen()) { e.preventDefault(); leaveTable(); } });
+
+      // Scrolling on past the end opens it, but only as a fresh move after resting at the bottom for 400ms,
+      // so the tail of a flick (a trackpad keeps sending wheel events) never does. Not on phones.
+      if (!isPhone) {
+        let bottomSince = 0, lastWheel = 0;
+        const atBottom = () => window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        const mark = () => { bottomSince = atBottom() ? (bottomSince || performance.now()) : 0; };
+        window.addEventListener("scroll", mark, { passive: true });
+        window.addEventListener("load", mark, { once: true });
+        const rested = () => bottomSince && performance.now() - bottomSince > 400;
+        window.addEventListener("wheel", e => {
+          const now = performance.now(), fresh = now - lastWheel > 250;
+          lastWheel = now;
+          if (tableState === "closed" && e.deltaY > 0 && fresh && atBottom() && rested()) openTable();
+        }, { passive: true });
+        document.addEventListener("keydown", e => {
+          if (tableState !== "closed" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (e.target.closest?.("input, textarea, select, button, a, [contenteditable]") && e.key === " ") return;
+          const down = ["PageDown", "ArrowDown", "End"].includes(e.key) || (e.key === " " && !e.shiftKey);
+          if (down && atBottom() && rested()) { e.preventDefault(); openTable(); }
+        });
+      }
+      // Arriving on #table: the table at once, no grow.
+      if (location.hash === "#table") openTable({ instant: true, push: false });
+    }
+  }
+
   /* ---------- The card opens into the portfolio ----------
      Two states: the card (1) and the portfolio (2). Any scroll, swipe or key that moves down,
      or "Open the portfolio", plays one 1.5s transition from 1 to 2; at the very top of the page,
@@ -236,12 +386,12 @@
       // Wheel, trackpad and touch. With wheelSpeed -1, scrolling down and swiping up both call onUp.
       const watcher = ScrollTrigger.observe({
         target: window, type: "wheel,touch", wheelSpeed: -1, tolerance: 10,
-        onUp: () => { if (state === "card" || state === "closing") open(false); },
-        onDown: () => { if (state === "opening" || (state === "open" && atTop())) close(false); },
+        onUp: () => { if (!tableIsOpen() && (state === "card" || state === "closing")) open(false); },
+        onDown: () => { if (!tableIsOpen() && (state === "opening" || (state === "open" && atTop()))) close(false); },
       });
       // Keys that scroll the page do the same. Typing in a field, or Space on a button, is left alone.
       const onKey = e => {
-        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || tableIsOpen()) return;
         if (e.target.closest?.("input, textarea, select, button, a, [contenteditable]") && e.key === " ") return;
         if (e.target.closest?.("input, textarea, select, [contenteditable]")) return;
         const down = ["PageDown", "ArrowDown", "End"].includes(e.key) || (e.key === " " && !e.shiftKey);

@@ -1,0 +1,111 @@
+/* Singapore on Paper: built by tools/build-table.mjs from table/src/artifact/live/live.src.html. Do not edit. */
+/* Layout: the table fills the screen. Over it: the name (top left), the video's year strip (top), the controls (bottom),
+   the list of things on the table (left, or a sheet on phones) and a detail card (right, or a sheet on phones).
+   One committed look: the video's set, cream paper strips and navy stickers. */
+#table-view {
+  --ground: #2e3640; --strip: #f4ecda; --strip-edge: #fbf8f0; --ink: #6b5a45; --navy: #263547; --night: #1c2633; --steel: #4f6278;
+  --gold: #ffd796; --muted: #d7e0e9;
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --l: max(14px, env(safe-area-inset-left, 0px)); --r: max(14px, env(safe-area-inset-right, 0px));
+  --t: calc(env(safe-area-inset-top, 0px) + 12px); --b: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  color-scheme: dark;
+}
+#table-view { background: var(--ground); color: #fff; font: 400 14px/1.45 var(--font); overflow: hidden; overscroll-behavior: none; }
+#table-view #table { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
+#table-view #table:active { cursor: grabbing; }
+#table-view .ui { position: fixed; z-index: 2; }
+#table-view button { font: inherit; color: inherit; }
+
+/* name */
+#table-view .name { left: var(--l); top: var(--t); max-width: 300px; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+#table-view .name h2 { margin: 0; font: 800 22px/1.1 var(--font); letter-spacing: -.01em; color: #fff; }
+#table-view .name .back { pointer-events: auto; display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 8px; padding: 0 16px; border-radius: 22px; border: 2px solid #fff; background: var(--night); font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.35); text-shadow: none; }
+#table-view .name .back:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#table-view .name p { margin: 2px 0 0; font: 600 11px/1.3 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
+/* the year strip (the video's tracker), also the slider */
+#table-view .tracker { left: 50%; top: calc(var(--t) + 2px); width: min(720px, 52vw); height: 76px; transform: translateX(-50%); touch-action: none; }
+#table-view .tracker .strip { position: absolute; left: 0; right: 0; top: 30px; height: 42px; border-radius: 10px; background: color-mix(in srgb, var(--strip) 94%, transparent); border: 3px solid var(--strip-edge); box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+#table-view .tracker .fill { position: absolute; left: 24px; top: 41px; height: 4px; border-radius: 2px; background: var(--steel); }
+#table-view .tracker .tk { position: absolute; top: 40px; width: 2px; height: 10px; margin-left: -1px; background: #7d6e5a; }
+#table-view .tracker .dc { position: absolute; top: 51px; width: 50px; margin-left: -25px; text-align: center; font: 700 13px/1 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+#table-view .tracker .now { position: absolute; top: 35px; height: 16px; border-left: 2px dotted var(--navy); }
+#table-view .tracker .box { position: absolute; top: -8px; width: 96px; margin-left: -48px; height: 42px; border-radius: 9px; background: var(--navy); color: var(--strip-edge); border: 3px solid var(--strip-edge); box-shadow: 0 3px 8px rgba(0,0,0,.45); font: 800 24px/1 var(--font); display: grid; place-content: center; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+#table-view .tracker .box.future { background: #e9e3d4; color: var(--navy); }
+#table-view .tracker .mon { position: absolute; top: -18px; left: 0; width: 100%; text-align: center; font: 700 10px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--strip-edge); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+#table-view .tracker input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#table-view .tracker:focus-within .strip { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* controls */
+#table-view .controls { left: 50%; bottom: var(--b); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 40px; background: color-mix(in srgb, var(--night) 88%, transparent); border: 2px solid rgba(255,255,255,.85); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+#table-view #play { width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--strip-edge); background: var(--navy); display: grid; place-items: center; cursor: pointer; }
+#table-view #play svg { width: 18px; height: 18px; fill: var(--strip-edge); }
+#table-view .speed { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 20px; padding: 3px; }
+#table-view .speed button { min-width: 44px; height: 44px; border: 0; border-radius: 18px; background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; font-variant-numeric: tabular-nums; }
+#table-view .speed button[aria-pressed="true"] { background: var(--strip); color: var(--navy); }
+#table-view #home { height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(255,255,255,.1); font-weight: 700; font-size: 13px; cursor: pointer; }
+#table-view #play:focus-visible, #table-view .speed button:focus-visible, #table-view #home:focus-visible, #table-view .topic:focus-visible, #table-view .ev:focus-visible, #table-view .sticker:focus-visible, #table-view #listBtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* the things on the table */
+#table-view .list { left: var(--l); top: calc(var(--t) + 124px); width: 230px; }   /* under the back button, the name and its line */
+#table-view .list h2 { margin: 0 0 6px; font: 700 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+#table-view .list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+#table-view .topic { width: 100%; display: grid; grid-template-columns: 9px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 8px 12px 8px 0; border-radius: 10px; border: 2px solid #fff; background: var(--night); overflow: hidden; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+#table-view .topic .sw { align-self: stretch; background: var(--c); }
+#table-view .topic .nm { font-weight: 700; }
+#table-view .topic .kd { font: 700 10px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+#table-view #listBtn { display: none; }
+
+/* stickers that pop up where something happens */
+#table-view #toasts { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+#table-view .sticker { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; grid-template-columns: 8px minmax(0, 1fr); max-width: 230px; padding: 0; text-align: left; background: var(--night); border: 3px solid #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 10px 18px -8px rgba(0,0,0,.6); cursor: pointer; }
+#table-view .sticker .sbar { background: var(--c); }
+#table-view .sticker .txt { display: grid; gap: 1px; padding: 5px 10px 6px 8px; }
+#table-view .sticker .tt { font: 800 13px/1.2 var(--font); }
+#table-view .sticker .dt { font: 700 11px/1.2 var(--font); color: var(--gold); }
+#table-view .sticker.drop .txt { animation: drop .35s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* tooltip */
+#table-view #tip { position: fixed; z-index: 4; pointer-events: none; max-width: 260px; background: var(--strip-edge); color: #26221c; border-radius: 8px; padding: 7px 10px; box-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: 13px; line-height: 1.35; }
+#table-view #tip b { display: block; font-weight: 800; }
+
+/* the detail card */
+#table-view #panel { right: var(--r); top: calc(var(--t) + 92px); bottom: calc(var(--b) + 80px); width: 340px; overflow: auto; background: var(--night); border: 3px solid #fff; border-radius: 14px; padding: 0 0 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+#table-view #panel .ph { position: sticky; top: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 14px 16px 10px; background: var(--night); border-top: 8px solid var(--c); }
+#table-view #panel .badge { grid-column: 1; justify-self: start; font: 800 10px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; border-radius: 10px; background: var(--gold); color: var(--night); }
+#table-view #panel .badge.idea { background: transparent; color: var(--gold); border: 2px dashed var(--gold); }
+#table-view #panel .pt { grid-column: 1; margin: 0; font: 800 20px/1.15 var(--font); text-wrap: balance; }
+#table-view #panel .px { grid-column: 2; grid-row: 1 / span 2; align-self: start; border: 0; background: rgba(255,255,255,.1); border-radius: 16px; padding: 6px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
+#table-view #panel p { margin: 0 16px 10px; }
+#table-view #panel .pnow { color: var(--gold); font-weight: 700; }
+#table-view #panel .pb { color: #e7ecf1; }
+#table-view #panel .soon { color: var(--muted); font-size: 13px; }
+#table-view #panel .watch { display: inline-block; margin: 0 16px 12px; padding: 10px 16px; border-radius: 22px; background: var(--gold); color: var(--night); font-weight: 800; text-decoration: none; }
+#table-view #panel .ph3 { margin: 6px 16px 6px; font: 700 11px/1.2 var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+#table-view #panel .evs { list-style: none; margin: 0; padding: 0 10px; display: grid; gap: 2px; }
+#table-view #panel .ev { width: 100%; display: grid; grid-template-columns: 92px 1fr; gap: 10px; text-align: left; padding: 8px 6px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+#table-view #panel .ev:hover { background: rgba(255,255,255,.07); }
+#table-view #panel .evd { font: 700 12px/1.35 var(--font); color: var(--gold); font-variant-numeric: tabular-nums; }
+#table-view #panel .evt { font-size: 13px; }
+#table-view .hint { right: var(--r); bottom: var(--b); max-width: 240px; font-size: 12px; color: var(--muted); text-align: right; text-shadow: 0 1px 2px rgba(0,0,0,.7); pointer-events: none; }
+#table-view .loading { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; text-align: center; background: var(--ground); font: 700 15px/1.4 var(--font); color: var(--strip); transition: opacity .4s; }
+#table-view.ready .loading { opacity: 0; pointer-events: none; }
+
+@media (max-width: 760px) {
+  #table-view .name h2, #table-view .name p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #table-view .name .back { min-height: 44px; margin: 0; }
+  #table-view .tracker { top: calc(var(--t) + 58px); width: calc(100vw - var(--l) - var(--r)); left: var(--l); transform: none; }
+  #table-view .tracker .dc.odd { display: none; }
+  #table-view .controls { left: var(--l); right: var(--r); transform: none; justify-content: space-between; border-radius: 30px; }
+  #table-view .speed button { min-width: 44px; }
+  #table-view #home { padding: 0 10px; }
+  #table-view .hint { display: none; }
+  #table-view #listBtn { display: block; position: fixed; z-index: 2; right: var(--r); top: var(--t); height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #fff; background: var(--night); font-weight: 700; font-size: 12px; }
+  #table-view .list { top: auto; bottom: calc(var(--b) + 76px); left: var(--l); right: var(--r); width: auto; }
+  #table-view .list:not(.open) { display: none; }
+  #table-view .list ul { grid-template-columns: 1fr 1fr; }
+  #table-view #panel { left: var(--l); right: var(--r); width: auto; top: auto; bottom: calc(var(--b) + 76px); max-height: 52vh; }
+  #table-view .sticker { max-width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) { #table-view .sticker.drop .txt { animation: none; } #table-view .loading { transition: none; } }

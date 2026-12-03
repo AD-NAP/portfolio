@@ -13,6 +13,7 @@ Site runtime code (not a skill):
 | Library | Source | Version | Licence |
 |---|---|---|---|
 | GSAP core and ScrollTrigger, in `assets/vendor/` | npm package `gsap` (`dist/gsap.min.js`, `dist/ScrollTrigger.min.js`) | 3.15.0 | GreenSock Standard "no charge" licence, free including commercial use: https://gsap.com/standard-license (header kept in each file) |
+| three.js, bundled into `assets/table/table.js` with its `OrbitControls` and `BufferGeometryUtils` addons | npm package `three` (dev dependency), bundled by esbuild 0.28.1 (`npm run -s table`) | 0.187.0 | MIT |
 
 Notes:
 - Impeccable's installer (`npx impeccable install`) downloads from impeccable.style, which cloud sessions can't reach, so the committed `.claude/` build was copied by hand.

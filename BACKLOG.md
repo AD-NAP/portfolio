@@ -25,10 +25,25 @@ Status: `[ ]` to do · `[~]` in progress · `[x]` done · `[?]` waiting on Shafi
 - [?] cumulus-coach eval results (RAG agent vs tool agent), to add to the chart and a cover line
 - [x] Where SQL and React were used: familiar, used a bit, not main skills, so they stay in Skills with no proof on the page (Shafik, 2026-11-24). GitHub Actions answered 2026-10-22: he worked with the team's pipeline, set up by a senior; cumulus-coach will add CI/CD he builds himself
 - [x] Try the card on a phone: one swipe up opens it, a swipe down at the top closes it (Shafik, 2026-11-24: works)
+- [ ] Try the table on your PC and phone (same Wi-Fi), then say merge: does the grow feel smooth? (`feat/sg-touch`)
 - [ ] Publish v1.6.0 on github.com (notes and screenshots in `docs/releases/v1.6.0.md`)
 - [ ] Publish v1.5.0 on github.com (notes and screenshots in `docs/releases/v1.5.0.md`)
 - [~] LLM or AI engineering work to show: cumulus-coach (the AWS study agent: RAG, tool calling, eval, Docker, CI) will cover it, after the demo ships around 2026-10-30
 - [?] Enable the Design plugin (install card shown 2026-10-09 and again 2026-10-22) so `design-critique` and `accessibility-review` are available
+
+## v1.7.0: Singapore on Paper (2026-12-03)
+
+Plan approved 2026-12-03. Branch `feat/sg-touch`. Decision `docs/decisions/0007-the-table-behind-the-title-block.md`. The table is the live prototype from video-studio-code's MRT video.
+
+- [x] Source moved into `table/src/` (it was git-ignored in video-studio-code); `npm run -s table` builds `assets/table/`
+- [x] `main.ts`: `mount()`, `start()`, `stop()`, `ready`; `ResizeObserver`; Space scoped to the table; CSS scoped under `#table-view`
+- [x] Title block "Next sheet" row with "Open the table"; the panel grows out of it, the table fades in; Esc, Back and "Back to the portfolio" close it; `#table` deep link
+- [x] Loading on intent (title block near: prefetch; hover or focus: build unseen); phones and Data Saver never prefetch
+- [x] Resting scroll trigger at the bottom (400ms rest, fresh move); not on phones
+- [x] Checker: software WebGL again; table tests for loading, grow, drawing, Esc, Back, `#table`, scroll trigger, reduced motion, phone, axe
+- [ ] Camera behaviour (flagged in the prototype, deferred to here)
+- [ ] Hover behaviour on certain items (flagged in the prototype, deferred to here)
+- [ ] MRT video link for "Watch the video", once it is published
 
 ## v1.6.0: retire the fun side (2026-12-03)
 

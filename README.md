@@ -17,7 +17,9 @@ npm install
 npm run -s check
 ```
 
-`npm install` brings in Playwright and axe-core. The first time, also run `npx playwright install chromium` for the browser (not needed in Claude Code cloud sessions, which ship Chromium).
+After editing the table in `table/src/`, rebuild it with `npm run -s table`.
+
+`npm install` brings in Playwright, axe-core, and three.js with esbuild for the table. The first time, also run `npx playwright install chromium` for the browser (not needed in Claude Code cloud sessions, which ship Chromium).
 
 The checker serves the site, screenshots both themes at phone and desktop width, and fails on overflow, JS errors, axe violations, low contrast, small touch targets or broken reduced motion.
 
@@ -25,6 +27,7 @@ The checker serves the site, screenshots both themes at phone and desktop width,
 
 | Version | Date | Summary |
 |---|---|---|
+| [v1.7.0](https://github.com/AD-NAP/portfolio/releases/tag/v1.7.0) | 2026-12-03 | Singapore on Paper: the live paper table from the MRT video opens out of the title block, on the same page; `#table` links straight to it |
 | [v1.6.0](https://github.com/AD-NAP/portfolio/releases/tag/v1.6.0) | 2026-12-03 | The fun side retires: the riddle, the Bonus and the 3D room are gone, Contact ends the page, and no Three.js ships |
 | [v1.5.0](https://github.com/AD-NAP/portfolio/releases/tag/v1.5.0) | 2026-11-24 | Projects as engineering stories: Problem, Result and Key decisions up front, the full story (Constraints, Architecture, Implementation, What went wrong) one click away; phone charts line up with their axis |
 | [v1.4.0](https://github.com/AD-NAP/portfolio/releases/tag/v1.4.0) | 2026-11-19 | Standing in the room: first person with mouse look-around, a ceiling light, walking right up to each thing, a hidden UI with a Menu button, an EXIT door; the room prefetches once the card is open |
