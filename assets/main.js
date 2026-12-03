@@ -1,4 +1,4 @@
-// Shafik Adam: theme toggle, section highlight, the card that opens into the portfolio, the riddle.
+// Shafik Adam: theme toggle, section highlight, the card that opens into the portfolio.
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -53,145 +53,8 @@
   document.fonts?.ready.then(markClipped);
   markClipped();
 
-  /* ---------- ad-nap, read backwards ---------- */
-  const word = "ad-nap";
-  const flip = document.querySelector(".flip__word");
-  if (flip) {
-    [...word].forEach((ch, i) => {
-      const s = document.createElement("span");
-      s.textContent = ch;
-      s.style.setProperty("--i", i);
-      s.style.setProperty("--d", word.length - 1 - 2 * i);          // distance to its mirrored slot
-      s.style.setProperty("--y", i % 2 ? "0.6em" : "-0.6em");       // alternate over and under
-      flip.appendChild(s);
-    });
-  }
-
-  /* ---------- Guess the animal to open the bonus ---------- */
-  const riddle = document.querySelector(".riddle");
-  const riddleForm = document.querySelector(".riddle__form");
-  const guess = document.getElementById("guess");
-  const riddleStatus = document.querySelector(".riddle__status");
-  const answer = document.getElementById("riddle-answer");
-  const bonus = document.getElementById("bonus");
-  // "centrefold" (v1.x zine) and "b1" (the building, before v1.0.0) are older names for the same reward.
-  const OLD_KEYS = ["centrefold", "b1"];
-
-  const openBonus = animate => {
-    riddleForm.hidden = true;
-    answer.hidden = false;
-    riddle?.classList.add("is-open");
-    if (animate && !reduceMotion) requestAnimationFrame(() => requestAnimationFrame(() => flip?.classList.add("is-flipped")));
-    else flip?.classList.add("is-static");
-    bonus.hidden = false;
-    document.querySelectorAll(".bonus-entry").forEach(el => { el.hidden = false; });
-    markClipped();
-    window.ScrollTrigger?.refresh();   // the page got taller
-  };
-
-  // Put everything back the way a first-time visitor sees it.
-  const closeBonus = () => {
-    try { ["bonus", ...OLD_KEYS].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-    bonus.hidden = true;
-    document.querySelectorAll(".bonus-entry").forEach(el => { el.hidden = true; });
-    markClipped();
-    answer.hidden = true;
-    riddle?.classList.remove("is-open");
-    flip?.classList.remove("is-flipped", "is-static");
-    riddleForm.hidden = false;
-    guess.value = "";
-    riddleStatus.textContent = "";
-    window.ScrollTrigger?.refresh();
-    riddle?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    guess.focus({ preventScroll: true });
-  };
-
-  if (riddleForm && guess && answer && bonus) {
-    let misses = 0;
-    riddleForm.addEventListener("submit", e => {
-      e.preventDefault();
-      const said = guess.value.toLowerCase().replace(/[^a-z]/g, "").replace(/^(a|the)(?=.)/, "");
-      if (!said) { riddleStatus.textContent = "Type an animal first."; return; }
-      if (/^(giant)?pandas?$/.test(said)) {
-        try { localStorage.setItem("bonus", "open"); } catch (e) {}
-        riddleStatus.textContent = "Correct. The bonus is open.";
-        openBonus(true);
-        answer.querySelector(".riddle__reward a")?.focus({ preventScroll: true });
-        return;
-      }
-      if (/^(cats?|octocat|kittens?)$/.test(said)) { riddleStatus.textContent = "Close. That is GitHub's logo. Look at my username instead."; return; }
-      misses += 1;
-      riddleStatus.textContent = misses === 1 ? "Not quite. Look at my GitHub username." : "Not quite. Try reading it backwards.";
-    });
-
-    document.querySelector(".riddle-reset")?.addEventListener("click", closeBonus);
-
-    // "Take me to the fun zone": the preview grows until the room fills the screen, then the room page opens.
-    // Phones get a note first (the room is built for a computer); reduced motion goes straight there.
-    const funZone = document.querySelector(".fun-zone");
-    const funNote = document.querySelector(".bonus__phone");
-    const preview = document.querySelector(".bonus__room img");
-    const isPhone = window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
-    let warned = false;
-    funZone?.addEventListener("click", e => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-      if (isPhone && !warned) {
-        e.preventDefault();
-        warned = true;
-        funNote.textContent = "The 3D room is built for a computer. On a phone it opens as a simple list.";
-        funZone.textContent = "Open the list";
-        return;
-      }
-      if (reduceMotion || !preview || !preview.complete || !preview.animate) return;
-      e.preventDefault();
-      const r = preview.getBoundingClientRect();
-      const vw = window.innerWidth, vh = window.innerHeight;
-      const s = Math.max(vw / r.width, vh / r.height);
-      const zoom = preview.cloneNode();
-      zoom.className = "room-zoom";
-      Object.assign(zoom.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-      document.body.appendChild(zoom);
-      const go = () => { window.location.href = funZone.href; };
-      zoom.animate(
-        [{ transform: "none" }, { transform: `translate(${(vw - r.width * s) / 2 - r.left}px, ${(vh - r.height * s) / 2 - r.top}px) scale(${s})` }],
-        { duration: 600, easing: "cubic-bezier(.65, 0, .35, 1)", fill: "forwards" }
-      ).finished.then(go, go);
-    });
-    // Fetch the fun side ahead of time, so the zoom ends on a room that is ready: once the card has opened into
-    // the portfolio and the browser is idle (Shafik, 2026-11-19). Only on a desktop that will use the 3D room,
-    // and never when the visitor saves data. Prefetches are the lowest priority, so the page itself comes first.
-    let prefetched = false;
-    const prefetchRoom = () => {
-      if (prefetched || isPhone || reduceMotion || navigator.connection?.saveData) return;
-      prefetched = true;
-      fetch("back/manifest.json").then(r => r.json()).then(m => m.files.forEach(href => {
-        const link = document.createElement("link");
-        link.rel = "prefetch";
-        link.href = href;
-        document.head.appendChild(link);
-      })).catch(() => { prefetched = false; });
-    };
-    const whenIdle = fn => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
-    document.addEventListener("portfolio:open", () => whenIdle(prefetchRoom), { once: true });
-    // Without the card's transition (GSAP missing), the portfolio is open from the start.
-    window.addEventListener("load", () => {
-      if (!document.documentElement.classList.contains("has-card-motion")) whenIdle(prefetchRoom);
-    }, { once: true });
-    funZone?.addEventListener("pointerenter", prefetchRoom);
-    funZone?.addEventListener("focus", prefetchRoom);
-
-    // Coming back with the browser's Back button: take the zoomed copy away.
-    window.addEventListener("pageshow", () => document.querySelectorAll(".room-zoom").forEach(el => el.remove()));
-
-    let solved = false;
-    try { solved = ["bonus", ...OLD_KEYS].some(k => localStorage.getItem(k) === "open"); } catch (e) {}
-    if (solved) openBonus(false);
-    // A link to #bonus (from the fun side's "Back to the portfolio") arrives while the section is still hidden,
-    // so the browser can't land on it. Scroll there once the page has loaded (an earlier jump gets reset).
-    if (solved && location.hash === "#bonus") {
-      window.addEventListener("load", () => requestAnimationFrame(() => bonus.scrollIntoView({ behavior: "instant", block: "start" })), { once: true });
-    }
-  }
+  // The riddle and its Bonus were retired in v1.6.0: forget what returning visitors had saved.
+  try { ["bonus", "centrefold", "b1"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
   /* ---------- The card opens into the portfolio ----------
      Two states: the card (1) and the portfolio (2). Any scroll, swipe or key that moves down,
@@ -337,7 +200,6 @@
       const progress = { p: 0 };
       const opened = () => {
         state = "open"; lock(false); topSince = performance.now();
-        document.dispatchEvent(new Event("portfolio:open"));   // the fun side may start downloading now
         focusAfter?.focus({ preventScroll: true }); focusAfter = null;
       };
       const closed = () => {
@@ -377,7 +239,7 @@
         onUp: () => { if (state === "card" || state === "closing") open(false); },
         onDown: () => { if (state === "opening" || (state === "open" && atTop())) close(false); },
       });
-      // Keys that scroll the page do the same. Typing in the riddle, or Space on a button, is left alone.
+      // Keys that scroll the page do the same. Typing in a field, or Space on a button, is left alone.
       const onKey = e => {
         if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
         if (e.target.closest?.("input, textarea, select, button, a, [contenteditable]") && e.key === " ") return;

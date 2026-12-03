@@ -1,6 +1,6 @@
 # 0005: The fun side, a 3D room behind the riddle
 
-- Status: accepted
+- Status: superseded by [0006](0006-retire-the-fun-side.md) (v1.6.0, 2026-12-03)
 - Date: 2026-11-19
 - Release: v1.3.0
 - Builds on: the Bonus from [0004](0004-card-into-portfolio.md). Its cake is replaced by a way into the room.

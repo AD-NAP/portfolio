@@ -25,9 +25,20 @@ Status: `[ ]` to do · `[~]` in progress · `[x]` done · `[?]` waiting on Shafi
 - [?] cumulus-coach eval results (RAG agent vs tool agent), to add to the chart and a cover line
 - [x] Where SQL and React were used: familiar, used a bit, not main skills, so they stay in Skills with no proof on the page (Shafik, 2026-11-24). GitHub Actions answered 2026-10-22: he worked with the team's pipeline, set up by a senior; cumulus-coach will add CI/CD he builds himself
 - [x] Try the card on a phone: one swipe up opens it, a swipe down at the top closes it (Shafik, 2026-11-24: works)
+- [ ] Publish v1.6.0 on github.com (notes and screenshots in `docs/releases/v1.6.0.md`)
 - [ ] Publish v1.5.0 on github.com (notes and screenshots in `docs/releases/v1.5.0.md`)
 - [~] LLM or AI engineering work to show: cumulus-coach (the AWS study agent: RAG, tool calling, eval, Docker, CI) will cover it, after the demo ships around 2026-10-30
 - [?] Enable the Design plugin (install card shown 2026-10-09 and again 2026-10-22) so `design-critique` and `accessibility-review` are available
+
+## v1.6.0: retire the fun side (2026-12-03)
+
+Shafik scrapped the fun zone, and chose to remove the riddle and the Bonus with it. Decision `docs/decisions/0006-retire-the-fun-side.md`. History and the `explore/fun-side` and `claude/v1.6-cyberpunk-room` branches keep the old work.
+
+- [x] Removed the riddle, the Bonus and its bar link, the `ad-nap` flip, the room preview, the zoom and the prefetch; Contact ends the page
+- [x] Deleted `back/`, `assets/vendor/three/` and `assets/fun-preview.webp`; `main.js` clears the old `bonus`, `centrefold` and `b1` keys
+- [x] Checker: riddle and fun-zone tests and software WebGL removed; the second pass still unfolds every story
+- [x] Docs: CLAUDE.md, architecture, PRODUCT, DESIGN, THIRD_PARTY, Impeccable ignores, ADR 0005 superseded
+- [x] Footer revision 1.6.0, Dec 2026; release notes in `docs/releases/v1.6.0.md`
 
 ## v1.5.0: projects as engineering stories (2026-11-24)
 
@@ -54,8 +65,8 @@ Plan approved 2026-11-24 (Shafik checked the draft wording in the plan). Branch 
 - [x] A door with a glowing EXIT sign back to the portfolio
 - [x] Prefetch once the card has opened (Shafik), desktop only
 - [x] Checker: look-around limits, hidden UI, Menu, Esc, Tab, close-ups, the door, prefetch after the card opens
-- [ ] Ideas: goals written on the chalkboard; the month on the laptop screen; a wall clock or a framed picture if the walls feel bare
-- [ ] Achievements (still parked)
+- [x] Ideas: goals written on the chalkboard; the month on the laptop screen; a wall clock or a framed picture if the walls feel bare (dropped: the fun side was retired in v1.6.0)
+- [x] Achievements (still parked) (dropped: the fun side was retired in v1.6.0)
 
 ## v1.3.2: a room that's ready before you click (2026-11-19)
 
@@ -63,7 +74,7 @@ Plan approved 2026-11-24 (Shafik checked the draft wording in the plan). Branch 
 - [x] Prefetch from `back/manifest.json` once the Bonus is near (desktop only, after the riddle, not with reduced motion or Data Saver)
 - [x] The room page opens on the Bonus's picture and crossfades to the live room, lined up exactly; shaders compiled first; no pull-back
 - [x] Checker: nothing loads before the riddle, every manifest file prefetched after it, no prefetch on phones, manifest covers the room, poster first
-- [ ] Shafik: try the click on a real PC; the room should appear as the zoom ends
+- [x] Shafik: try the click on a real PC; the room should appear as the zoom ends (dropped: the fun side was retired in v1.6.0)
 
 ## v1.3.0: the fun side (2026-11-19)
 
@@ -77,13 +88,13 @@ Decision: `docs/decisions/0005-the-fun-side.md`. Idea: vault `ideas/back-of-the-
 - [x] Checker: software WebGL; no Three.js on the main page, the zoom, the phone note, the room draws, dock, Escape, list, reduced motion, axe on all of them. Stop hook watches `back/`
 - [x] Impeccable: main page clean; design-system rules ignored for `back/**` with a reason (it has its own look)
 - [x] CLAUDE.md rules for the fun side, architecture, decision 0005, THIRD_PARTY, README, release notes
-- [ ] Kenney pieces (kenney.nl refuses downloads from the cloud; download on the PC and add to `back/models/`)
-- [ ] Achievements ("Solved the riddle", "Clicked every object", "Scored 8+ in the arcade"), left out of v1.3.0
-- [ ] A real mini game to replace Squash the bugs
-- [ ] Shadows are soft and faint in software rendering; check them on a real GPU and tune the key light
-- [ ] Phones: a light version of the 3D room, if wanted later
-- [ ] A new learning log entry each month: December 2026 next, summarised from the vault dev logs into `content/resume.md` first, then `back/index.html`
-- [ ] Ideas: write the goals on the 3D chalkboard itself; show the learning log's month on the laptop screen
+- [x] Kenney pieces (kenney.nl refuses downloads from the cloud; download on the PC and add to `back/models/`) (dropped: the fun side was retired in v1.6.0)
+- [x] Achievements ("Solved the riddle", "Clicked every object", "Scored 8+ in the arcade"), left out of v1.3.0 (dropped: the fun side was retired in v1.6.0)
+- [x] A real mini game to replace Squash the bugs (dropped: the fun side was retired in v1.6.0)
+- [x] Shadows are soft and faint in software rendering; check them on a real GPU and tune the key light (dropped: the fun side was retired in v1.6.0)
+- [x] Phones: a light version of the 3D room, if wanted later (dropped: the fun side was retired in v1.6.0)
+- [x] A new learning log entry each month: December 2026 next, summarised from the vault dev logs into `content/resume.md` first, then `back/index.html` (dropped: the fun side was retired in v1.6.0)
+- [x] Ideas: write the goals on the 3D chalkboard itself; show the learning log's month on the laptop screen (dropped: the fun side was retired in v1.6.0)
 - [x] Recruiter critic (v1.3): the Bonus section and its bar link moved after Contact, next to the riddle (Shafik agreed; v1.3.1). Report: `reviews/2026-11-19-recruiter-critic-v1.3.md`
 
 ## Done in v1.5.0: projects as engineering stories

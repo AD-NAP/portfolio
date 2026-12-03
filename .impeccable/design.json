@@ -359,7 +359,7 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Solid ink, turns red on hover: Open the portfolio, Check.",
+      "description": "Solid ink, turns red on hover: Open the portfolio.",
       "html": "<a class=\"ds-btn-primary\" href=\"#\">Open the portfolio</a>",
       "css": ".ds-btn-primary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 2px; font: 650 1.02rem Archivo, sans-serif; color: var(--paper, #F4F4F1); background: var(--ink, #16171A); text-decoration: none; transition: transform .12s cubic-bezier(.16,1,.3,1), background-color .2s; } .ds-btn-primary:hover { background: var(--accent, #C8202B); color: var(--on-accent, #fff); } .ds-btn-primary:active { transform: scale(.97); } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus, #C8202B); outline-offset: 3px; }"
     },
@@ -367,17 +367,9 @@
       "name": "Outline Button",
       "kind": "button",
       "refersTo": "button-outline",
-      "description": "1px ink frame: Dark mode, Reset the riddle.",
-      "html": "<button class=\"ds-btn-outline\" type=\"button\">Reset the riddle</button>",
+      "description": "1px ink frame: Dark mode.",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">Dark mode</button>",
       "css": ".ds-btn-outline { min-height: 44px; padding: 0 20px; border-radius: 2px; font: 650 1rem Archivo, sans-serif; color: var(--ink, #16171A); background: transparent; border: 1px solid var(--ink, #16171A); cursor: pointer; transition: background-color .2s, color .2s; } .ds-btn-outline:hover { background: var(--ink, #16171A); color: var(--paper, #F4F4F1); } .ds-btn-outline:focus-visible { outline: 2px solid var(--focus, #C8202B); outline-offset: 3px; }"
-    },
-    {
-      "name": "Input",
-      "kind": "input",
-      "refersTo": "input-field",
-      "description": "The riddle's text field.",
-      "html": "<input class=\"ds-input\" type=\"text\" aria-label=\"Guess\">",
-      "css": ".ds-input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--ink, #16171A); border-radius: 2px; background: var(--paper-deep, #E8E8E4); color: var(--text, #2A2C30); font: 1rem Archivo, sans-serif; } .ds-input:focus-visible { outline: 2px solid var(--focus, #C8202B); outline-offset: 3px; }"
     },
     {
       "name": "Bar",

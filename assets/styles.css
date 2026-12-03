@@ -355,62 +355,12 @@ main { position: relative; z-index: 1; padding: 0 var(--gutter); }
 .school h4 { font-size: var(--fs-em); font-weight: 700; margin-bottom: 4px; }
 .school__more { color: var(--muted); font-size: var(--fs-small); }
 
-/* ---------- Contact and the riddle ---------- */
+/* ---------- Contact ---------- */
 .contact__lede { font-size: var(--fs-lede); line-height: 1.45; color: var(--ink); }
 .contact__email a {
   display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere;
   font-size: var(--fs-title); font-weight: 800; font-variation-settings: "wdth" 96;
 }
-.riddle { position: relative; padding: 26px 26px 24px; border: 1px solid var(--ink); background: var(--paper); }
-.riddle__q { display: block; margin-bottom: 4px; font-size: var(--fs-title); font-weight: 750; line-height: 1.2; color: var(--ink); }
-.riddle__hint { color: var(--muted); }
-.riddle__row { display: flex; flex-wrap: wrap; gap: 10px; }
-.riddle__input {
-  flex: 1 1 12ch; max-width: 24ch; min-width: 0; min-height: 44px; padding: 8px 12px;
-  border: 1px solid var(--ink); border-radius: 2px; background: var(--paper-deep); color: var(--text);
-  font: var(--fs-body) var(--font);   /* 17px: smaller text makes iPhone Safari zoom on focus */
-}
-.riddle__btn, .riddle-reset {
-  min-height: 44px; padding: 0 20px; cursor: pointer; border-radius: 2px;
-  font: 650 var(--fs-body) var(--font); transition: transform .12s var(--ease-out), background-color .2s, color .2s;
-}
-.riddle__btn { color: var(--paper); background: var(--ink); border: 1px solid var(--ink); }
-.riddle__btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.riddle__btn:active, .riddle-reset:active { transform: scale(.97); }
-.riddle__status { margin: 14px 0 0; }
-.riddle__status:empty { display: none; }
-.riddle__a p { margin: 0 0 12px; }
-.riddle__reward a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.flip__word { display: inline-flex; font-size: var(--fs-headline); font-weight: 800; line-height: 1.2; color: var(--ink); }
-.flip__word span { display: inline-block; width: .9em; text-align: center; }
-.flip__word.is-static span { translate: calc(var(--d) * .9em) 0; }
-.flip__word.is-flipped span { animation: hop .9s cubic-bezier(.65, 0, .35, 1) forwards; animation-delay: calc(var(--i) * 70ms + .2s); }
-@keyframes hop {
-  50%  { translate: calc(var(--d) * .45em) var(--y); }
-  100% { translate: calc(var(--d) * .9em) 0; }
-}
-
-/* ---------- Bonus ---------- */
-.bonus__body { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; }
-.bonus__lede { font-size: var(--fs-title); font-weight: 750; color: var(--ink); margin-bottom: 6px; }
-.riddle-reset { margin-top: 8px; color: var(--ink); background: transparent; border: 1px solid var(--ink); }
-.riddle-reset:hover { background: var(--ink); color: var(--paper); }
-.bonus__room { flex: 1 1 320px; max-width: 520px; }
-.bonus__room img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); border-radius: 2px; background: var(--ink); }
-.bonus__text { flex: 1 1 300px; max-width: 60ch; }
-.bonus__text p { margin: 0 0 12px; }
-.bonus__phone:empty { display: none; }
-.bonus__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-.bonus__actions .riddle-reset { margin-top: 0; }
-.fun-zone {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 2px;
-  color: var(--paper); background: var(--ink); border: 1px solid var(--ink); text-decoration: none;
-  font: 650 var(--fs-body) var(--font); transition: transform .12s var(--ease-out), background-color .2s, color .2s;
-}
-.fun-zone:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.fun-zone:active { transform: scale(.97); }
-/* The zoom into the room: a copy of the preview, fixed over the page, grown to fill it (main.js). */
-.room-zoom { position: fixed; z-index: 100; margin: 0; object-fit: cover; transform-origin: 0 0; pointer-events: none; }
 
 /* ---------- Title block ---------- */
 .titleblock { position: relative; z-index: 1; width: var(--sheet); margin: 0 auto 40px; }
@@ -422,7 +372,7 @@ main { position: relative; z-index: 1; padding: 0 var(--gutter); }
 .titleblock__main dd { font-weight: 800; font-variation-settings: "wdth" 112; font-size: var(--fs-em); }
 
 /* ---------- Switching themes ---------- */
-.is-switching body, .is-switching .bar::before, .is-switching .riddle { transition: background-color .3s ease, color .3s ease; }
+.is-switching body, .is-switching .bar::before { transition: background-color .3s ease, color .3s ease; }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 900px) {
@@ -455,7 +405,6 @@ main { position: relative; z-index: 1; padding: 0 var(--gutter); }
   .chart__row { grid-template-columns: 1fr 7.5rem; gap: 4px 12px; }
   .chart__label { grid-column: 1 / -1; }
   .chart__axis > span:first-child { display: none; }
-  .riddle { padding: 20px 18px; }
 }
 
 /* ---------- Reduced motion: final states, nothing moving ---------- */

@@ -49,7 +49,6 @@
         <li><a href="#notes">Lessons</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#contact">Contact</a></li>
-        <li class="bonus-entry" hidden><a href="#bonus">Bonus</a></li>
       </ol>
     </nav>
     <!-- Shows the theme it switches to: sun and "Light mode" in dark, moon and "Dark mode" in light (main.js). -->
@@ -389,7 +388,7 @@
       </div>
     </section>
 
-    <!-- Contact and the riddle -->
+    <!-- Contact -->
     <section id="contact" class="section" aria-labelledby="contact-title">
       <h2 id="contact-title" class="section__title">Contact</h2>
       <div class="cols">
@@ -402,42 +401,6 @@
             <li><a href="assets/Shafik-Adam-Resume.pdf" type="application/pdf">Resume (PDF)</a></li>
           </ul>
         </div>
-        <div class="col">
-          <div class="riddle">
-            <form class="riddle__form" novalidate>
-              <label class="riddle__q" for="guess">Guess my favourite animal.</label>
-              <p id="guess-hint" class="riddle__hint">Hint: it is hiding in my GitHub name.</p>
-              <div class="riddle__row">
-                <input id="guess" class="riddle__input" type="text" name="guess" aria-describedby="guess-hint" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24">
-                <button class="riddle__btn" type="submit">Check</button>
-              </div>
-            </form>
-            <p class="riddle__status" role="status"></p>
-            <div id="riddle-answer" class="riddle__a" hidden>
-              <p class="flip"><span class="visually-hidden">ad-nap read backwards is pan-da</span><span class="flip__word" aria-hidden="true"></span></p>
-              <p>My GitHub username is <code>ad-nap</code>. Read it backwards. I love pandas, and cats too: GitHub's logo is a cat, so that covers both.</p>
-              <p class="riddle__reward"><a href="#bonus">See the bonus</a></p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- Bonus: hidden until the riddle in Contact is solved (main.js) -->
-    <section id="bonus" class="section bonus" aria-labelledby="bonus-title" hidden>
-      <h2 id="bonus-title" class="section__title">Bonus</h2>
-      <div class="bonus__body">
-        <div class="bonus__room" aria-hidden="true">
-          <img src="assets/fun-preview.webp" width="960" height="600" alt="" loading="lazy" decoding="async">
-        </div>
-        <div class="bonus__text">
-          <p class="bonus__lede">You solved the riddle.</p>
-          <p>Behind this sheet is the fun side of my portfolio: a 3D room with my hobbies, a museum of this site's past versions, a learning log and a mini game.</p>
-          <p class="bonus__phone" role="status"></p>
-          <div class="bonus__actions">
-            <a class="fun-zone" href="back/">Take me to the fun zone</a>
-            <button class="riddle-reset" type="button">Reset the riddle</button>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -448,8 +411,8 @@
     <dl class="titleblock__grid">
       <div class="titleblock__main"><dt>Drawn by</dt><dd>Shafik Adam</dd></div>
       <div><dt>Built with</dt><dd>Plain HTML, CSS and JavaScript, hosted on GitHub Pages</dd></div>
-      <div><dt>Revision</dt><dd>1.5.0</dd></div>
-      <div><dt>Date</dt><dd>Nov 2026</dd></div>
+      <div><dt>Revision</dt><dd>1.6.0</dd></div>
+      <div><dt>Date</dt><dd>Dec 2026</dd></div>
     </dl>
   </footer>
 </body>
