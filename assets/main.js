@@ -87,7 +87,11 @@
   });
   // Build the table and draw its first frame while it is still hidden; stop again unless it opened meanwhile.
   const warmTable = () => loadTable().then(api => {
-    if (!table) { table = api.mount(tableView); table.start(); table.ready.then(() => { if (tableState === "closed") table.stop(); }); }
+    if (!table) {
+      tableView.querySelector(".table-wait")?.remove();   // the table brings its own "Cutting the paper…"
+      table = api.mount(tableView); table.start();
+      table.ready.then(() => { if (tableState === "closed") table.stop(); });
+    }
     return table;
   });
 
@@ -106,36 +110,44 @@
   // An animation in a background tab may never finish: never let the page wait on one for long.
   const settle = anim => Promise.race([anim.finished.catch(() => {}), new Promise(r => setTimeout(r, GROW.duration + 250))]);
 
+  // One open at a time: a close (Esc or Back mid-grow) makes every step of an earlier open a no-op.
+  let openSeq = 0, growing = null;   // growing: the panel and its animation while the table opens
   const openTable = ({ instant = false, push = true } = {}) => {
     if (tableState !== "closed" || !tableView || !hasGL) return;
+    const seq = ++openSeq, current = () => seq === openSeq && (tableState === "opening" || tableState === "open");
     tableState = "opening";
     if (push && location.hash !== "#table") { history.pushState({ table: true }, "", "#table"); pushed = true; }
     root.classList.add("is-table-open");
     setPageInert(true);
-    const built = warmTable().then(t => { t.start(); return t; });
+    const built = warmTable().then(t => { if (current()) t.start(); return t; });
+    // Show the layer (ground colour, "Cutting the paper…" until the table is drawn); the page under it is covered.
     const show = () => {
+      if (!current()) return;
       tableView.classList.add("is-open");
+      root.classList.add("is-table-covered");
       tableState = "open";
-      tableView.querySelector("[data-table-close]")?.focus({ preventScroll: true });
+      tableView.focus({ preventScroll: true });
+      built.then(() => { if (current() && (document.activeElement === tableView || !tableView.contains(document.activeElement))) tableView.querySelector("[data-table-close]")?.focus({ preventScroll: true }); }, () => {});
     };
-    if (instant || reduceMotion || !titleblock) {
-      // The view shows its own "Cutting the paper…" on the ground colour until the table is ready.
-      built.then(show, () => closeTable({ instant: true }));
-      return;
-    }
+    built.catch(() => { if (current()) closeTable({ instant: true }); });
+    if (instant || reduceMotion || !titleblock) { show(); return; }
     const { g, full } = growFrom();
-    const grow = settle(g.animate([{ transform: "none", opacity: 0 }, { opacity: 1, offset: .3 }, { transform: full, opacity: 1 }], GROW));
-    Promise.all([grow, built.catch(() => null)]).then(([, t]) => {
-      if (!t) { g.remove(); return closeTable({ instant: true }); }
+    const anim = g.animate([{ transform: "none", opacity: 0 }, { opacity: 1, offset: .3 }, { transform: full, opacity: 1 }], GROW);
+    growing = { g, anim };
+    settle(anim).then(() => {
+      if (!current()) return;
       show();
-      setTimeout(() => g.remove(), 320);   // under the table by then
+      setTimeout(() => { g.remove(); if (growing?.g === g) growing = null; }, 320);   // under the layer by then
     });
   };
 
   const closeTable = ({ instant = false } = {}) => {
     if (tableState !== "open" && tableState !== "opening") return;
+    const midGrow = tableState === "opening" && growing;
     tableState = "closing";
+    openSeq++;
     table?.stop();   // at once: the fading layer keeps its last frame, and the shrink gets the whole frame budget
+    root.classList.remove("is-table-covered");   // the page under is still covered by the layer or the panel
     const done = () => {
       root.classList.remove("is-table-open");
       setPageInert(false);
@@ -143,6 +155,14 @@
       tableBtn?.focus({ preventScroll: true });
     };
     tableView.classList.remove("is-open");
+    // Still growing: play that same panel back into the title block.
+    if (midGrow) {
+      const { g, anim } = growing; growing = null;
+      if (instant || reduceMotion) { anim.cancel(); g.remove(); done(); return; }
+      anim.reverse();
+      settle(anim).then(() => { g.remove(); done(); });
+      return;
+    }
     // Arrived on #table (or no motion): just fade back to the page. Otherwise shrink into the title block.
     const r = titleblock?.getBoundingClientRect();
     const inView = r && r.top < window.innerHeight && r.bottom > 0;
@@ -159,7 +179,7 @@
   };
   window.addEventListener("popstate", () => {
     if (location.hash === "#table") openTable({ push: false });
-    else closeTable();
+    else { pushed = false; closeTable(); }
   });
 
   if (tableView && tableBtn) {
@@ -195,7 +215,7 @@
           if (tableState === "closed" && e.deltaY > 0 && fresh && atBottom() && rested()) openTable();
         }, { passive: true });
         document.addEventListener("keydown", e => {
-          if (tableState !== "closed" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+          if (tableState !== "closed" || e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;   // a held key is not a fresh move
           if (e.target.closest?.("input, textarea, select, button, a, [contenteditable]") && e.key === " ") return;
           const down = ["PageDown", "ArrowDown", "End"].includes(e.key) || (e.key === " " && !e.shiftKey);
           if (down && atBottom() && rested()) { e.preventDefault(); openTable(); }

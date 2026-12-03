@@ -37,6 +37,7 @@
 
 :root {
   --table-ground: #2E3640;   /* Singapore on Paper's own ground: the growing panel hands over to it */
+  --table-paper: #F4ECDA;    /* its cream paper, for "Cutting the paper…" before the table arrives */
   --font: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --gutter: clamp(16px, 4vw, 56px);
   --sheet: min(1200px, 100% - 2 * var(--gutter));
@@ -390,11 +391,14 @@ main { position: relative; z-index: 1; padding: 0 var(--gutter); }
    The table lies in a fixed layer over the page, laid out at full size but hidden until it opens, so it can draw its
    first frame unseen. Opening: a panel in the table's ground colour grows out of the title block (transforms and opacity
    only), then the table fades in on the same colour. The table keeps its own look (decision 0007). */
-#table-view { position: fixed; inset: 0; z-index: 50; visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s .3s; }
+#table-view { position: fixed; inset: 0; z-index: 50; background: var(--table-ground); visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s .3s; }
 #table-view.is-open { visibility: visible; opacity: 1; transition: opacity .3s ease; }
+#table-view:focus { outline: none; }   /* focus rests here only until "Back to the portfolio" exists */
+.table-wait { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; font: 700 var(--fs-body) var(--font); color: var(--table-paper); }
 .table-grow { position: fixed; z-index: 49; margin: 0; background: var(--table-ground); transform-origin: 0 0; pointer-events: none; }
 .is-table-open, .is-table-open body { overflow: hidden; overscroll-behavior: none; }
-.is-table-open { scrollbar-gutter: auto; }   /* no empty gutter beside the table (the page under it may reflow; it is covered) */
+/* No empty gutter beside the table, but only once the page is fully covered, so it never visibly reflows. */
+.is-table-covered { scrollbar-gutter: auto; }
 
 /* ---------- Switching themes ---------- */
 .is-switching body, .is-switching .bar::before { transition: background-color .3s ease, color .3s ease; }

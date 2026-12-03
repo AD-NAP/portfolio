@@ -9,7 +9,8 @@
 //   - the card: on the first screen with no bar, the button opens the portfolio, the name lands on the bar's name,
 //     the theme icon lands on the bar's, every visit opens on the card, the replay link, keyboard focus, the theme switches
 //   - the same checks again landing past the card with every project story unfolded
-//   - Singapore on Paper: nothing loads before the title block is near; the button grows a panel and opens the table,
+//   - Singapore on Paper: nothing loads before the title block is near; the button grows a panel (the page under it does not move)
+//     and opens the table; Esc mid-grow plays it back,
 //     which draws (software WebGL); Esc and Back close it; #table opens it; resting at the bottom then scrolling opens it,
 //     a flick does not; reduced motion and phones; axe, overflow and touch targets on the open table
 //   - the project stories: folded at first, Enter and a click open them, focus ring, Highlights still land
@@ -269,9 +270,14 @@ const audit = async (page, phone) => {
     await tp.waitForTimeout(1500);
     tbl.prefetchNear = reqs.some(u => /table\.js$/.test(u));
     tbl.doorway = await tp.evaluate(() => !!document.querySelector(".table-open")?.getBoundingClientRect().height);
+    const tbLeft = () => tp.evaluate(() => document.querySelector(".titleblock").getBoundingClientRect().left);
+    const leftBefore = await tbLeft();
     await tp.click(".table-open");
-    await tp.waitForTimeout(300);
+    await tp.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const leftAfter = await tbLeft();
+    await tp.waitForTimeout(250);
     tbl.grows = await tp.evaluate(() => !!document.querySelector(".table-grow"));
+    tbl.noJump = Math.abs(leftAfter - leftBefore) < 0.5 && Math.abs((await tbLeft()) - leftBefore) < 0.5;
     tbl.opens = await tableReady(tp) && await tableOpen(tp);
     await tp.waitForTimeout(1500);
     tbl.focusBack = await tp.evaluate(() => document.activeElement?.matches("[data-table-close]"));
@@ -291,6 +297,14 @@ const audit = async (page, phone) => {
     await tp.goBack();
     await tp.waitForTimeout(1600);
     tbl.backCloses = await tp.evaluate(() => !document.getElementById("table-view").classList.contains("is-open") && !window.__table.running());
+    // Changing your mind mid-grow: Esc 300ms after the click plays the panel back, and the table never appears.
+    await tp.click(".table-open");
+    await tp.waitForTimeout(300);
+    await tp.keyboard.press("Escape");
+    await tp.waitForTimeout(2500);
+    tbl.cancelMidGrow = await tp.evaluate(() => !document.getElementById("table-view").classList.contains("is-open") && !window.__table.running()
+      && !document.documentElement.classList.contains("is-table-open") && !document.querySelector(".table-grow") && !document.querySelector("main").inert
+      && location.hash !== "#table");
     tbl.errors = errs;
     await tp.close();
 
@@ -508,6 +522,8 @@ const audit = async (page, phone) => {
   if (!tbl.prefetchNear) fails.push("table: with the title block in view on a desktop, table.js should be prefetched");
   if (!tbl.doorway) fails.push('table: "Open the table" should be in the title block');
   if (!tbl.grows) fails.push("table: the button should grow a panel out of the title block");
+  if (!tbl.noJump) fails.push("table: the page under the growing panel should not move (scrollbar gutter)");
+  if (!tbl.cancelMidGrow) fails.push("table: Esc during the grow should play it back and leave the page as it was");
   if (!tbl.opens) fails.push("table: the button should open the table (#table) and it should become ready");
   if (!(tbl.drawn > 12)) fails.push(`table: the table is not drawn in the centre of the screen (spread ${tbl.drawn?.toFixed(1)})`);
   if (!tbl.focusBack) fails.push('table: once open, focus should be on "Back to the portfolio"');
