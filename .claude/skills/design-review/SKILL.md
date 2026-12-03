@@ -22,14 +22,13 @@ The script (`scripts/check.js`) serves the repo itself; nothing else needs to be
 - token contrast (text ≥ 4.5:1, focus ≥ 3:1) in each theme
 - phone touch targets < 44px
 - reduced motion not showing the finished print
-- the same checks with the hidden centrefold open (screenshots: `.review/<theme>-<width>-cf-{cover,contact,centrefold}.png`)
-- the riddle: a wrong guess keeps the centrefold shut, "panda" opens it and adds it to the contents, a reload keeps it open
+- the same checks with every project story unfolded (screenshots: `.review/<theme>-<width>-cf-{about,projects,contact}.png`)
 
 ## 2. Look at the screenshots
 
 Start with the four contact sheets, `.review/<theme>-<width>-sheet.png` (every screen side by side). Open single screens (`.review/<theme>-<width>-NN.png`) only where a sheet shows something worth a closer look. The script can't see design problems, so check by eye:
 
-- **Overlap and clipping:** text cut off, elements colliding (the perched cat vs. the name, the riddle's folded corner vs. its question), anything hidden under the masthead.
+- **Overlap and clipping:** text cut off, elements colliding (the card's name vs. the bar's), anything hidden under the masthead.
 - **Hierarchy:** name and role read first; section headings stand out; stats are readable at a glance.
 - **Spacing and alignment:** consistent rhythm between sections; left edges line up; no orphaned single words in headings.
 - **Both prints look intentional:** day (blue and sunflower on white stock) and night (pale and sunflower on dark stock) each feel finished, not inverted. The sunflower pass sits just off the blue, never muddy.

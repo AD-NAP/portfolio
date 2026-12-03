@@ -109,6 +109,8 @@ Story facts copied on 2026-11-24 for the engineering stories (v1.5.0). Sources: 
 
 ## From AD-NAP/vault: the fun side (2026-11-19)
 
+Not shown on the site since v1.6.0, when the fun side was retired (decision 0006). Kept because the facts are still true.
+
 Facts for the fun side's learning log (`back/`, desk). Summaries of Shafik's own notes; nothing about his job, per the vault's privacy rule.
 
 - October 2026: day-ahead load forecast for one office building (Building Data Genome Project 2) beat "same hour last week" by 24.5% (MAE 34.5 against 45.7 kWh). Data leakage took three tries: lags count backward from the target hour, not from now. (`dev-log/04-10-2026.md`)
@@ -155,6 +157,8 @@ Facts for the fun side's learning log (`back/`, desk). Summaries of Shafik's own
 - Engineering stories (v1.5.0): Shafik approved the draft wording of both project stories in the plan on 2026-11-24.
 
 ## Facts Shafik added for the fun side (2026-11-19)
+
+Not shown on the site since v1.6.0 (decision 0006).
 
 - Hobbies: reads self-help books on how people think, such as *The Art of Thinking Clearly*; plays shooter games and is "pretty good at it". (Shafik, 2026-11-19)
 - Goals: the AWS Certified Cloud Practitioner certificate by the end of 2026; finish cumulus-coach by the end of 2026; edge-energy-optimizer shown as completed. (Shafik, 2026-11-19)

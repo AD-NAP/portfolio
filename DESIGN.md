@@ -189,19 +189,18 @@ The sheet is flat. Depth exists only on the drafting desk, where the card casts 
 
 ## Shapes
 
-Edges are drawn, not rounded: 2px on buttons and inputs, 3px on the card. Frames are 1px ink lines: the riddle box, the title block cells, the outline button. Chart bars are square. Hatching runs at 135°, 1px lines 6px apart.
+Edges are drawn, not rounded: 2px on buttons and inputs, 3px on the card. Frames are 1px ink lines: the title block cells, the outline button. Chart bars are square. Hatching runs at 135°, 1px lines 6px apart.
 
 ## Components
 
 ### Buttons
 - **Shape:** drawn edge (2px).
-- **Primary:** solid Drafting Ink with Sheet text, 48px tall ("Open the portfolio", "Check").
+- **Primary:** solid Drafting Ink with Sheet text, 48px tall ("Open the portfolio").
 - **Hover / Focus:** turns Rule Red with On Red text; presses to 97% on click; the focus ring is 2px Rule Red, offset 3px.
-- **Outline:** 1px ink frame, transparent fill; fills with ink on hover ("Dark mode", "Reset the riddle").
+- **Outline:** 1px ink frame, transparent fill; fills with ink on hover ("Dark mode").
 
 ### Cards / Containers
 - **Business card:** 91:55, Sheet stock, card shadow on the desk, 3px corners. It holds the org line with its short red rule, the name, the title, and the email under a hairline. Drafting dimension lines and figures sit outside the top and left edges on wider screens.
-- **Riddle box:** 1px ink frame on Sheet, 26px inset.
 
 ### Inputs / Fields
 - **Style:** Sheet Deep fill, 1px ink stroke, 2px corners, 16px text (no zoom on iPhone).

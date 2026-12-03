@@ -8,13 +8,8 @@
 //   - touch targets under 44px at phone widths
 //   - the card: on the first screen with no bar, the button opens the portfolio, the name lands on the bar's name,
 //     the theme icon lands on the bar's, every visit opens on the card, the replay link, keyboard focus, the theme switches
-//   - the same checks again with the hidden bonus open and every project story unfolded
+//   - the same checks again landing past the card with every project story unfolded
 //   - the project stories: folded at first, Enter and a click open them, focus ring, Highlights still land
-//   - the riddle: wrong guesses keep the bonus shut, "panda" opens it, a reload keeps it open, the reset shuts it again
-//   - the fun zone: nothing from it loads before the riddle; after it, a desktop prefetches every file in back/manifest.json
-//     (and the manifest lists everything the room loads), phones never do; the button zooms into the room and opens back/,
-//     which opens on the room's picture until the live room is ready; phones get a note first;
-//     back/ draws the room, opens a thing from the dock, shows everything as a list (also under reduced motion), axe 0
 // Usage: node .claude/skills/design-review/scripts/check.js [--out DIR] [--widths 390,1280] [--themes dark,light]
 // Exit code 1 when any check fails, so it can gate hooks and CI.
 
@@ -94,9 +89,7 @@ const audit = async (page, phone) => {
   const url = `http://localhost:${server.address().port}/`;
   // Cloud sessions ship one Chromium at this path; Playwright's own download may not match the pinned version.
   const CLOUD_CHROMIUM = "/opt/pw-browsers/chromium";
-  // Software WebGL (SwiftShader), so the fun zone's 3D room draws on machines without a GPU.
-  const GL_ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
-  const browser = await chromium.launch(fs.existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM, args: GL_ARGS } : { args: GL_ARGS });
+  const browser = await chromium.launch(fs.existsSync(CLOUD_CHROMIUM) ? { executablePath: CLOUD_CHROMIUM } : {});
   // Dark is the site's default theme. Seed each page's saved theme from its colour scheme,
   // so the light runs really are light.
   const newPage = async opts => {
@@ -179,7 +172,7 @@ const audit = async (page, phone) => {
     results.push({ theme, width, sheet: path.relative(ROOT, sheet), screens, overflow, errors, axe, contrast, smallTargets });
     await page.close();
 
-    // Same theme and width with the bonus already open (as on a return visit).
+    // Same theme and width, landing past the card with every project story unfolded.
     const cfPage = await newPage({
       viewport: { width, height: phone ? 844 : 800 },
       deviceScaleFactor: phone ? 2 : 1,
@@ -188,13 +181,12 @@ const audit = async (page, phone) => {
     const cfErrors = [];
     cfPage.on("pageerror", e => cfErrors.push(e.message));
     cfPage.on("console", m => { if (m.type() === "error") cfErrors.push(m.text()); });
-    await cfPage.addInitScript(() => { try { localStorage.setItem("bonus", "open"); } catch (e) {} });
     await cfPage.goto(url + "#about", { waitUntil: "networkidle" });
     await cfPage.waitForTimeout(2500);
-    // This pass also opens every project story, so axe, overflow and the screenshots cover them open.
+    // Every project story open, so axe, overflow and the screenshots cover them open.
     await cfPage.evaluate(() => document.querySelectorAll(".story__more").forEach(d => { d.open = true; }));
     const cfScreens = [];
-    for (const [name, sel] of [["about", "#about"], ["projects", "#projects"], ["contact", "#contact"], ["bonus", "#bonus"]]) {
+    for (const [name, sel] of [["about", "#about"], ["projects", "#projects"], ["contact", "#contact"]]) {
       await cfPage.evaluate(s => document.querySelector(s).scrollIntoView({ behavior: "instant", block: "start" }), sel);
       await cfPage.waitForTimeout(700);
       const file = path.join(OUT, `${tag}-cf-${name}.png`);
@@ -202,31 +194,9 @@ const audit = async (page, phone) => {
       cfScreens.push(path.relative(ROOT, file));
     }
     await cfPage.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    const cfVisible = await cfPage.evaluate(() => !document.getElementById("bonus").hidden && !!document.querySelector(".bonus-entry a")?.getBoundingClientRect().width);
-    cfResults.push({ theme, width, screens: cfScreens, errors: cfErrors, visible: cfVisible, ...(await audit(cfPage, phone)) });
+    cfResults.push({ theme, width, screens: cfScreens, errors: cfErrors, ...(await audit(cfPage, phone)) });
     await cfPage.close();
   }
-
-  // The riddle itself: wrong guesses keep the bonus shut, the right one opens it for good.
-  const rp = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
-  await rp.goto(url, { waitUntil: "networkidle" });
-  const cfShown = () => rp.evaluate(() => !document.getElementById("bonus").hidden);
-  const tryGuess = async word => { await rp.fill("#guess", word); await rp.click(".riddle__btn"); await rp.waitForTimeout(200); };
-  const riddle = { hiddenAtStart: !(await cfShown()) };
-  await tryGuess("cat");
-  riddle.hintAfterWrong = await rp.textContent(".riddle__status");
-  riddle.hiddenAfterWrong = !(await cfShown());
-  await tryGuess(" Panda ");
-  riddle.openAfterRight = await cfShown();
-  riddle.contentsLinkShown = await rp.evaluate(() => !!document.querySelector(".bonus-entry a")?.getBoundingClientRect().width);
-  await rp.goto(url + "#contact", { waitUntil: "networkidle" });   // a reload, landing past the card
-  riddle.openAfterReload = await cfShown();
-  await rp.click(".riddle-reset");
-  await rp.waitForTimeout(200);
-  riddle.shutAfterReset = !(await cfShown()) && await rp.evaluate(() => !document.querySelector(".riddle__form").hidden && document.activeElement?.id === "guess");
-  await rp.goto(url + "#contact", { waitUntil: "networkidle" });   // a reload, landing past the card
-  riddle.shutAfterResetReload = !(await cfShown());
-  await rp.close();
 
   // Project stories: shut at first, Enter and a click open them, a click shuts them, the focus ring shows,
   // and the Highlights still land on each project.
@@ -258,168 +228,6 @@ const audit = async (page, phone) => {
     await sp.waitForTimeout(300);
   }
   await sp.close();
-
-  // The fun zone. From the main page: no three.js there; the button zooms into the room, then opens back/.
-  const funZone = {};
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "back/manifest.json"), "utf8")).files;
-  const local = u => { const p = new URL(u); return p.origin === new URL(url).origin ? p.pathname.slice(1) : null; };
-  const isRoomFile = u => /vendor\/three|\/back\//.test(u);
-
-  // While the card is closed, nothing from the fun side downloads. Once it opens (and the browser is idle),
-  // a desktop prefetches every file in the manifest.
-  const fn = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
-  const fnRequests = [];
-  fn.context().on("request", r => fnRequests.push(r.url()));
-  await fn.goto(url, { waitUntil: "networkidle" });
-  await fn.waitForTimeout(2000);
-  funZone.mainLoadsNoThree = !fnRequests.some(isRoomFile);
-  await fn.click(".card-open, [data-open-portfolio], a[href='#about'].card__open").catch(() => fn.keyboard.press("PageDown"));
-  await fn.waitForTimeout(4000);
-  const openedPaths = new Set(fnRequests.map(local).filter(Boolean));
-  funZone.prefetchAfterOpenMissing = manifest.filter(f => !openedPaths.has(f) && !(f === "back/" && openedPaths.has("back/index.html")));
-  await fn.close();
-
-  // After the riddle, on a desktop: once the Bonus is near, every file the room needs is prefetched.
-  const fz = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark" });
-  const fzRequests = [];
-  fz.context().on("request", r => fzRequests.push(r.url()));
-  await fz.addInitScript(() => { try { localStorage.setItem("bonus", "open"); } catch (e) {} });
-  await fz.goto(url + "#bonus", { waitUntil: "networkidle" });
-  await fz.waitForTimeout(2000);
-  const fetchedPaths = new Set(fzRequests.map(local).filter(Boolean));
-  funZone.prefetchMissing = manifest.filter(f => !fetchedPaths.has(f) && !(f === "back/" && fetchedPaths.has("back/index.html")));
-  funZone.linkShown = await fz.evaluate(() => !!document.querySelector(".fun-zone")?.getBoundingClientRect().height);
-  await fz.click(".fun-zone");
-  await fz.waitForTimeout(150);
-  funZone.zooms = await fz.evaluate(() => !!document.querySelector(".room-zoom") && location.pathname === "/");
-  try { await fz.waitForURL(/\/back\/$/, { timeout: 5000 }); funZone.opensRoom = true; } catch (e) { funZone.opensRoom = false; }
-  await fz.close();
-
-  // Phones: a note first, then the room page as a list.
-  const fp = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
-  const fpRequests = [];
-  fp.context().on("request", r => fpRequests.push(r.url()));
-  await fp.addInitScript(() => { try { localStorage.setItem("bonus", "open"); } catch (e) {} });
-  await fp.goto(url + "#bonus", { waitUntil: "networkidle" });
-  await fp.waitForTimeout(1500);
-  funZone.phoneNoPrefetch = !fpRequests.some(isRoomFile);
-  await fp.click(".fun-zone");
-  await fp.waitForTimeout(200);
-  funZone.phoneNote = await fp.evaluate(() => location.pathname === "/" && !!document.querySelector(".bonus__phone").textContent.trim());
-  await fp.click(".fun-zone");
-  try { await fp.waitForURL(/\/back\/$/, { timeout: 5000 }); } catch (e) {}
-  await fp.waitForTimeout(800);
-  funZone.phoneList = await fp.evaluate(() => document.body.classList.contains("mode-list") && !document.querySelector(".note").hidden
-    && [...document.querySelectorAll(".thing")].every(t => t.getBoundingClientRect().height > 0));
-  const phoneShot = path.join(OUT, "fun-390-list.png");
-  await fp.screenshot({ path: phoneShot, fullPage: true });
-  funZone.phoneAudit = await audit(fp, true);
-  await fp.close();
-
-  // The room itself, on a desktop.
-  const fr = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  const frErrors = [];
-  fr.on("pageerror", e => frErrors.push(e.message));
-  fr.on("console", m => { if (m.type() === "error") frErrors.push(m.text()); });
-  const frRequests = [];
-  fr.context().on("request", r => frRequests.push(r.url()));
-  await fr.goto(url + "back/", { waitUntil: "domcontentloaded" });
-  // The room's picture holds the screen first; the live room stays hidden until it has a finished frame.
-  funZone.posterFirst = await fr.evaluate(() => {
-    const poster = document.querySelector(".stage__poster");
-    return !!poster && getComputedStyle(poster).opacity === "1" && getComputedStyle(document.querySelector(".stage__canvas")).opacity === "0";
-  });
-  try { await fr.waitForFunction(() => document.body.dataset.room, null, { timeout: 90000 }); } catch (e) {}
-  // Software rendering is slow (slower on the Windows PC than in the cloud), so give the crossfade up to 15s rather than checking at a fixed moment.
-  funZone.liveReplacesPoster = await fr.waitForFunction(() => getComputedStyle(document.querySelector(".stage__canvas")).opacity === "1"
-    && getComputedStyle(document.querySelector(".stage__poster")).opacity === "0", null, { timeout: 15000 }).then(() => true, () => false);
-  funZone.unlisted = [...new Set(frRequests.map(local).filter(Boolean))]
-    .map(p => (p === "back/index.html" ? "back/" : p)).filter(p => !manifest.includes(p));
-  funZone.roomState = await fr.evaluate(() => document.body.dataset.room || "timed out");
-  // Software rendering is slow; without this GSAP stretches the camera moves to keep up.
-  await fr.evaluate(() => window.gsap?.ticker.lagSmoothing(0));
-  await fr.waitForTimeout(2500);
-  const stats = await fr.evaluate(() => window.__fun?.room?.stats());
-  funZone.drawn = stats?.drawn ?? 0;
-  funZone.things = stats?.things ?? [];
-  await fr.screenshot({ path: path.join(OUT, "fun-1280-room.png") });
-  // Immersed on arrival: only "Menu" shows.
-  const shown = sel => fr.evaluate(s => getComputedStyle(document.querySelector(s)).opacity === "1", sel);
-  funZone.immersed = !(await shown(".brand")) && !(await shown(".dock")) && await fr.evaluate(() => !document.querySelector(".menu-btn").hidden);
-  // Looking around: the mouse at the right edge turns the head right, by no more than 30°; the middle brings it back.
-  // Software rendering is slow, so wait for the turn to settle rather than a fixed time.
-  const yaw = () => fr.evaluate(() => window.__fun.room.stats().yaw);
-  await fr.mouse.move(1279, 400);
-  await fr.waitForFunction(() => window.__fun.room.stats().yaw < -28, null, { timeout: 10000 }).catch(() => {});
-  await fr.waitForTimeout(500);
-  const turned = await yaw();
-  await fr.mouse.move(640, 400);
-  await fr.waitForFunction(() => Math.abs(window.__fun.room.stats().yaw) < 2, null, { timeout: 10000 }).catch(() => {});
-  const back = await yaw();
-  funZone.look = { turned, back };
-  funZone.looksAround = turned < -20 && turned >= -30.5 && Math.abs(back) < 3;
-  // Menu brings the rest back; then a button in the row opens the desk, walks up to it and focuses its heading.
-  await fr.click(".menu-btn");
-  await fr.waitForTimeout(400);
-  funZone.menuShows = await shown(".dock") && await shown(".brand");
-  await fr.click('.dock button[data-thing="desk"]');
-  await fr.waitForTimeout(1600);
-  funZone.dockOpens = await fr.evaluate(() => document.querySelector(".panel").classList.contains("is-open")
-    && document.querySelector('.dock button[data-thing="desk"]').getAttribute("aria-expanded") === "true"
-    && document.activeElement?.id === "h-desk"
-    && window.__fun.room.stats().distanceTo.desk <= 1.6);
-  funZone.uiHiddenUpClose = !(await shown(".dock"));
-  await fr.screenshot({ path: path.join(OUT, "fun-1280-desk.png") });
-  await fr.keyboard.press("Escape");
-  await fr.waitForTimeout(400);
-  funZone.escapeCloses = await fr.evaluate(() => !document.querySelector(".panel").classList.contains("is-open")
-    && document.activeElement?.dataset.thing === "desk");
-  // With no panel open, Esc toggles the menu.
-  const uiOpen = () => fr.evaluate(() => document.body.classList.contains("ui-open"));
-  const before = await uiOpen();
-  await fr.keyboard.press("Escape");
-  await fr.waitForTimeout(200);
-  funZone.escapeTogglesMenu = (await uiOpen()) !== before;
-  // Tab into a hidden control shows the UI.
-  await fr.evaluate(() => { document.activeElement?.blur(); document.body.classList.remove("ui-open"); });
-  for (let i = 0; i < 4 && !(await uiOpen()); i++) await fr.keyboard.press("Tab");
-  funZone.tabShowsUi = await uiOpen();
-  // Walking up to each thing ends close to it.
-  funZone.closeUps = {};
-  for (const t of ["desk", "shelf", "board", "chair", "arcade", "panda"]) {
-    await fr.evaluate(t => window.__fun.open(t), t);
-    await fr.waitForTimeout(1500);
-    funZone.closeUps[t] = await fr.evaluate(t => window.__fun.room.stats().distanceTo[t], t);
-    if (t === "arcade") await fr.screenshot({ path: path.join(OUT, "fun-1280-arcade.png") });
-    await fr.evaluate(() => window.__fun.close());
-    await fr.waitForTimeout(1300);
-  }
-  // The door: aim at it (the head turns as the mouse moves), then click it, and the portfolio opens.
-  await fr.evaluate(() => document.body.classList.remove("ui-open"));
-  funZone.exitInRoom = await fr.evaluate(() => window.__fun.room.stats().exit);
-  for (let i = 0; i < 4; i++) {
-    const [x, y] = await fr.evaluate(() => window.__fun.room.stats().exitAt);
-    await fr.mouse.move(Math.min(Math.max(x, 1), 1279), Math.min(Math.max(y, 1), 799));
-    await fr.waitForTimeout(1500);
-  }
-  await fr.screenshot({ path: path.join(OUT, "fun-1280-door.png") });
-  funZone.roomAudit = await audit(fr, false);
-  funZone.roomErrors = frErrors;
-  const [ex, ey] = await fr.evaluate(() => window.__fun.room.stats().exitAt);
-  await fr.mouse.click(ex, ey);
-  funZone.doorLeads = await fr.waitForURL(/\/#bonus$/, { timeout: 5000 }).then(() => true, () => false);
-  await fr.goto(url + "back/?view=list", { waitUntil: "networkidle" });
-  funZone.listShowsAll = await fr.evaluate(() => [...document.querySelectorAll(".thing")].every(t => t.getBoundingClientRect().height > 0)
-    && !document.querySelector(".stage").getBoundingClientRect().height);
-  funZone.listAudit = await audit(fr, false);
-  await fr.screenshot({ path: path.join(OUT, "fun-1280-list.png"), fullPage: true });
-  await fr.close();
-
-  // Reduced motion on back/: the list, with a way into the room.
-  const frm = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
-  await frm.goto(url + "back/", { waitUntil: "networkidle" });
-  funZone.reducedMotionList = await frm.evaluate(() => document.body.classList.contains("mode-list") && !document.querySelector(".note__open").hidden);
-  await frm.close();
 
   // Reduced motion: the card, the bar and About show as plain sections, with nothing animating.
   const rm = await newPage({ viewport: { width: 1280, height: 800 }, colorScheme: "dark", reducedMotion: "reduce" });
@@ -552,19 +360,12 @@ const audit = async (page, phone) => {
     r.smallTargets.forEach(s => fails.push(`${t}: touch target "${s.name}" is ${s.w}×${s.h}px (needs 44×44)`));
   }
   for (const r of cfResults) {
-    const t = `${r.theme} @ ${r.width}px, bonus open`;
-    if (!r.visible) fails.push(`${t}: the bonus is not shown`);
+    const t = `${r.theme} @ ${r.width}px, stories open`;
     if (r.overflow > 0) fails.push(`${t}: horizontal overflow ${r.overflow}px`);
     r.errors.forEach(e => fails.push(`${t}: JS error: ${e}`));
     r.axe.forEach(v => fails.push(`${t}: axe ${v.impact} ${v.id} (${v.help}) at ${v.targets.join(", ")}`));
     r.smallTargets.forEach(s => fails.push(`${t}: touch target "${s.name}" is ${s.w}×${s.h}px (needs 44×44)`));
   }
-  if (!riddle.hiddenAtStart) fails.push("riddle: the bonus is visible before the riddle is solved");
-  if (!riddle.hiddenAfterWrong || !riddle.hintAfterWrong) fails.push("riddle: a wrong guess should show a hint and keep the bonus shut");
-  if (!riddle.openAfterRight || !riddle.contentsLinkShown) fails.push('riddle: "panda" should open the bonus and add it to the bar');
-  if (!riddle.openAfterReload) fails.push("riddle: the bonus should stay open after a reload");
-  if (!riddle.shutAfterReset) fails.push('riddle: "Reset the riddle" should hide the bonus, show the form again and focus the input');
-  if (!riddle.shutAfterResetReload) fails.push("riddle: after a reset the bonus should stay shut on reload");
   if (stories.count !== 2) fails.push(`stories: expected 2 "Read the full story" toggles, found ${stories.count}`);
   if (!stories.shutAtStart) fails.push("stories: the full stories should start folded");
   if (!stories.enterOpens) fails.push('stories: Enter on "Read the full story" should open it');
@@ -589,51 +390,16 @@ const audit = async (page, phone) => {
     if (!r.replayShowsCard) fails.push(`${t}: "See my card again" should play back to the card and focus its button`);
     if (!r.tabPastCardVisible) fails.push(`${t}: tabbing past the card should show the focused link, not leave it under the card`);
   }
-  if (!funZone.mainLoadsNoThree) fails.push("fun zone: while the card is closed, the main page should not load three.js or anything from back/");
-  if (funZone.prefetchMissing?.length) fails.push(`fun zone: with the Bonus in view on a desktop, these room files were not prefetched: ${funZone.prefetchMissing.slice(0, 5).join(", ")}${funZone.prefetchMissing.length > 5 ? "…" : ""}`);
-  if (!funZone.phoneNoPrefetch) fails.push("fun zone: a phone should never prefetch the 3D room");
-  if (funZone.unlisted?.length) fails.push(`fun zone: back/manifest.json is missing files the room loads: ${funZone.unlisted.join(", ")}`);
-  if (funZone.prefetchAfterOpenMissing?.length) fails.push(`fun zone: after the card opens on a desktop, these room files were not prefetched: ${funZone.prefetchAfterOpenMissing.slice(0, 5).join(", ")}${funZone.prefetchAfterOpenMissing.length > 5 ? "…" : ""}`);
-  if (!funZone.immersed) fails.push('fun zone: in the room only "Menu" should show at first; the title and the row of things stay hidden');
-  if (!funZone.looksAround) fails.push(`fun zone: the mouse should turn the view, up to 30° (turned ${funZone.look?.turned}°, back ${funZone.look?.back}°)`);
-  if (!funZone.menuShows) fails.push('fun zone: "Menu" should bring the title and the row of things back');
-  if (!funZone.uiHiddenUpClose) fails.push("fun zone: up close to a thing, the room's UI should stay hidden");
-  if (!funZone.escapeTogglesMenu) fails.push("fun zone: with no panel open, Esc should open or close the menu");
-  if (!funZone.tabShowsUi) fails.push("fun zone: tabbing into the hidden UI should show it");
-  for (const [t, d] of Object.entries(funZone.closeUps || {})) if (!(d <= 2.1)) fails.push(`fun zone: walking up to "${t}" should end close to it (${d} m away)`);
-  if (!funZone.exitInRoom || !funZone.doorLeads) fails.push("fun zone: the room should have a door, and clicking it should go back to the portfolio's Bonus");
-  if (!funZone.posterFirst) fails.push("fun zone: the room page should open on the room's picture, with the live room hidden until it is ready");
-  if (!funZone.liveReplacesPoster) fails.push("fun zone: once ready, the live room should replace the picture");
-  if (!funZone.linkShown) fails.push('fun zone: "Take me to the fun zone" should be in the open bonus');
-  if (!funZone.zooms) fails.push("fun zone: the button should zoom the room preview before leaving the page");
-  if (!funZone.opensRoom) fails.push("fun zone: the button should open back/");
-  if (!funZone.phoneNote) fails.push("fun zone: on a phone the first tap should show the note and stay on the page");
-  if (!funZone.phoneList) fails.push("fun zone: on a phone back/ should show the note and every thing as a list");
-  if (funZone.roomState !== "ready") fails.push(`fun zone: the 3D room did not load (${funZone.roomState})`);
-  if (!(funZone.drawn > 0.5)) fails.push(`fun zone: the room is not drawn (${Math.round(funZone.drawn * 100)}% of the centre)`);
-  if (funZone.things.length !== 6) fails.push(`fun zone: the room should have 6 things to click, found ${funZone.things.length}`);
-  if (!funZone.dockOpens) fails.push("fun zone: a button in the row should open its panel, walk up to the thing and focus the heading");
-  if (!funZone.escapeCloses) fails.push("fun zone: Escape should close the panel and return focus to the dock button");
-  if (!funZone.listShowsAll) fails.push("fun zone: ?view=list should show every thing and no room");
-  if (!funZone.reducedMotionList) fails.push("fun zone: reduced motion should open on the list, with a button into the room");
-  (funZone.roomErrors || []).forEach(e => fails.push(`fun zone: JS error: ${e}`));
-  for (const [name, a] of [["room", funZone.roomAudit], ["list", funZone.listAudit], ["phone list", funZone.phoneAudit]]) {
-    if (!a) continue;
-    if (a.overflow > 0) fails.push(`fun zone ${name}: horizontal overflow ${a.overflow}px`);
-    a.axe.forEach(v => fails.push(`fun zone ${name}: axe ${v.impact} ${v.id} (${v.help}) at ${v.targets.join(", ")}`));
-    a.smallTargets.forEach(t => fails.push(`fun zone ${name}: touch target "${t.name}" is ${t.w}×${t.h}px (needs 44×44)`));
-  }
   if (!darkByDefault) fails.push("theme: a first-time visitor should get the dark theme, whatever their system setting");
   if (reducedMotion.running > 0) fails.push(`reduced motion: ${reducedMotion.running} animations running`);
 
-  const report = { url: "local", when: new Date().toISOString(), pass: fails.length === 0, fails, darkByDefault, reducedMotion, riddle, stories, funZone, card, results, cfResults };
+  const report = { url: "local", when: new Date().toISOString(), pass: fails.length === 0, fails, darkByDefault, reducedMotion, stories, card, results, cfResults };
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 2));
 
   console.log(`Design check: ${report.pass ? "PASS" : `FAIL (${fails.length})`}`);
   fails.forEach(f => console.log(`  ✗ ${f}`));
   for (const r of results) console.log(`  ${r.theme} @ ${r.width}px: ${r.screens.length} screens, contact sheet ${r.sheet}`);
-  console.log(`  Bonus open: ${cfResults.length} passes, screenshots .review${path.sep}<theme>-<width>-cf-{about,projects,contact,bonus}.png (stories open)`);
-  console.log(`  Fun zone: screenshots .review${path.sep}fun-{1280-room,1280-desk,1280-list,390-list}.png`);
+  console.log(`  Stories open: ${cfResults.length} passes, screenshots .review${path.sep}<theme>-<width>-cf-{about,projects,contact}.png`);
   console.log(`  report: ${path.relative(ROOT, path.join(OUT, "report.json"))}`);
   process.exit(report.pass ? 0 : 1);
 })().catch(e => { console.error(e); server.close(); process.exit(2); });
