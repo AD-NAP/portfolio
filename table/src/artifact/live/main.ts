@@ -56,23 +56,67 @@ for (const l of [key, dome]) {
 scene.add(new THREE.HemisphereLight(LIGHT.sky, LIGHT.bounce, LIGHT.bounceI));
 const QUAD = "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const BLEND = "uniform sampler2D t;uniform float a;varying vec2 v;void main(){gl_FragColor=vec4(min(texture2D(t,v).rgb,vec3(12.)),a);}";
-const OUT = `uniform sampler2D t;uniform float e;varying vec2 v;
+// The final pass also draws the hovered prop's outline (mask m, strength o, one pixel px): a 2.5px navy line hugging
+// the prop's cut shape, with a soft white halo beyond it, in the sticker's colours. Navy reads on pale paper props and
+// the cream map; the halo keeps it readable on the sea. It sits on top of the soft averaged picture, so it stays crisp.
+const OUT = `uniform sampler2D t;uniform sampler2D m;uniform float e;uniform float o;uniform vec2 px;varying vec2 v;
 vec3 neutral(vec3 c){float s=.76,d=.15;float x=min(c.r,min(c.g,c.b));float o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float dd=1.-s;float np=1.-dd*dd/(p+dd-s);c*=np/p;float g=1.-1./(d*(p-np)+1.);return mix(c,vec3(np),g);}
-void main(){vec3 c=neutral(texture2D(t,v).rgb*e);vec2 q=v-.5;c*=1.-.22*dot(q,q);c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}`;
+float near(float r){float a=0.;for(int k=0;k<12;k++){float t=float(k)*.5236;a=max(a,texture2D(m,v+vec2(cos(t),sin(t))*px*r).r);}return a;}
+void main(){vec3 c=neutral(texture2D(t,v).rgb*e);vec2 q=v-.5;c*=1.-.22*dot(q,q);c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
+if(o>0.){float in0=texture2D(m,v).r;if(in0<.5){float line=near(2.5),halo=near(4.5);c=mix(c,vec3(1.),o*.85*halo*(1.-line));c=mix(c,vec3(.149,.208,.278),o*line);}}
+gl_FragColor=vec4(c,1.);}`;
 const blendMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, a: { value: 1 } }, vertexShader: QUAD, fragmentShader: BLEND, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, transparent: true });
-const outMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, e: { value: LIGHT.exposure } }, vertexShader: QUAD, fragmentShader: OUT, depthTest: false, depthWrite: false });
+const outMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null }, m: { value: null }, e: { value: LIGHT.exposure }, o: { value: 0 }, px: { value: new THREE.Vector2(1, 1) } }, vertexShader: QUAD, fragmentShader: OUT, depthTest: false, depthWrite: false });
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blendMat); quad.frustumCulled = false;
 const qs = new THREE.Scene(); qs.add(quad);
 const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-let one: THREE.WebGLRenderTarget, acc: THREE.WebGLRenderTarget, Wpx = 1, Hpx = 1;
+let one: THREE.WebGLRenderTarget, acc: THREE.WebGLRenderTarget, mask: THREE.WebGLRenderTarget, Wpx = 1, Hpx = 1;
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75), w = canvas.clientWidth, h = canvas.clientHeight;
   Wpx = Math.max(1, Math.round(w * dpr)); Hpx = Math.max(1, Math.round(h * dpr));
   r.setPixelRatio(1); r.setSize(Wpx, Hpx, false);
-  one?.dispose(); acc?.dispose();
+  one?.dispose(); acc?.dispose(); mask?.dispose();
   one = new THREE.WebGLRenderTarget(Wpx, Hpx, { type: THREE.HalfFloatType, samples: 4 });
   acc = new THREE.WebGLRenderTarget(Wpx, Hpx, { type: THREE.HalfFloatType, depthBuffer: false });
+  mask = new THREE.WebGLRenderTarget(Wpx, Hpx);
+  outMat.uniforms.px.value.set(dpr / Wpx, dpr / Hpx);   // one CSS pixel, so the line is the same width on every screen
   cam.aspect = w / h; frameView(); cam.updateProjectionMatrix(); dirty();
+}
+
+// ---------------------------------------------------------------- the hovered prop's outline
+// The prop's meshes go on layer 1 and are drawn alone, in white, into `mask`: same texture and alphaTest, so the mask
+// follows the paper's cut shape, not the card's rectangle. Steady camera (no jitter) and no shadow update.
+let outlined: THREE.Object3D | null = null, outline = 0, outlineTo = 0;
+const maskMats = new WeakMap<THREE.Material, THREE.Material>();
+const maskOf = (m: THREE.Material) => {
+  let k = maskMats.get(m);
+  if (!k) { const s = m as THREE.MeshStandardMaterial; k = new THREE.MeshBasicMaterial({ color: 0xffffff, map: s.map ?? null, alphaTest: s.alphaTest || 0, side: s.side }); maskMats.set(m, k); }
+  return k;
+};
+function setOutlined(obj: THREE.Object3D | null) {
+  if (obj === outlined) return;
+  if (obj) { outlined?.traverse((x) => x.layers.disable(1)); outlined = obj; obj.traverse((x) => x.layers.enable(1)); }
+  outlineTo = obj ? 1 : 0;   // when it goes, keep the old mask while the line fades out
+}
+function drawMask() {
+  if (!outlined) return;
+  const swaps: [THREE.Mesh, THREE.Material | THREE.Material[]][] = [];
+  outlined.traverse((x) => { const me = x as THREE.Mesh; if (me.isMesh && !Array.isArray(me.material)) { swaps.push([me, me.material]); me.material = maskOf(me.material); } });
+  const bg = scene.background, auto = r.shadowMap.autoUpdate;
+  scene.background = null; r.shadowMap.autoUpdate = false; cam.layers.set(1);
+  const clear = r.getClearColor(new THREE.Color()), clearA = r.getClearAlpha();
+  r.setRenderTarget(mask); r.setClearColor(0x000000, 1); r.clear(); r.render(scene, cam);
+  r.setClearColor(clear, clearA);
+  cam.layers.set(0); scene.background = bg; r.shadowMap.autoUpdate = auto;
+  for (const [me, m] of swaps) me.material = m;
+}
+/** Show the averaged picture, with the outline on top. Cheap: one quad (plus the one-prop mask). */
+function present() {
+  outMat.uniforms.o.value = outline;
+  if (outline > 0) drawMask();
+  outMat.uniforms.m.value = mask.texture;
+  quad.material = outMat; outMat.uniforms.t.value = acc.texture;
+  r.setRenderTarget(null); r.render(qs, qc);
 }
 const halton = (i: number, b: number) => { let f = 1, q = 0; while (i > 0) { f /= b; q += f * (i % b); i = Math.floor(i / b); } return q; };
 let n = 0; // samples since the picture last changed
@@ -96,8 +140,7 @@ function renderSample(moving: boolean) {
   quad.material = blendMat; blendMat.uniforms.t.value = one.texture;
   blendMat.uniforms.a.value = moving || n === 0 ? 1 : 1 / (n + 1);
   r.autoClear = false; r.setRenderTarget(acc); r.render(qs, qc); r.autoClear = true;
-  quad.material = outMat; outMat.uniforms.t.value = acc.texture;
-  r.setRenderTarget(null); r.render(qs, qc);
+  present();
   n++;
 }
 
@@ -361,7 +404,7 @@ let T = TODAY, t = 0, speed = 1, playing = false, last = performance.now(), prev
 const YEARS_PER_SEC = 1.6;
 const ui = {
   slider: document.getElementById("year") as HTMLInputElement, box: document.getElementById("box")!, mon: document.getElementById("mon")!, fill: document.getElementById("fill")!,
-  play: document.getElementById("play")!, tip: document.getElementById("tip")!, panel: document.getElementById("panel")!, toasts: document.getElementById("toasts")!,
+  play: document.getElementById("play")!, panel: document.getElementById("panel")!, labels: document.getElementById("labels")!,
 };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function setT(v: number) { T = clamp(v, T0, T1); }
@@ -400,48 +443,60 @@ root.addEventListener("keydown", (e) => {   // only while focus is in the table,
   if (e.code === "Space") { e.preventDefault(); ui.play.click(); }
 });
 
-// ---------------------------------------------------------------- stickers when things happen
-const toastEvents: { at: number; title: string; date: string; topic: string; anchor: THREE.Vector3; color: string }[] = [];
-{
-  // the rail openings, one sticker per opening (stretches that share a month and title make one)
-  const seen = new Set<string>();
-  STRETCHES.forEach((s, i) => {
-    const [, title, date] = CARDS[i], k = `${Math.floor(s.opened * 12)}|${title}`;
-    if (seen.has(k)) return; seen.add(k);
-    const pts = pathOf(s), mid = pts[Math.floor(pts.length / 2)];
-    toastEvents.push({ at: s.opened, title, date, topic: "mrt", anchor: new THREE.Vector3(mid[0], 0.1, -mid[1]), color: LINES[s.line].color });
-  });
-  for (const tp of TOPICS) if (tp.id !== "mrt") for (const e of tp.events) if (e.where) toastEvents.push({ at: e.at, title: e.text, date: e.date, topic: tp.id, anchor: LL(e.where[0], e.where[1], 0.2), color: tp.color });
+// ---------------------------------------------------------------- one label, only for the prop under the mouse
+// No text pops up on its own (Shafik, 2026-12-03: too many stickers, and they overlapped). Hovering a prop or a rail line
+// shows one sticker standing just above it, which follows it as the camera moves. It never takes the pointer.
+const label = document.createElement("div");
+label.className = "sticker"; label.hidden = true; label.setAttribute("aria-hidden", "true");
+label.innerHTML = `<span class="sbar"></span><span class="txt"><span class="tt"></span><span class="dt"></span></span>`;
+ui.labels.appendChild(label);
+const v3 = new THREE.Vector3(), box = new THREE.Box3();
+let shown: { hit: Hit; at: THREE.Vector3 } | null = null, fadeOut = 0;
+// It fades: in over 0.15s, out over 0.25s (CSS), and is hidden once faded. The outline fades with it.
+const hideLabel = () => {
+  if (!shown) return;
+  shown = null; setOutlined(null);
+  label.classList.remove("is-on");
+  clearTimeout(fadeOut); fadeOut = window.setTimeout(() => { if (!shown) label.hidden = true; }, reduceMotion ? 0 : 260);
+};
+/** Where a hit stands in the world: a prop's top centre, or the point on the rail under the mouse. */
+function topOf(h: Hit, out: THREE.Vector3): boolean {
+  if (h.kind === "rail") { out.copy(h.at); return true; }
+  const th = things[h.i];
+  if (!th.live()) return false;
+  box.setFromObject(th.obj); box.getCenter(out); out.y = box.max.y; return true;
 }
-const live: { el: HTMLElement; anchor: THREE.Vector3; born: number }[] = [];
-function toast(e: (typeof toastEvents)[number]) {
-  const el = document.createElement("button");
-  el.className = "sticker drop"; el.type = "button";
-  el.style.setProperty("--c", e.color);
-  el.innerHTML = `<span class="sbar"></span><span class="txt"><span class="tt"></span><span class="dt"></span></span>`;
-  (el.querySelector(".tt") as HTMLElement).textContent = e.title; (el.querySelector(".dt") as HTMLElement).textContent = e.date;
-  el.addEventListener("click", () => openPanel(e.topic));
-  ui.toasts.appendChild(el);
-  live.push({ el, anchor: e.anchor, born: performance.now() });
-  while (live.length > (phone ? 2 : 4)) live.shift()!.el.remove();
-}
-const v3 = new THREE.Vector3();
-function placeToasts(now: number) {
+/** A world point to page pixels inside the canvas, or null when it is behind the camera. */
+function toScreen(p: THREE.Vector3) {
+  v3.copy(p).project(cam);
+  if (v3.z > 1) return null;
   const rect = canvas.getBoundingClientRect();
-  for (let i = live.length - 1; i >= 0; i--) {
-    const L = live[i], age = (now - L.born) / 1000;
-    if (age > 3.2) { L.el.remove(); live.splice(i, 1); continue; }
-    v3.copy(L.anchor).project(cam);
-    const x = (v3.x + 1) / 2 * rect.width, y = (1 - v3.y) / 2 * rect.height;
-    L.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%) translateY(-14px)`;
-    L.el.style.opacity = String(age > 2.7 ? (3.2 - age) / 0.5 : 1);
-  }
+  return { x: rect.left + (v3.x + 1) / 2 * rect.width, y: rect.top + (1 - v3.y) / 2 * rect.height };
+}
+function showLabel(h: Hit) {
+  const tp = tipFor(h);
+  (label.querySelector(".tt") as HTMLElement).textContent = tp.title;
+  (label.querySelector(".dt") as HTMLElement).textContent = tp.sub;
+  label.style.setProperty("--c", tp.color);
+  const fresh = !shown;
+  shown = { hit: h, at: h.kind === "rail" ? h.at.clone() : new THREE.Vector3() };
+  setOutlined(h.kind === "thing" ? things[h.i].obj : null);
+  clearTimeout(fadeOut);
+  if (fresh) { label.hidden = false; requestAnimationFrame(() => { if (shown) label.classList.add("is-on"); }); }
+}
+const top = new THREE.Vector3();
+function placeLabel() {
+  if (!shown) return;
+  if (!topOf(shown.hit, top)) { hideLabel(); return; }   // the prop folded away as time moved
+  const s = toScreen(top);
+  if (!s) { hideLabel(); return; }
+  label.style.transform = `translate(${Math.round(s.x)}px, ${Math.round(s.y)}px) translate(-50%, -100%) translateY(-10px)`;
 }
 
 // ---------------------------------------------------------------- hover and click
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const pickables = () => things.filter((x) => x.live()).map((x) => x.obj);
-type Hit = { kind: "thing"; i: number } | { kind: "rail"; i: number };
+type Hit = { kind: "thing"; i: number } | { kind: "rail"; i: number; at: THREE.Vector3 };
 function pick(cx: number, cy: number): Hit | null {
   const rect = canvas.getBoundingClientRect();
   ndc.set(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
@@ -461,25 +516,27 @@ function pick(cx: number, cy: number): Hit | null {
       if (d < bd) { bd = d; best = i; }
     }
   });
-  return best >= 0 ? { kind: "rail", i: best } : null;
+  return best >= 0 ? { kind: "rail", i: best, at: new THREE.Vector3(q.x, W.lineY + 0.05, q.z) } : null;
 }
 function tipFor(h: Hit) {
-  if (h.kind === "rail") { const s = STRETCHES[h.i]; return { title: s.line === "LRT" ? CARDS[h.i][1].split(",")[0] : LINES[s.line].name, sub: `${CARDS[h.i][1]}, ${CARDS[h.i][2]}`, topic: "mrt" }; }
-  const th = things[h.i]; return { title: th.label, sub: TOPICS.find((x) => x.id === th.topic)!.name, topic: th.topic };
+  if (h.kind === "rail") { const s = STRETCHES[h.i]; return { title: s.line === "LRT" ? CARDS[h.i][1].split(",")[0] : LINES[s.line].name, sub: `${CARDS[h.i][1]}, ${CARDS[h.i][2]}`, topic: "mrt", color: LINES[s.line].color }; }
+  const th = things[h.i], tp = TOPICS.find((x) => x.id === th.topic)!;
+  const kind = tp.kind === "video" ? "Video" : "Video idea";
+  return { title: th.label, sub: th.label === tp.name ? kind : `${tp.name} · ${kind}`, topic: th.topic, color: tp.color };
 }
-let hover: Hit | null = null, down: { x: number; y: number } | null = null;
+const sameHit = (a: Hit | null, b: Hit | null) => !!a && !!b && a.kind === b.kind && a.i === b.i;
+let down: { x: number; y: number } | null = null;
 canvas.addEventListener("pointermove", (e) => {
   if (e.pointerType !== "mouse") return;
-  const h = pick(e.clientX, e.clientY); hover = h;
+  if (e.buttons) { hideLabel(); return; }   // turning or moving the table: no label
+  const h = pick(e.clientX, e.clientY);
   canvas.style.cursor = h ? "pointer" : "grab";
-  if (!h) { ui.tip.hidden = true; return; }
-  const tp = tipFor(h);
-  ui.tip.innerHTML = ""; const b = document.createElement("b"); b.textContent = tp.title; const s = document.createElement("span"); s.textContent = tp.sub; ui.tip.append(b, s);
-  ui.tip.hidden = false;
-  const tw = ui.tip.offsetWidth; ui.tip.style.left = Math.min(innerWidth - tw - 8, e.clientX + 14) + "px"; ui.tip.style.top = e.clientY + 16 + "px";
+  if (!h) { hideLabel(); return; }
+  if (!sameHit(h, shown?.hit ?? null) || h.kind === "rail") showLabel(h);   // a rail label follows the mouse along the line
+  placeLabel();
 });
-canvas.addEventListener("pointerleave", () => { ui.tip.hidden = true; });
-canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener("pointerleave", hideLabel);
+canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; hideLabel(); });
 canvas.addEventListener("pointerup", (e) => {
   if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; }
   down = null;
@@ -546,7 +603,6 @@ function frame(now: number) {
   if (ambient) t += dt * speed;
   if (playing) { setT(T + dt * YEARS_PER_SEC * speed); if (T >= T1) setPlaying(false); }
   if (T !== prevT) {
-    if (T > prevT && T - prevT < 2) for (const e of toastEvents) if (e.at > prevT && e.at <= T) toast(e);
     prevT = T; showTime();
   }
   if (fly) {
@@ -558,8 +614,17 @@ function frame(now: number) {
   const moved = controls.update();
   if (moved) dirty();
   const changing = playing || ambient || n === 0;
+  // the outline eases toward on or off with the label (0.15s in, 0.25s out); once off, its prop leaves layer 1
+  let outlineMoved = false;
+  if (outline !== outlineTo) {
+    outline = reduceMotion ? outlineTo : outline + (outlineTo - outline) * Math.min(1, dt * (outlineTo > outline ? 20 : 12));
+    if (Math.abs(outline - outlineTo) < 0.02) outline = outlineTo;
+    if (outline === 0 && outlined) { outlined.traverse((x) => x.layers.disable(1)); outlined = null; }
+    outlineMoved = true;
+  }
   if (changing || n < 64) { updateWorld(); renderSample(playing || ambient); }
-  placeToasts(now);
+  else if (outlineMoved) present();   // a still, fully averaged table: just redraw the last pass, keep the soft look
+  placeLabel();
   if (!drawn) { drawn = true; root.classList.add("ready"); onReady(); }
   if (on) raf = requestAnimationFrame(frame);
 }
@@ -573,11 +638,13 @@ showTime(); setPlaying(false);
 let on = false, raf = 0, drawn = false, onReady = () => {};
 const ready = new Promise<void>((res) => { onReady = res; });
 // for checking from the console: __table.go(1990, 1.36, 103.98)
-(window as unknown as { __table: unknown }).__table = { go: (yr: number, lat?: number, lon?: number, d = 6) => { setPlaying(false); setT(yr); dirty(); if (lat !== undefined) focus(LL(lat, lon!), d); }, running: () => on };
+(window as unknown as { __table: unknown }).__table = { go: (yr: number, lat?: number, lon?: number, d = 6) => { setPlaying(false); setT(yr); dirty(); if (lat !== undefined) focus(LL(lat, lon!), d); }, running: () => on,
+  // the page position of the middle of a topic's first prop on the table now (for the checker's hover test)
+  screenOf: (topic: string) => { const th = things.find((x) => x.topic === topic && x.live()); if (!th) return null; box.setFromObject(th.obj); return toScreen(box.getCenter(new THREE.Vector3())); } };
 return {
   ready,
   start() { if (on) return; on = true; last = performance.now(); dirty(); raf = requestAnimationFrame(frame); },
-  stop() { on = false; cancelAnimationFrame(raf); setPlaying(false); ui.tip.hidden = true; },
+  stop() { on = false; cancelAnimationFrame(raf); setPlaying(false); hideLabel(); },
   running: () => on,
 };
 }

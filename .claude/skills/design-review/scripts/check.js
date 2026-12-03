@@ -285,6 +285,52 @@ const audit = async (page, phone) => {
     tbl.drawn = await centreSpread(tp);
     await tp.screenshot({ path: path.join(OUT, "table-1280.png") });
     tbl.audit = await audit(tp, false);
+    // Text only on hover: playing the timeline shows no labels; the mouse on a prop shows one, just above it.
+    const labels = () => tp.evaluate(() => [...document.querySelectorAll("#labels .sticker")].filter(s => !s.hidden).map(s => {
+      const r = s.getBoundingClientRect(); return { text: s.textContent, cx: r.left + r.width / 2, bottom: r.bottom };
+    }));
+    await tp.click("#play");
+    await tp.waitForTimeout(3000);
+    tbl.noPopups = (await labels()).length === 0;
+    await tp.evaluate(() => window.__table.go(2026));
+    await tp.waitForTimeout(1500);
+    const mbs = await tp.evaluate(() => window.__table.screenOf("mbs"));
+    // The area around the prop as raw pixels; the outline is the pixels that change clearly when it is hovered.
+    const area = async () => {
+      const clip = { x: Math.max(0, mbs.x - 90), y: Math.max(0, mbs.y - 110), width: 180, height: 180 };
+      const png = (await tp.screenshot({ clip })).toString("base64");
+      return tp.evaluate(async src => {
+        const img = new Image(); img.src = "data:image/png;base64," + src; await img.decode();
+        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+        return Array.from(g.getImageData(0, 0, c.width, c.height).data);
+      }, png);
+    };
+    const changed = (a, b) => { let k = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 120) k++; return k; };
+    const hideLabels = () => tp.evaluate(() => document.getElementById("labels").style.visibility = "hidden");   // count the outline, not the label
+    const showLabels = () => tp.evaluate(() => document.getElementById("labels").style.visibility = "");
+    let before = null, during = 0, afterOut = 0;
+    if (mbs) {
+      await hideLabels(); before = await area(); await showLabels();
+      await tp.mouse.move(mbs.x - 30, mbs.y); await tp.mouse.move(mbs.x, mbs.y, { steps: 3 }); await tp.waitForTimeout(1000);
+    }
+    const over = mbs ? await labels() : [];
+    tbl.hoverLabel = over.length === 1 && /Marina Bay Sands/.test(over[0].text) && Math.abs(over[0].cx - mbs.x) < 140 && over[0].bottom <= mbs.y + 12;
+    tbl.hoverSeen = over.map(o => o.text);
+    if (mbs) { await hideLabels(); during = changed(before, await area()); await showLabels(); }
+    await tp.screenshot({ path: path.join(OUT, "table-hover-1280.png") });
+    // Leaving fades it: in the same moment the pointer leaves, the label is still shown but fading (a timing-free check,
+    // since software rendering is too slow to catch a 0.25s fade mid-way).
+    tbl.fades = await tp.evaluate(() => {
+      const s = document.querySelector("#labels .sticker");
+      document.getElementById("table").dispatchEvent(new PointerEvent("pointerleave"));
+      return !!s && !s.hidden && !s.classList.contains("is-on") && parseFloat(getComputedStyle(s).transitionDuration) >= 0.2;
+    });
+    await tp.mouse.move(640, 760);   // onto the controls, off the table
+    await tp.waitForTimeout(900);
+    tbl.hoverAway = (await labels()).length === 0;
+    if (mbs) { await hideLabels(); afterOut = changed(before, await area()); await showLabels(); }
+    tbl.outline = { changedDuring: during, changedAfter: afterOut };
+    tbl.outlines = !!mbs && during > 60 && afterOut < 15;
     // Esc closes: rendering stops, focus returns, the hash goes.
     await tp.keyboard.press("Escape");
     await tp.waitForTimeout(1600);
@@ -522,6 +568,11 @@ const audit = async (page, phone) => {
   if (!tbl.prefetchNear) fails.push("table: with the title block in view on a desktop, table.js should be prefetched");
   if (!tbl.doorway) fails.push('table: "Open the table" should be in the title block');
   if (!tbl.grows) fails.push("table: the button should grow a panel out of the title block");
+  if (!tbl.noPopups) fails.push("table: playing the timeline should pop up no labels (text only on hover)");
+  if (!tbl.hoverLabel) fails.push(`table: the mouse on Marina Bay Sands should show one label just above it (saw: ${JSON.stringify(tbl.hoverSeen)})`);
+  if (!tbl.hoverAway) fails.push("table: moving the mouse off the table should hide the label");
+  if (!tbl.fades) fails.push("table: the label should fade out, not vanish at once");
+  if (!tbl.outlines) fails.push(`table: hovering a prop should outline it, and the outline should go when the mouse leaves (white pixels ${JSON.stringify(tbl.outline)})`);
   if (!tbl.noJump) fails.push("table: the page under the growing panel should not move (scrollbar gutter)");
   if (!tbl.cancelMidGrow) fails.push("table: Esc during the grow should play it back and leave the page as it was");
   if (!tbl.opens) fails.push("table: the button should open the table (#table) and it should become ready");

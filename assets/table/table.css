@@ -44,7 +44,7 @@
 #table-view .speed button { min-width: 44px; height: 44px; border: 0; border-radius: 18px; background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; font-variant-numeric: tabular-nums; }
 #table-view .speed button[aria-pressed="true"] { background: var(--strip); color: var(--navy); }
 #table-view #home { height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(255,255,255,.1); font-weight: 700; font-size: 13px; cursor: pointer; }
-#table-view #play:focus-visible, #table-view .speed button:focus-visible, #table-view #home:focus-visible, #table-view .topic:focus-visible, #table-view .ev:focus-visible, #table-view .sticker:focus-visible, #table-view #listBtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+#table-view #play:focus-visible, #table-view .speed button:focus-visible, #table-view #home:focus-visible, #table-view .topic:focus-visible, #table-view .ev:focus-visible, #table-view #listBtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 /* the things on the table */
 #table-view .list { left: var(--l); top: calc(var(--t) + 124px); width: 230px; }   /* under the back button, the name and its line */
@@ -56,19 +56,17 @@
 #table-view .topic .kd { font: 700 10px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
 #table-view #listBtn { display: none; }
 
-/* stickers that pop up where something happens */
-#table-view #toasts { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
-#table-view .sticker { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; grid-template-columns: 8px minmax(0, 1fr); max-width: 230px; padding: 0; text-align: left; background: var(--night); border: 3px solid #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 10px 18px -8px rgba(0,0,0,.6); cursor: pointer; }
+/* the label: one sticker above the prop under the mouse (main.ts showLabel) */
+#table-view #labels { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+#table-view .sticker { position: absolute; left: 0; top: 0; pointer-events: none; display: grid; grid-template-columns: 8px minmax(0, 1fr); max-width: 230px; padding: 0; text-align: left; background: var(--night); border: 3px solid #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 0 rgba(0,0,0,.25), 0 10px 18px -8px rgba(0,0,0,.6); }
+#table-view .sticker[hidden] { display: none; }
+#table-view .sticker { opacity: 0; transition: opacity .25s ease; }   /* fades out over .25s, in over .15s */
+#table-view .sticker.is-on { opacity: 1; transition-duration: .15s; }
 #table-view .sticker .sbar { background: var(--c); }
 #table-view .sticker .txt { display: grid; gap: 1px; padding: 5px 10px 6px 8px; }
 #table-view .sticker .tt { font: 800 13px/1.2 var(--font); }
 #table-view .sticker .dt { font: 700 11px/1.2 var(--font); color: var(--gold); }
-#table-view .sticker.drop .txt { animation: drop .35s cubic-bezier(.3, 1.4, .5, 1) both; }
-@keyframes drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* tooltip */
-#table-view #tip { position: fixed; z-index: 4; pointer-events: none; max-width: 260px; background: var(--strip-edge); color: #26221c; border-radius: 8px; padding: 7px 10px; box-shadow: 0 4px 14px rgba(0,0,0,.35); font-size: 13px; line-height: 1.35; }
-#table-view #tip b { display: block; font-weight: 800; }
 
 /* the detail card */
 #table-view #panel { right: var(--r); top: calc(var(--t) + 92px); bottom: calc(var(--b) + 80px); width: 340px; overflow: auto; background: var(--night); border: 3px solid #fff; border-radius: 14px; padding: 0 0 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
@@ -108,4 +106,4 @@
   #table-view #panel { left: var(--l); right: var(--r); width: auto; top: auto; bottom: calc(var(--b) + 76px); max-height: 52vh; }
   #table-view .sticker { max-width: 180px; }
 }
-@media (prefers-reduced-motion: reduce) { #table-view .sticker.drop .txt { animation: none; } #table-view .loading { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #table-view .loading, #table-view .sticker { transition: none; } }

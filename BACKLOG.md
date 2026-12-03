@@ -42,7 +42,8 @@ Plan approved 2026-12-03. Branch `feat/sg-touch`. Decision `docs/decisions/0007-
 - [x] Resting scroll trigger at the bottom (400ms rest, fresh move); not on phones
 - [x] Checker: software WebGL again; table tests for loading, grow, drawing, Esc, Back, `#table`, scroll trigger, reduced motion, phone, axe
 - [ ] Camera behaviour (flagged in the prototype, deferred to here)
-- [ ] Hover behaviour on certain items (flagged in the prototype, deferred to here)
+- [x] Text only on hover: no event stickers while time moves (they piled up and overlapped); hovering a prop or rail line shows one label above it, fading in and out, and outlines the prop in navy with a white halo (Shafik, 2026-12-03)
+- [ ] Hover behaviour on certain items (flagged in the prototype): check which ones still feel off now that labels are hover-only
 - [ ] MRT video link for "Watch the video", once it is published
 
 ## v1.6.0: retire the fun side (2026-12-03)
