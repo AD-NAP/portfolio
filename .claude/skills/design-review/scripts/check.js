@@ -254,7 +254,7 @@ const audit = async (page, phone) => {
       return inView(document.getElementById("card-name")) && inView(document.querySelector(".card__email a")) && inView(document.querySelector(".card-open"));
     });
     r.barHiddenOnCard = await cp.evaluate(() => getComputedStyle(document.querySelector(".bar")).visibility === "hidden");
-    // "Open the portfolio" plays the transition over about 1.5s: still under way at 0.5s, done by 2.2s.
+    // "Show me more" plays the transition over about 1.5s: still under way at 0.5s, done by 2.2s.
     await cp.click(".card-open");
     await cp.waitForTimeout(500);
     r.buttonPaced = await cardVar(cp, "#about", "--about-alpha") < .5 && await cardVar(cp, "#card", "--paper-sx") > 1.01;
@@ -375,12 +375,12 @@ const audit = async (page, phone) => {
   if (reducedMotion.cardPinned || !reducedMotion.cardAndAboutShown || !reducedMotion.barShown) fails.push("reduced motion: the card should not be pinned; the card, the bar and About should all show as plain sections");
   for (const r of card) {
     const t = `card @ ${r.width}px`;
-    if (!r.frontOnFirstScreen) fails.push(`${t}: the name, email and "Open the portfolio" should all be on the first screen`);
+    if (!r.frontOnFirstScreen) fails.push(`${t}: the name, email and "Show me more" should all be on the first screen`);
     if (!r.barHiddenOnCard) fails.push(`${t}: the bar should be hidden while the card is closed`);
-    if (!r.buttonOpensPortfolio) fails.push(`${t}: "Open the portfolio" should bring About into view and focus its heading`);
+    if (!r.buttonOpensPortfolio) fails.push(`${t}: "Show me more" should bring About into view and focus its heading`);
     if (!r.barShownAfter) fails.push(`${t}: the bar and all its links should be shown once the card has opened`);
     if (!(r.landingOffset <= 1)) fails.push(`${t}: the card's name lands ${r.landingOffset?.toFixed(1)}px away from the bar's name (needs 1px or less)`);
-    if (!r.buttonPaced) fails.push(`${t}: "Open the portfolio" should play the transition over about 1.5s (it was not under way at 0.5s)`);
+    if (!r.buttonPaced) fails.push(`${t}: "Show me more" should play the transition over about 1.5s (it was not under way at 0.5s)`);
     if (!r.wheelPaced || !r.wheelOpens) fails.push(`${t}: one small wheel step should play the whole transition, at the button's pace`);
     if (!r.scrollsAfterOpen) fails.push(`${t}: once open, the page should scroll normally`);
     if (!r.wheelUpCloses) fails.push(`${t}: scrolling up at the top of the page should play back to the card`);

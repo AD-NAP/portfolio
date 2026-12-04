@@ -7,6 +7,14 @@ Status: `[ ]` to do · `[~]` in progress · `[x]` done · `[?]` waiting on Shafi
 
 ---
 
+## Card links and wider sheet (2026-12-04, on `main`, not yet released)
+
+- [x] GitHub and LinkedIn icons and a download icon with "Resume" on the card, beside the email (own line on phones)
+- [x] Intro line under the card removed; the button reads "Show me more"
+- [x] Sheet up to 1440px (`--sheet-max`) so wide screens are not mostly empty margin
+- [?] More first-screen changes from Shafik (he has more coming)
+- [ ] Release: fold into the next version with `feat/sg-touch` (v1.7.0), or cut its own
+
 ## Waiting on Shafik
 
 - [x] Publish v1.3.0, v1.3.1, v1.3.2 and v1.4.0 on github.com (published 2026-11-19 from a local session with `gh`; v1.4.0 is Latest)
