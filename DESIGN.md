@@ -171,11 +171,11 @@ A restrained palette: tinted neutrals, one red, nothing else.
 
 ## Layout
 
-The sheet is a centred column, min(1200px, 100% minus two gutters), with the twelve-column hairline grid fixed behind it. Gutters run clamp(16px, 4vw, 56px). Sections are separated by clamp(40px, 5.5vw, 72px) of space above and below, with more space above a title than below its rule. Content pairs sit in two equal columns that collapse to one below 900px. The full-time role's points run in two columns divided by a hairline.
+The sheet is a centred column, min(1440px (`--sheet-max`), 100% minus two gutters), with the twelve-column hairline grid fixed behind it. Gutters run clamp(16px, 4vw, 56px). Sections are separated by clamp(40px, 5.5vw, 72px) of space above and below, with more space above a title than below its rule. Content pairs sit in two equal columns that collapse to one below 900px. The full-time role's points run in two columns divided by a hairline.
 
 The bar is fixed at the top: 64px, or 104px below 900px, where the links move to a second row that scrolls sideways and fades at the edge. On phones the About link drops out, because the name already leads there.
 
-The first screen is the card, centred on the desk at every width, with the intro line, links and "Open the portfolio" under it.
+The first screen is the card, centred on the desk at every width, with "Show me more" under it. GitHub, LinkedIn and the resume (a download icon and "Resume") sit on the card, beside the email; on phones they take their own line under it and the card grows just enough to fit.
 
 ## Elevation & Depth
 
@@ -195,7 +195,7 @@ Edges are drawn, not rounded: 2px on buttons and inputs, 3px on the card. Frames
 
 ### Buttons
 - **Shape:** drawn edge (2px).
-- **Primary:** solid Drafting Ink with Sheet text, 48px tall ("Open the portfolio").
+- **Primary:** solid Drafting Ink with Sheet text, 48px tall ("Show me more").
 - **Hover / Focus:** turns Rule Red with On Red text; presses to 97% on click; the focus ring is 2px Rule Red, offset 3px.
 - **Outline:** 1px ink frame, transparent fill; fills with ink on hover ("Dark mode").
 
