@@ -59,11 +59,13 @@
   </header>
 
   <main id="main">
-    <!-- The opening: the card lies over the About section. Scrolling, or "Show me more",
+    <!-- The opening: the card lies over the About section. Scrolling
          grows the card's paper into the sheet, walks the name to the bar and brings the nav in. -->
     <div class="opening">
       <section id="card" class="intro" aria-labelledby="card-name">
         <div class="intro__desk" aria-hidden="true"></div>
+        <!-- A drafting arrow on the desk: scroll to open the card. Decorative; scrolling, keys and Tab all open it. -->
+        <svg class="intro__arrow" viewBox="0 0 16 40" aria-hidden="true"><path d="M8 1v37M2 31l6 7 6-7"/></svg>
         <div class="intro__inner">
           <div class="card-lift">
             <div class="card">
@@ -78,7 +80,7 @@
               <button class="card-theme theme-switch" type="button" aria-label="Switch to light mode"><svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><g class="theme-icon__sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/></g><path class="theme-icon__moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 15.2A9 9 0 0 1 15.5 3.5z"/></svg></button>
               <div class="card__front">
                 <p class="card__org"><span class="card__mark" aria-hidden="true"></span>Azbil ASPO, Singapore</p>
-                <h1 id="card-name" class="card__name">Shafik Adam</h1>
+                <h1 id="card-name" class="card__name" tabindex="-1">Shafik Adam</h1>
                 <p class="card__title">Systems and Application Engineer, Software Development</p>
                 <div class="card__foot">
                   <p class="card__email"><a href="mailto:shafik.adam98@gmail.com">shafik.adam98@gmail.com</a></p>
@@ -90,9 +92,6 @@
                 </div>
               </div>
             </div>
-          </div>
-          <div class="intro__after">
-            <p class="intro__cta"><a class="card-open" href="#about">Show me more</a><span class="intro__or">or scroll</span></p>
           </div>
         </div>
       </section>

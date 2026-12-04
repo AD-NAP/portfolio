@@ -12,6 +12,8 @@ Status: `[ ]` to do · `[~]` in progress · `[x]` done · `[?]` waiting on Shafi
 - [x] GitHub and LinkedIn icons and a download icon with "Resume" on the card, beside the email (own line on phones)
 - [x] Intro line under the card removed; the button reads "Show me more"
 - [x] Sheet up to 1440px (`--sheet-max`) so wide screens are not mostly empty margin
+- [x] No button under the card: a red hairline arrow bobs at the foot of the screen instead (2026-12-04)
+- [x] The card fills more of the first screen: up to 900px wide and 75% of the height, type grows with it (2026-12-04)
 - [?] More first-screen changes from Shafik (he has more coming)
 - [ ] Release: fold into the next version with `feat/sg-touch` (v1.7.0), or cut its own
 
