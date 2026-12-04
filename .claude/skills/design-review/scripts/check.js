@@ -239,9 +239,10 @@ const audit = async (page, phone) => {
     cardAndAboutShown: !!document.querySelector("#card-name")?.getBoundingClientRect().height && !!document.querySelector("#about-title")?.getBoundingClientRect().height
       && getComputedStyle(document.querySelector("#about")).opacity === "1",
     barShown: getComputedStyle(document.querySelector(".bar")).visibility === "visible" && getComputedStyle(document.querySelector(".bar__nav li")).opacity === "1",
+    arrowHidden: getComputedStyle(document.querySelector(".intro__arrow")).display === "none",
   }));
 
-  // The card, at phone and desktop width: first visit, the button and the wheel (paced), landing, closing at the top,
+  // The card, at phone and desktop width: first visit, the scroll arrow, a key and the wheel (paced), landing, closing at the top,
   // keyboard, a returning visitor, the replay link.
   const card = [];
   for (const [width, height] of [[390, 844], [1280, 800]]) {
@@ -251,15 +252,16 @@ const audit = async (page, phone) => {
     await cp.waitForTimeout(1200);
     r.frontOnFirstScreen = await cp.evaluate(() => {
       const inView = el => { const b = el?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= 0 && b.bottom <= innerHeight; };
-      return inView(document.getElementById("card-name")) && inView(document.querySelector(".card__email a")) && inView(document.querySelector(".card-open"));
+      return inView(document.getElementById("card-name")) && inView(document.querySelector(".card__email a")) && inView(document.querySelector(".intro__arrow"));
     });
+    r.arrowBobs = await cp.evaluate(() => { const a = document.querySelector(".intro__arrow"); return getComputedStyle(a).animationName === "bob" && a.getAnimations().some(x => x.playState === "running"); });
     r.barHiddenOnCard = await cp.evaluate(() => getComputedStyle(document.querySelector(".bar")).visibility === "hidden");
-    // "Show me more" plays the transition over about 1.5s: still under way at 0.5s, done by 2.2s.
-    await cp.click(".card-open");
+    // One ArrowDown plays the transition over about 1.5s: still under way at 0.5s, done by 2.2s.
+    await cp.keyboard.press("ArrowDown");
     await cp.waitForTimeout(500);
     r.buttonPaced = await cardVar(cp, "#about", "--about-alpha") < .5 && await cardVar(cp, "#card", "--paper-sx") > 1.01;
     await cp.waitForTimeout(1700);
-    r.buttonOpensPortfolio = await cp.evaluate(() => document.activeElement?.id === "about-title" && document.getElementById("about-title").getBoundingClientRect().top < innerHeight / 2);
+    r.buttonOpensPortfolio = await cp.evaluate(() => { const t = document.getElementById("about-title").getBoundingClientRect(); return t.top > 0 && t.top < innerHeight / 2 && getComputedStyle(document.querySelector(".intro__arrow")).visibility === "hidden"; });
     r.barShownAfter = await cp.evaluate(() => getComputedStyle(document.querySelector(".bar")).visibility === "visible" && getComputedStyle(document.querySelector(".bar__nav li:last-child")).opacity === "1");
     // The card's name, at its landing spot, must sit exactly on the bar's name (they swap in one frame).
     r.landingOffset = await cp.evaluate(() => {
@@ -304,7 +306,7 @@ const audit = async (page, phone) => {
     const kp = await newPage({ viewport: { width, height }, colorScheme: "light" });
     await kp.goto(url, { waitUntil: "networkidle" });
     await kp.waitForTimeout(1200);
-    await kp.evaluate(() => document.querySelector(".card-open").focus());
+    await kp.evaluate(() => document.querySelector(".card__links li:last-child a").focus());
     await kp.keyboard.press("Tab");
     await kp.waitForTimeout(400);
     r.tabPastCardVisible = await kp.evaluate(() => {
@@ -333,11 +335,12 @@ const audit = async (page, phone) => {
     const after = await themeState();
     r.themeSwitch = before.theme === "dark" && before.text === "Light mode" && before.label === "Switch to light mode" && before.sun && !before.moon
       && after.theme === "light" && after.text === "Dark mode" && after.label === "Switch to dark mode" && !after.sun && after.moon;
-    await rv.click(".card-open");
+    await rv.mouse.move(width / 2, height / 2);
+    await rv.mouse.wheel(0, 40);
     await rv.waitForTimeout(2200);
     await rv.click(".card-replay");
     await rv.waitForTimeout(3600);
-    r.replayShowsCard = await rv.evaluate(() => getComputedStyle(document.querySelector(".bar")).visibility === "hidden" && document.activeElement?.classList.contains("card-open"));
+    r.replayShowsCard = await rv.evaluate(() => getComputedStyle(document.querySelector(".bar")).visibility === "hidden" && document.activeElement?.id === "card-name");
     await rv.close();
     card.push(r);
   }
@@ -373,21 +376,23 @@ const audit = async (page, phone) => {
   if (!stories.clickOpens || !stories.clickShuts) fails.push('stories: a click on "Read the full story" should open it, and another should fold it');
   if (!stories.highlightsLand) fails.push("stories: the Highlights links should land on cumulus-coach and edge-energy-optimizer");
   if (reducedMotion.cardPinned || !reducedMotion.cardAndAboutShown || !reducedMotion.barShown) fails.push("reduced motion: the card should not be pinned; the card, the bar and About should all show as plain sections");
+  if (!reducedMotion.arrowHidden) fails.push("reduced motion: the scroll arrow should be hidden (nothing waits for a scroll)");
   for (const r of card) {
     const t = `card @ ${r.width}px`;
-    if (!r.frontOnFirstScreen) fails.push(`${t}: the name, email and "Show me more" should all be on the first screen`);
+    if (!r.frontOnFirstScreen) fails.push(`${t}: the name, email and the scroll arrow should all be on the first screen`);
+    if (!r.arrowBobs) fails.push(`${t}: the scroll arrow should bob`);
     if (!r.barHiddenOnCard) fails.push(`${t}: the bar should be hidden while the card is closed`);
-    if (!r.buttonOpensPortfolio) fails.push(`${t}: "Show me more" should bring About into view and focus its heading`);
+    if (!r.buttonOpensPortfolio) fails.push(`${t}: one ArrowDown should bring About into view and fade the arrow out`);
     if (!r.barShownAfter) fails.push(`${t}: the bar and all its links should be shown once the card has opened`);
     if (!(r.landingOffset <= 1)) fails.push(`${t}: the card's name lands ${r.landingOffset?.toFixed(1)}px away from the bar's name (needs 1px or less)`);
-    if (!r.buttonPaced) fails.push(`${t}: "Show me more" should play the transition over about 1.5s (it was not under way at 0.5s)`);
+    if (!r.buttonPaced) fails.push(`${t}: one ArrowDown should play the transition over about 1.5s (it was not under way at 0.5s)`);
     if (!r.wheelPaced || !r.wheelOpens) fails.push(`${t}: one small wheel step should play the whole transition, at the button's pace`);
     if (!r.scrollsAfterOpen) fails.push(`${t}: once open, the page should scroll normally`);
     if (!r.wheelUpCloses) fails.push(`${t}: scrolling up at the top of the page should play back to the card`);
     if (!r.returningOpensOnCard) fails.push(`${t}: every visit should open on the card, even for a visitor who has seen it before`);
     if (!(r.iconOffset <= 1)) fails.push(`${t}: the card's theme icon lands ${r.iconOffset?.toFixed(1)}px away from the bar's (needs 1px or less)`);
     if (!r.themeSwitch) fails.push(`${t}: the card's theme switch should change the theme, swap sun and moon, and change the bar's text and its label`);
-    if (!r.replayShowsCard) fails.push(`${t}: "See my card again" should play back to the card and focus its button`);
+    if (!r.replayShowsCard) fails.push(`${t}: "See my card again" should play back to the card and focus its name`);
     if (!r.tabPastCardVisible) fails.push(`${t}: tabbing past the card should show the focused link, not leave it under the card`);
   }
   if (!darkByDefault) fails.push("theme: a first-time visitor should get the dark theme, whatever their system setting");

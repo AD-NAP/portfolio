@@ -58,7 +58,7 @@
 
   /* ---------- The card opens into the portfolio ----------
      Two states: the card (1) and the portfolio (2). Any scroll, swipe or key that moves down,
-     or "Show me more", plays one 1.5s transition from 1 to 2; at the very top of the page,
+     plays one 1.5s transition from 1 to 2; at the very top of the page,
      moving up plays it back. One number, p (0 to 1), drives render(p), which turns it into CSS
      variables: the card's paper grows into the sheet, its name walks to the bar, the nav arrives,
      and About, already laid out underneath, fades in. Only transforms and opacity move, so no
@@ -70,7 +70,6 @@
   const name = document.getElementById("card-name");
   const card = document.querySelector(".card");
   const lift = document.querySelector(".card-lift");
-  const openButton = document.querySelector(".card-open");
   const DURATION = 1.5;   // seconds, the same for every way of opening or closing
   let ctl = null;         // the two-state controller, while motion is on
   // Every visit opens on the card. Before v1.2.2 the page remembered a visit ("card" = "seen"): forget it.
@@ -82,15 +81,9 @@
     setTimeout(go, 1400);   // no scroll needed, or no scrollend support
   };
 
-  openButton?.addEventListener("click", e => {
-    e.preventDefault();
-    if (ctl) return ctl.open(true);
-    about.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
-    aboutTitle?.focus({ preventScroll: true });
-  });
   document.querySelector(".card-replay")?.addEventListener("click", e => {
     e.preventDefault();
-    const back = () => ctl ? ctl.close(true) : openButton?.focus({ preventScroll: true });
+    const back = () => ctl ? ctl.close(true) : name.focus({ preventScroll: true });
     if (window.scrollY <= 0) return back();
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     afterScroll(back);
@@ -219,7 +212,7 @@
       const close = focus => {
         if (state === "card" || state === "closing") return;
         window.scrollTo({ top: 0, behavior: "instant" });
-        lock(true); state = "closing"; focusAfter = focus ? openButton : null;
+        lock(true); state = "closing"; focusAfter = focus ? name : null;
         tween.reverse().paused(false);   // reverse() alone leaves a paused tween paused (after finish())
       };
       // Jump straight to the open state. Let the tween set p itself: setting it by hand before the tween
