@@ -59,7 +59,7 @@
   </header>
 
   <main id="main">
-    <!-- The opening: the card lies over the About section. Scrolling, or "Open the portfolio",
+    <!-- The opening: the card lies over the About section. Scrolling, or "Show me more",
          grows the card's paper into the sheet, walks the name to the bar and brings the nav in. -->
     <div class="opening">
       <section id="card" class="intro" aria-labelledby="card-name">
@@ -80,18 +80,19 @@
                 <p class="card__org"><span class="card__mark" aria-hidden="true"></span>Azbil ASPO, Singapore</p>
                 <h1 id="card-name" class="card__name">Shafik Adam</h1>
                 <p class="card__title">Systems and Application Engineer, Software Development</p>
-                <p class="card__email"><a href="mailto:shafik.adam98@gmail.com">shafik.adam98@gmail.com</a></p>
+                <div class="card__foot">
+                  <p class="card__email"><a href="mailto:shafik.adam98@gmail.com">shafik.adam98@gmail.com</a></p>
+                  <ul class="card__links" aria-label="Elsewhere">
+                    <li><a href="https://github.com/ad-nap" aria-label="GitHub"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a></li>
+                    <li><a href="https://www.linkedin.com/in/shafikadam/" aria-label="LinkedIn"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg></a></li>
+                    <li><a href="assets/Shafik-Adam-Resume.pdf" type="application/pdf" download aria-label="Resume (PDF)"><svg class="card__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>Resume</span></a></li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
           <div class="intro__after">
-            <p class="intro__line">Software engineer: cloud backends and AI tools in Python, TypeScript and AWS.</p>
-            <ul class="links intro__links" aria-label="More ways to reach me">
-              <li><a href="https://github.com/ad-nap">GitHub</a></li>
-              <li><a href="https://www.linkedin.com/in/shafikadam/">LinkedIn</a></li>
-              <li><a href="assets/Shafik-Adam-Resume.pdf" type="application/pdf">Resume (PDF)</a></li>
-            </ul>
-            <p class="intro__cta"><a class="card-open" href="#about">Open the portfolio</a><span class="intro__or">or scroll</span></p>
+            <p class="intro__cta"><a class="card-open" href="#about">Show me more</a><span class="intro__or">or scroll</span></p>
           </div>
         </div>
       </section>
