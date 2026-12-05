@@ -66,8 +66,12 @@ export function startStars(sec, canvas, quality = () => 2) {
   addEventListener("themechange", applyTheme, { signal: stop.signal });
   sec.classList.add("kurzStars");
 
-  // compile the shaders now, while the page loads, not the first time a star appears mid-scroll (a visible hitch on phones)
+  // compile the shaders and upload every star's shape to the GPU now, while the page loads, not the
+  // first time a star appears mid-scroll (both were visible hitches on phones): draw them all once, then clear
   renderer.compile(scene, camera);
+  for (const it of items) it.g.visible = true;
+  renderer.render(scene, camera);
+  renderer.clear();
 
   const scaleOf = (el) => { const m = /scale\(([^)]+)\)/.exec(el.style.transform); return m ? +m[1] : 1; };
   window.__starsT = null; // test helper
