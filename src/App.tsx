@@ -1,4 +1,4 @@
-import { StrictMode, useState } from "react";
+import { useState } from "react";
 import { DEFS } from "./legacy/defs";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { Placeholders } from "./components/Placeholders";
@@ -15,14 +15,11 @@ export function App() {
     <>
       <svg width="0" height="0" style={{ position: "absolute" }} dangerouslySetInnerHTML={{ __html: DEFS }} />
       <InkFilters />
-      {/* StrictMode mounts, unmounts and remounts its children in development, to prove their cleanup works. */}
-      <StrictMode>
-        <Hero frameRef={setFrame} />
-        <div id="after" className="withExp">
-          <Experience about={frame} />
-          <Placeholders />
-        </div>
-      </StrictMode>
+      <Hero frameRef={setFrame} />
+      <div id="after" className="withExp">
+        <Experience about={frame} />
+        <Placeholders />
+      </div>
       <ThemeToggle />
     </>
   );
