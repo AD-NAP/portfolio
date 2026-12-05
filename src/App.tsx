@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DEFS } from "./legacy/defs";
+import { DEFS } from "./styles/defs";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { Placeholders } from "./components/Placeholders";
 import { InkFilters } from "./about/About";

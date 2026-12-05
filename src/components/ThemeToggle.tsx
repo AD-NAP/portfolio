@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTheme, type Theme } from "../theme/useTheme";
+import "./ThemeToggle.css";
 
 const Sun = () => (
   <svg viewBox="0 0 16 16">

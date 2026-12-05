@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "./styles/page.css"; // first, so each component's own CSS comes after it
 import { App } from "./App";
-import "./legacy/prototype.css";
 
 // ?still turns every CSS animation off (for screenshots and recordings).
 if (new URLSearchParams(location.search).has("still")) document.body.classList.add("still");

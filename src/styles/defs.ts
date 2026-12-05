@@ -1,4 +1,4 @@
-// The prototype's shared SVG filters (grain, shadows, glow, haze).
+// Shared SVG filters (paper grain, shadows, glow, haze), used across the page by url(#id).
 export const DEFS = `<defs>
     <filter id="grain" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>

@@ -6,7 +6,7 @@ Live: https://ad-nap.github.io/portfolio-redesign/
 
 It is a desktop-first prototype: hero (cut-paper skyline, red sun, name on a 3D ring), About, and Experience (a star chart). Mobile layout and web fonts come later.
 
-The page is being ported from the vanilla prototype (designed in the vault at `vault/ideas/portfolio-hero/`) to Vite + React + GSAP, one section at a time. See `docs/ARCHITECTURE.md`.
+Built with Vite + React + TypeScript + GSAP, ported from a vanilla prototype that was sketched in the vault (`vault/ideas/portfolio-hero/`). See `docs/ARCHITECTURE.md` and `docs/ADR.md`.
 
 ## Run
 

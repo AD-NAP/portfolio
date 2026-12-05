@@ -1,38 +1,48 @@
 # Architecture
 
-Vite + React + TypeScript, deployed to GitHub Pages from `dist/` (`.github/workflows/pages.yml`).
-The vanilla prototype is being moved over one section at a time; each step must keep the parity shots identical.
+Vite + React + TypeScript + GSAP, deployed to GitHub Pages from `dist/` (`.github/workflows/pages.yml`).
+Ported from the vanilla prototype one section at a time; every step kept the parity shots identical (ADR 0002).
 
 ## Source
-- `src/main.tsx`: mounts `<App />` and loads the legacy CSS.
-- `src/App.tsx`: the page shell. Runs the legacy hero once, keeps what it hands over (About's frame, About's slots) and the two moments it reports (`landed`, `figureShown`) in state, and passes them down.
-- `src/theme/`: `useTheme`, the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the 3D code).
-- `src/components/ThemeToggle.tsx`: the light/dark switch.
-- `src/about/`: No. 01 / About, fully ported.
-  - `About.tsx`: fills the hero's empty slots with portals (nine bare sheets on the strip tails, the full sheet, the cards) and plays the intro while `landed`.
+- `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
+- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, the placeholders, the theme switch. It passes the hero's frame to Experience.
+- `src/hero/`: the landing scene and the scroll down to About.
+  - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
+  - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
+  - `skyline.js`: the skyline as one generated SVG string (seeds 51 and 52), inserted with `dangerouslySetInnerHTML`.
+  - `fit.ts`: cover scaling, `fitHero(frame, hero, pins) -> dispose`.
+  - `ring.js`: the sun and the 3D ring on a canvas, `startRing(canvas, { cuts, state }) -> dispose`.
+  - `scroll.ts`: the sunset, the split and the landing, driven by GSAP ScrollTrigger, plus the snap glide. `initHeroScroll(hero12, pins, state, hooks) -> dispose`.
+  - `hero.css`.
+- `src/about/`: No. 01 / About, rendered by the hero into its strip tails and on top.
+  - `About.tsx`: the cards (person, planet sticker, links), the ink filters, and `useIntro(landed)`, which plays the intro and returns the two refs it needs.
   - `AboutSheet.tsx`: the printed sheet. `full` adds the words, note, stack, plates and barcode. Each tear gets its own ids from `useId`.
   - `tear.ts`: the torn hole and the night behind it (seed 41).
   - `intro.ts`: the landing animations, `playIntro(cards, sheet) -> Animation[]`.
   - `kurz-planet.js`: the planet sticker, `startPlanet(canvas, links) -> dispose`.
   - `about.css`.
-- `src/experience/`: No. 02 / Experience, fully ported.
+- `src/experience/`: No. 02 / Experience.
   - `data.ts`: roles, stars and edges.
   - `Experience.tsx`, `Chart.tsx`: the markup as components.
   - `handover.ts`: the scroll animation and the About hand-over, `initExperience(section, about) -> dispose`.
   - `kurz-stars.js`: the 3D stars, `startStars(section, canvas) -> dispose`.
   - `kurz-kit.js`: the shared flat shader and helpers (three.js from npm).
   - `experience.css`.
-- `src/legacy/`: what is not ported yet: the hero (skyline, sun, ring, strips) and its scroll, and the placeholder sections. No cleanup, so it runs once. `prototype.d.ts` types its seam with React.
-- `src/lib/rng.ts`: the seeded random numbers shared by the hero and the tear.
+- `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 03 to 06, not designed yet).
+- `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
+- `src/styles/`: `page.css` (reset, type, the frame, placeholders) and `defs.ts` (shared SVG filters).
+- `src/lib/rng.ts`: the seeded random numbers.
 - `public/img/`: the eye and Zeus fills, and the About figure cut-out (`thinker.webp`).
 
 ## Rules
-- Pieces with real cleanup sit inside `<StrictMode>` (dev mounts them twice to prove it). The legacy script does not.
-- Scroll-driven values never go through React state: the islands set styles directly.
+- Canvas, WebGL and scroll code live in imperative islands: `init(elements, options) -> dispose`, started and stopped by an effect. `dispose` undoes everything the island did outside its own elements.
+- Scroll-driven values never go through React state: the islands set styles directly. Only moments that change what is rendered (`landed`, `figureShown`) are state.
+- Everything runs inside `<StrictMode>`, so a missing cleanup shows up in development.
+- No GSAP pinning: the hero frame is pinned by `position: sticky`, and Experience overlaps it by one screen.
 
 ## Tools
-- `tools/parity/`: Playwright shots of six scroll states, light and dark, at two sizes, compared with `baseline/`.
+- `tools/parity/`: Playwright shots of six scroll states, light and dark, at two sizes, compared with `baseline/` (taken from the vanilla prototype, commit 943b19a).
   `npm run parity -- <url> <dir>`, then `py tools/parity/compare.py tools/parity/baseline <dir>`.
-  `click-theme.cjs` and `click-theme-chart.cjs` check the theme switch.
-  `about-check.cjs` checks what shots can't see in About: unique ids, the intro undo and replay, the beam hover.
-- `reference/`: the trimmed vanilla page the baseline was taken from.
+  - `click-theme.cjs` and `click-theme-chart.cjs` check the theme switch.
+  - `about-check.cjs`: unique ids, the intro undo and replay, the beam hover.
+  - `hero-check.cjs`: the ring click, the snap glide, and a reload parked on About.
