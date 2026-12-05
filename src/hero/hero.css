@@ -56,3 +56,6 @@ html[data-theme="dark"] .hero12 { --paper: #16181f; --ink: #ece6dc; --slab: #1c1
 .hero12.on21 .wb21 { visibility: visible; }
 .hero12.on22 .wb22 { visibility: visible; }
 .hero12.on23 .wb23 { visibility: visible; }
+
+/* Quality dial, low: no drop shadows under the strips (a filter on every moving strip is costly on phones). */
+.hero12[data-quality="0"] .strip { filter: none; }

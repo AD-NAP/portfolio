@@ -12,6 +12,7 @@ import { SKY } from "./skyline.js";
 import { fitHero } from "./fit";
 import { startRing } from "./ring.js";
 import { initHeroScroll, type HeroState } from "./scroll";
+import { startingQuality, type Quality } from "./quality";
 import "./hero.css";
 
 const fill: CSSProperties = { position: "absolute", inset: 0 };
@@ -60,17 +61,23 @@ export function Hero({ frameRef }: { frameRef: Ref<HTMLDivElement> }) {
   const ring = useRef<HTMLCanvasElement>(null);
   // Shared between the scroll (which writes it) and the ring (which reads it every frame). A ref, not
   // state: it changes on every scroll event and nothing React renders depends on it.
-  const state = useRef<HeroState>({ p: 0, splits: [] });
+  const [start] = useState(startingQuality); // worked out once, on the first render
+  const state = useRef<HeroState>({ p: 0, splits: [], quality: start.level });
   // Two moments from the scroll that do change what is rendered. The scroll reports them on every
   // event, but they only flip a few times, and React skips the render when the value is unchanged.
   const [landed, setLanded] = useState(false);
   const [figureShown, setFigureShown] = useState(false);
   const intro = useIntro(landed);
+  // The quality dial (quality.ts). State, because the markup shows it (data-quality switches CSS), and
+  // it changes at most twice. The ring reads it from the shared box, so the box is kept in step.
+  const [quality, setQuality] = useState<Quality>(start.level);
+  useEffect(() => { state.current.quality = quality; }, [quality]);
+  const slower = () => { if (!start.pinned) setQuality((q) => (q > 0 ? ((q - 1) as Quality) : q)); };
 
   // fit first, before paint: the ring sizes its canvas from the scale, and Experience measures the cut lines
   useLayoutEffect(() => fitHero(frame.current!, hero.current!, pins.current!), []);
   useEffect(() => initHeroScroll(hero12.current!, pins.current!, state.current, { onLand: setLanded, onFigure: setFigureShown }), []);
-  useEffect(() => startRing(ring.current!, { cuts: CUTS, state: state.current }), []);
+  useEffect(() => startRing(ring.current!, { cuts: CUTS, state: state.current, onSlow: slower }), []);
 
   // the frame is needed here and by App (for Experience), so both refs get it
   const setFrame = (el: HTMLDivElement | null) => {
@@ -83,7 +90,7 @@ export function Hero({ frameRef }: { frameRef: Ref<HTMLDivElement> }) {
       <section>
         <div ref={setFrame} className="frame">
           <div ref={hero} className="hero">
-            <div ref={hero12} className="punch hero12" style={fill}>
+            <div ref={hero12} className="punch hero12" style={fill} data-quality={quality}>
               <div className="heroBase" style={{ ...fill, background: "var(--base)" }} />
               <div className="sunHaze" style={{ position: "absolute", left: RING.cx - 450, top: RING.cy - 450, width: 900, height: 900, borderRadius: "50%",
                 background: "radial-gradient(circle,rgba(255,59,42,.32),rgba(255,59,42,0) 65%)" }} />

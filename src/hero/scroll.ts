@@ -12,9 +12,10 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
+import type { Quality } from "./quality";
 
-/** What the ring reads every frame: the sunset's progress, and how far each strip has slid (by order). */
-export type HeroState = { p: number; splits: number[] };
+/** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
+export type HeroState = { p: number; splits: number[]; quality: Quality };
 export type HeroHooks = {
   /** true once the strips have landed and About shows */
   onLand(landed: boolean): void;

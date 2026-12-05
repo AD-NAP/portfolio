@@ -2,8 +2,11 @@
 // gets its own DOM copy; the sun and ring are drawn ONCE per frame onto an offscreen canvas (3D maths
 // done by hand), then stamped into the visible canvas once per strip, each clipped to that strip with
 // its own offset. So the ring still breaks across the cuts, but only one ring's worth of drawing is done.
-// Click the ring to spin it faster. An imperative island: startRing(canvas, options) returns dispose().
+// Click the ring to spin it faster. It stops drawing once the strips have slid away (nothing of it shows).
+// How much work each frame does follows the quality dial (quality.ts).
+// An imperative island: startRing(canvas, options) returns dispose().
 import { rng } from "../lib/rng";
+import { frameWatcher } from "./quality";
 import { W, H, RING, CUT_SLOPE, SUNSET_DROP } from "./geometry";
 
 // The band, laid flat: two copies of [name, ticks, small text, dot] around the full circumference.
@@ -40,8 +43,9 @@ function ringTexture(TS) {
 }
 
 /** Starts the ring on `canvas`. `cuts` are the strips it is stamped into; `state` is read every frame:
- *  `p` is the sunset's progress (0 to 1) and `splits` how far each strip has slid (by order). */
-export function startRing(canvas, { cuts, state }) {
+ *  `p` is the sunset's progress (0 to 1), `splits` how far each strip has slid (by order), and
+ *  `quality` the dial's level. `onSlow` is called when frames are too slow at the current level. */
+export function startRing(canvas, { cuts, state, onSlow }) {
   const stop = new AbortController(), { signal } = stop; // one switch for every listener
   const { cx, cy, R, BAND, persp, slices } = RING;
   const L = 2 * Math.PI * R, ax = RING.tiltX * Math.PI / 180, az = RING.tiltZ * Math.PI / 180;
@@ -51,11 +55,13 @@ export function startRing(canvas, { cuts, state }) {
   addEventListener("themechange", () => { tex = ringTexture(TS); }, { signal });
   const off = document.createElement("canvas");
   const ctx = canvas.getContext("2d"), o = off.getContext("2d");
-  let k = 0;
+  let k = 0, sizedFor = -1;
+  const MAX_K = [1, 1.5, 2]; // the canvas's pixels per scene pixel, at most, per quality level
   function size() {
     const hero = canvas.closest(".hero");
     const m = new DOMMatrix(getComputedStyle(hero).transform);
-    k = Math.min(2, (m.a || 1) * devicePixelRatio); // at most 2x: at 3x a phone made this canvas 25 MB
+    sizedFor = state.quality;
+    k = Math.min(MAX_K[sizedFor], (m.a || 1) * devicePixelRatio); // at most 2x: at 3x a phone made this canvas 25 MB
     for (const c of [canvas, off]) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
   }
   // Same transform the CSS version used: rotateZ(tiltZ) rotateX(tiltX), then perspective.
@@ -135,7 +141,7 @@ export function startRing(canvas, { cuts, state }) {
     if (night > 0 && document.documentElement.dataset.theme !== "light") {
       o.fillStyle = "#f1ece4";
       for (const st of stars) {
-        const tw = st.tw == null ? 1 : .55 + .45 * Math.sin(t * 1.6 + st.tw);
+        const tw = st.tw == null || state.quality < 2 ? 1 : .55 + .45 * Math.sin(t * 1.6 + st.tw); // twinkling only on high
         o.globalAlpha = night * st.a * tw;
         o.beginPath(); o.arc(st.x, st.y, st.r, 0, 7); o.fill();
       }
@@ -150,8 +156,15 @@ export function startRing(canvas, { cuts, state }) {
     advance(t);
     drawSlices(t, false);
     o.setTransform(k, 0, 0, k, 0, 0);
-    o.save(); o.shadowColor = "rgba(255,86,48,.55)"; o.shadowBlur = 40 * k;
-    o.fillStyle = "#ff3b2a"; o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill(); o.restore();
+    if (state.quality > 0) { // the soft glow: a blurred shadow, redrawn every frame (the costliest thing here)
+      o.save(); o.shadowColor = "rgba(255,86,48,.55)"; o.shadowBlur = 40 * k;
+      o.fillStyle = "#ff3b2a"; o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill(); o.restore();
+    } else { // low: the same glow as a plain gradient ring round the sun, much cheaper to draw
+      const g = o.createRadialGradient(cx, cy + sink, 198, cx, cy + sink, 232);
+      g.addColorStop(0, "rgba(255,86,48,.32)"); g.addColorStop(1, "rgba(255,86,48,0)");
+      o.fillStyle = g; o.beginPath(); o.arc(cx, cy + sink, 232, 0, 7); o.fill();
+      o.fillStyle = "#ff3b2a"; o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill();
+    }
     drawSlices(t, true);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
     const splits = state.splits;
@@ -169,8 +182,19 @@ export function startRing(canvas, { cuts, state }) {
   window.__ringDraw = draw; // the recorder calls this with exact times
   window.__ringSpeed = () => speed; // for checking the spin from tests
   const t0 = performance.now();
-  let raf = 0;
-  (function loop() { if (window.__ringFrozen == null) draw((performance.now() - t0) / 1000); raf = requestAnimationFrame(loop); })();
+  let raf = 0, drewAway = false;
+  const watch = frameWatcher(() => onSlow?.());
+  (function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (window.__ringFrozen != null) return;
+    // once every strip has slid a whole screen away, none of the ring shows: draw that once, then rest
+    const away = state.splits.length > 0 && state.splits.every((v) => v >= H - .5);
+    if (away && drewAway) { watch.reset(); return; }
+    drewAway = away;
+    if (state.quality !== sizedFor) size();
+    draw((performance.now() - t0) / 1000);
+    if (now) watch.frame(now);
+  })();
 
   return () => {
     stop.abort();

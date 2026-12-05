@@ -16,6 +16,8 @@ const STATES = [
   ["chart-mid", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * (1 + 2.6 * .5)); })],
   ["chart", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 3.6); })],
 ];
+// pin the quality dial to high: a test browser's slow software rendering would otherwise turn it down
+const high = (u) => u + (u.includes("?") ? "&" : "?") + "quality=high";
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const report = [];
@@ -23,7 +25,7 @@ const STATES = [
     const p = await b.newPage({ viewport: { width: w, height: h } });
     const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     await p.addInitScript((t) => { localStorage.setItem("theme", t); window.__kurzT = 3; window.__starsT = 1; }, theme);
-    await p.goto(url); await p.waitForTimeout(800);
+    await p.goto(high(url)); await p.waitForTimeout(800);
     for (const [name, go] of STATES) {
       await go(p); await p.waitForTimeout(500);
       await p.evaluate(() => { window.__kurzT = 3; window.__starsT = 1; document.getAnimations().forEach((a) => { if (a.effect && a.effect.getTiming().iterations === Infinity) { a.pause(); a.currentTime = 600; } }); window.__ringFrozen = 1; if (window.__ringDraw) window.__ringDraw(5); });

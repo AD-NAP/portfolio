@@ -11,7 +11,8 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
   - `skyline.js`: the skyline as one generated SVG string (seeds 51 and 52), inserted with `dangerouslySetInnerHTML`.
   - `fit.ts`: cover scaling, `fitHero(frame, hero, pins) -> dispose`.
-  - `ring.js`: the sun and the 3D ring on a canvas, `startRing(canvas, { cuts, state }) -> dispose`.
+  - `ring.js`: the sun and the 3D ring on a canvas, `startRing(canvas, { cuts, state, onSlow }) -> dispose`. It rests once the strips have slid away.
+  - `quality.ts`: the quality dial (high, medium, low). It starts from the device's memory and cores, steps down when measured frames are slow, and never steps back up. `?quality=high|medium|low` pins it.
   - `scroll.ts`: the sunset, the split and the landing, driven by GSAP ScrollTrigger, plus the snap glide. `initHeroScroll(hero12, pins, state, hooks) -> dispose`.
   - `hero.css`.
 - `src/about/`: No. 01 / About, rendered by the hero into its strip tails and on top.
@@ -38,6 +39,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - Canvas, WebGL and scroll code live in imperative islands: `init(elements, options) -> dispose`, started and stopped by an effect. `dispose` undoes everything the island did outside its own elements.
 - Scroll-driven values never go through React state: the islands set styles directly. Only moments that change what is rendered (`landed`, `figureShown`) are state.
 - Everything runs inside `<StrictMode>`, so a missing cleanup shows up in development.
+- Lighter work on weaker devices goes through the quality dial, not a separate version of the page. Every level keeps the same design.
 - No GSAP pinning: the hero frame is pinned by `position: sticky`, and Experience overlaps it by one screen.
 
 ## Tools
@@ -46,3 +48,5 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `click-theme.cjs` and `click-theme-chart.cjs` check the theme switch.
   - `about-check.cjs`: unique ids, the intro undo and replay, the beam hover.
   - `hero-check.cjs`: the ring click, the snap glide, and a reload parked on About.
+  - `quality-check.cjs`: the ring rests on About, and the dial steps down when the CPU is slowed.
+  - All of them pin `?quality=high`, so a slow test browser doesn't turn the dial down.
