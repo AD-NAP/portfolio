@@ -7,7 +7,7 @@ const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/
   const b = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await p.goto(process.argv[2]); await p.waitForTimeout(2000);
-  await p.evaluate(() => scrollTo(0, 1600 + innerHeight + 500)); await p.waitForTimeout(3500); // About, landed and held
+  await p.evaluate(() => scrollTo(0, 1600 + innerHeight)); await p.waitForTimeout(3500); // About, landed
   const cdp = await p.context().newCDPSession(p);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate });
   await p.waitForTimeout(1000);

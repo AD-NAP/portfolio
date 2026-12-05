@@ -2,7 +2,7 @@
 //   1. the sunset, over SUNSET_SCROLL px: the sun sinks, the haze fades, the windows light up step by step;
 //   2. one screen more: the strips slide up along their slant and About's tails rise into their place,
 //      then the gaps snap shut and the page lands on one whole sheet;
-//   3. ABOUT_SCROLL more, still pinned, so About holds before Experience.
+//   3. ABOUT_SCROLL more (one wheel step), still pinned: About's animation pauses, then Experience takes over.
 // A small scroll past the sunset glides the rest of the way to About; a small scroll up from About
 // glides back to the night skyline.
 // GSAP's ScrollTrigger reports the scroll position; the maths below turns it into the scene. (No GSAP
@@ -21,6 +21,8 @@ export type HeroHooks = {
   onLand(landed: boolean): void;
   /** true once the sheet has closed up, so the person can show through the tear */
   onFigure(shown: boolean): void;
+  /** true once the scroll has moved on past the landing (About's animation pauses before the hand-over) */
+  onPast(past: boolean): void;
 };
 
 gsap.registerPlugin(ScrollTrigger);
@@ -40,6 +42,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
 
   let lastP = -1, lastQ = -1;
   const render = (y: number) => {
+    hooks.onPast(y > SUNSET_SCROLL + innerHeight + 1); // React skips the update when it hasn't changed
     const p = clamp01(y / SUNSET_SCROLL), q = clamp01((y - SUNSET_SCROLL) / innerHeight);
     if (p === lastP && q === lastQ) return; // past the landing, every value below stays the same: skip the work
     lastP = p; lastQ = q;

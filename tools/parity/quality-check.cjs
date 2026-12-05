@@ -25,7 +25,7 @@ const ringFps = (p) => p.evaluate(async () => {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate });
     const seen = [];
     for (let i = 0; i < 10; i++) { await p.waitForTimeout(1000); seen.push(await level(p)); }
-    console.log(`CPU slowed ${rate}x: ring fps ${await ringFps(p)}, level each second:`, seen.join(" "));
+    console.log(`CPU slowed ${rate}x: ring fps ${await ringFps(p)} (0 once on low: it holds still while scrolled), level each second:`, seen.join(" "));
   }
   await b.close();
 })();

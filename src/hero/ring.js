@@ -3,6 +3,7 @@
 // done by hand), then stamped into the visible canvas once per strip, each clipped to that strip with
 // its own offset. So the ring still breaks across the cuts, but only one ring's worth of drawing is done.
 // Click the ring to spin it faster. It stops drawing once the strips have slid away (nothing of it shows).
+// On low, the spin stops as soon as you scroll: the ring then redraws only when the scroll moves it.
 // How much work each frame does follows the quality dial (quality.ts).
 // An imperative island: startRing(canvas, options) returns dispose().
 import { rng } from "../lib/rng";
@@ -180,8 +181,9 @@ export function startRing(canvas, { cuts, state, onSlow }) {
   size(); addEventListener("resize", size, { signal });
   window.__ringDraw = draw; // the recorder calls this with exact times
   window.__ringSpeed = () => speed; // for checking the spin from tests
-  const t0 = performance.now();
-  let raf = 0, drewAway = false;
+  // the ring's own clock: it only runs while the ring spins, so a paused ring picks up where it stopped
+  let clock = 0, lastNow = performance.now();
+  let raf = 0, drewAway = false, drawnFor = "";
   const watch = frameWatcher(() => onSlow?.());
   (function loop(now) {
     raf = requestAnimationFrame(loop);
@@ -190,8 +192,16 @@ export function startRing(canvas, { cuts, state, onSlow }) {
     const away = state.splits.length > 0 && state.splits.every((v) => v >= H - .5);
     if (away && drewAway) { watch.reset(); return; }
     drewAway = away;
+    const t = performance.now(), held = state.quality === 0 && state.p > 0; // low, and the scroll has started
+    if (!held) clock += Math.min(.1, (t - lastNow) / 1000);
+    lastNow = t;
+    if (held) { // frozen: redraw only when the scroll has moved the sun or the strips
+      const key = state.p + "|" + state.splits.join();
+      if (key === drawnFor && state.quality === sizedFor) { watch.reset(); return; }
+      drawnFor = key;
+    } else drawnFor = "";
     if (state.quality !== sizedFor) size();
-    draw((performance.now() - t0) / 1000);
+    draw(clock);
     if (now) watch.frame(now);
   })();
 

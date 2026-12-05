@@ -11,7 +11,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
   - `skyline.js`: the skyline as one generated SVG string (seeds 51 and 52), inserted with `dangerouslySetInnerHTML`.
   - `fit.ts`: cover scaling, `fitHero(frame, hero, pins) -> dispose`.
-  - `ring.js`: the sun and the 3D ring on a canvas, `startRing(canvas, { cuts, state, onSlow }) -> dispose`. It rests once the strips have slid away.
+  - `ring.js`: the sun and the 3D ring on a canvas, `startRing(canvas, { cuts, state, onSlow }) -> dispose`. It rests once the strips have slid away. On low, its spin stops once the sunset scroll starts, and it only redraws when the scroll moves it.
   - `scroll.ts`: the sunset, the split and the landing, driven by GSAP ScrollTrigger, plus the snap glide. `initHeroScroll(hero12, pins, state, hooks) -> dispose`.
   - `hero.css`.
 - `src/about/`: No. 01 / About, rendered by the hero into its strip tails and on top.
@@ -19,7 +19,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `AboutSheet.tsx`: the printed sheet. `full` adds the words, note, stack, plates and barcode. Each tear gets its own ids from `useId`.
   - `tear.ts`: the torn hole and the night behind it (seed 41).
   - `intro.ts`: the landing animations, `playIntro(cards, sheet) -> Animation[]`.
-  - `kurz-planet.js`: the planet sticker, `startPlanet(canvas, links) -> dispose`.
+  - `kurz-planet.js`: the planet sticker, `startPlanet(canvas, links, paused) -> dispose`. It pauses one scroll step past About's landing (`onPast` in `scroll.ts`), before the hand-over starts on the next step (`ABOUT_SCROLL` is 100 px, one wheel step).
   - `about.css`.
 - `src/experience/`: No. 02 / Experience.
   - `data.ts`: roles, stars and edges.

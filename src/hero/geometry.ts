@@ -11,7 +11,7 @@ export const RING = { cx: 720, cy: 400, R: 290, BAND: 112, tiltX: 14, tiltZ: -26
 /** Scroll px the sunset takes. Then one screen for the strips to split and About to land. */
 export const SUNSET_SCROLL = 1600;
 /** Scroll px About holds after landing, before Experience. */
-export const ABOUT_SCROLL = 500;
+export const ABOUT_SCROLL = 100;
 
 /** One paper strip: its hand-placed offset and tilt, its outline, which way it slides, and its order left to right. */
 export type Cut = { dy: number; rot: number; pts: [number, number][]; dir: number; order: number };

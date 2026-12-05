@@ -3,10 +3,10 @@
 // rim on its dark limb and a glow in its own hue. A small planet with a lighthouse (the light-bringer)
 // sweeping its beam, a thin ring like the hero's, and a red moon. Red stays the only hot colour.
 // An imperative island: startPlanet(canvas, links) starts it and returns dispose(). The beam swings onto
-// whichever of `links` is hovered.
+// whichever of `links` is hovered. While `paused()` is true it holds still, and it carries on from there.
 import * as THREE from "three";
 
-export function startPlanet(canvas, links) {
+export function startPlanet(canvas, links, paused = () => false) {
   THREE.ColorManagement.enabled = false; // hex in, same hex out: no colour conversion anywhere
   const stop = new AbortController(), { signal } = stop; // one switch for every listener and the loop
   {
@@ -253,15 +253,17 @@ export function startPlanet(canvas, links) {
     let visible = true, frame = 0;
     const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
     seen.observe(canvas);
-    const t0 = performance.now(); let lastT = null;
+    // the planet's own clock: it only runs while the planet is drawn, so after a pause it carries on where it stopped
+    let clock = 0, lastNow = null, lastT = null;
     window.__kurzT = null; // test helper: a fixed time in seconds
     (function loop() {
       frame = requestAnimationFrame(loop);
-      if (!visible) return;
-      // on screen but hidden (About faded out under the hand-over, or before its intro): nothing to draw.
-      // checkVisibility looks up through the parents for opacity 0 and visibility: hidden.
-      if (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
-      const t = window.__kurzT ?? (performance.now() - t0) / 1000;
+      // rest while off screen, while paused, or while on screen but hidden (About faded out under the
+      // hand-over, or before its intro; checkVisibility looks up through the parents for opacity 0 and visibility: hidden)
+      if (!visible || paused() || (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) { lastNow = null; return; }
+      const now = performance.now();
+      clock += lastNow == null ? 0 : Math.min(.1, (now - lastNow) / 1000); lastNow = now;
+      const t = window.__kurzT ?? clock;
       const dt = window.__kurzT != null ? 1 : Math.min(.1, t - (lastT ?? t)); lastT = t;
       planet.rotation.y = t * .16;
       orbit.rotation.y = t * .5; moonG.position.set(2.05, 0, 0);

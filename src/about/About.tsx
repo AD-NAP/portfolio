@@ -32,10 +32,14 @@ function Figure({ shown }: { shown: boolean }) {
 }
 
 /** The planet sticker and the links: the planet's beam swings onto a hovered link, so they start together. */
-function StickerAndLinks() {
+/** `paused` holds the planet still (the page has scrolled on toward Experience). */
+function StickerAndLinks({ paused }: { paused: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const nav = useRef<HTMLElement>(null);
-  useEffect(() => startPlanet(canvas.current!, [...nav.current!.querySelectorAll("a")]), []);
+  // the loop asks for it every frame, so a change doesn't restart the planet
+  const hold = useRef(paused);
+  useEffect(() => { hold.current = paused; }, [paused]);
+  useEffect(() => startPlanet(canvas.current!, [...nav.current!.querySelectorAll("a")], () => hold.current), []);
   return (
     <>
       <div className="sticker angel kurz"><canvas ref={canvas} aria-label="A small paper planet with a lighthouse, a ring and a red moon" /></div>
@@ -45,8 +49,8 @@ function StickerAndLinks() {
 }
 
 /** The cards on top of the sheet: the person in the tear, the planet sticker and the links. */
-export function AboutCards({ figureShown }: { figureShown: boolean }) {
-  return <><Figure shown={figureShown} /><StickerAndLinks /></>;
+export function AboutCards({ figureShown, paused }: { figureShown: boolean; paused: boolean }) {
+  return <><Figure shown={figureShown} /><StickerAndLinks paused={paused} /></>;
 }
 
 /** The duotone filters that print the paintings inside VISION and RESULTS. */
