@@ -5,14 +5,13 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Source
 - `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
-- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, the placeholders, the theme switch. It passes the hero's frame to Experience.
+- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, the placeholders, the theme switch. It passes the hero's frame to Experience, and the quality level to both.
 - `src/hero/`: the landing scene and the scroll down to About.
   - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
   - `skyline.js`: the skyline as one generated SVG string (seeds 51 and 52), inserted with `dangerouslySetInnerHTML`.
   - `fit.ts`: cover scaling, `fitHero(frame, hero, pins) -> dispose`.
   - `ring.js`: the sun and the 3D ring on a canvas, `startRing(canvas, { cuts, state, onSlow }) -> dispose`. It rests once the strips have slid away.
-  - `quality.ts`: the quality dial (high, medium, low). It starts from the device's memory and cores, steps down when measured frames are slow, and never steps back up. `?quality=high|medium|low` pins it.
   - `scroll.ts`: the sunset, the split and the landing, driven by GSAP ScrollTrigger, plus the snap glide. `initHeroScroll(hero12, pins, state, hooks) -> dispose`.
   - `hero.css`.
 - `src/about/`: No. 01 / About, rendered by the hero into its strip tails and on top.
@@ -30,6 +29,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `kurz-kit.js`: the shared flat shader and helpers (three.js from npm).
   - `experience.css`.
 - `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 03 to 06, not designed yet).
+- `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it.
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
 - `src/styles/`: `page.css` (reset, type, the frame, placeholders) and `defs.ts` (shared SVG filters).
 - `src/lib/rng.ts`: the seeded random numbers.
@@ -37,6 +37,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Rules
 - Canvas, WebGL and scroll code live in imperative islands: `init(elements, options) -> dispose`, started and stopped by an effect. `dispose` undoes everything the island did outside its own elements.
+- Work that doesn't change between frames is done once and kept (the hand-over's bend points), and canvases rest while nothing on them changes or shows.
 - Scroll-driven values never go through React state: the islands set styles directly. Only moments that change what is rendered (`landed`, `figureShown`) are state.
 - Everything runs inside `<StrictMode>`, so a missing cleanup shows up in development.
 - Lighter work on weaker devices goes through the quality dial, not a separate version of the page. Every level keeps the same design.
@@ -49,4 +50,5 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `about-check.cjs`: unique ids, the intro undo and replay, the beam hover.
   - `hero-check.cjs`: the ring click, the snap glide, and a reload parked on About.
   - `quality-check.cjs`: the ring rests on About, and the dial steps down when the CPU is slowed.
+  - `handover-perf.cjs`: frame times through the About-to-Experience hand-over on a phone-sized page with the CPU slowed.
   - All of them pin `?quality=high`, so a slow test browser doesn't turn the dial down.

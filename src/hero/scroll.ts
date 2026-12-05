@@ -12,7 +12,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
-import type { Quality } from "./quality";
+import type { Quality } from "../quality/quality";
 
 /** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
 export type HeroState = { p: number; splits: number[]; quality: Quality };
@@ -38,8 +38,11 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   const whole = hero12.querySelector<HTMLElement>(".wholeSheet")!;
   const haze = hero12.querySelector<HTMLElement>(".sunHaze")!;
 
+  let lastP = -1, lastQ = -1;
   const render = (y: number) => {
-    const p = clamp01(y / SUNSET_SCROLL);
+    const p = clamp01(y / SUNSET_SCROLL), q = clamp01((y - SUNSET_SCROLL) / innerHeight);
+    if (p === lastP && q === lastQ) return; // past the landing, every value below stays the same: skip the work
+    lastP = p; lastQ = q;
     state.p = p;
     haze.style.opacity = String(1 - p);
     // the windows switch on in the second part of the sunset, one step at a time
@@ -47,7 +50,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     for (let b = 0; b < WIN_STEPS; b++) hero12.classList.toggle(`on${b}`, lights > (b + 0.5) / WIN_STEPS);
 
     // the split: strips slide up along their own slant (parallel to the cut lines), so they part exactly at the cuts
-    const q = clamp01((y - SUNSET_SCROLL) / innerHeight), qs = Math.min(1, q / LAND);
+    const qs = Math.min(1, q / LAND);
     state.splits = [...Array(9).keys()].map((o) => ease(clamp01((qs - (o % 2 ? 0 : LAG)) / (1 - LAG))) * H); // one screen: tails land in place
     for (const el of splits) {
       const v = state.splits[+el.dataset.order!] * +el.dataset.dir!;
@@ -62,6 +65,8 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
       c.style.filter = sn >= 1 ? "none" : "";
     }
     whole.style.opacity = sn >= 0.9 ? "1" : "0";
+    // the whole sheet is opaque now and covers the strips, the ring and the haze: stop painting them
+    hero12.classList.toggle("covered", sn >= 0.9);
     hooks.onFigure(sn >= 0.9);
     hooks.onLand(q >= 1);
     pins.style.opacity = String(1 - Math.min(1, q * 2.5));

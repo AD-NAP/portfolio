@@ -62,14 +62,20 @@ export function startStars(sec, canvas) {
   addEventListener("themechange", applyTheme, { signal: stop.signal });
   sec.classList.add("kurzStars");
 
+  // compile the shaders now, while the page loads, not the first time a star appears mid-scroll (a visible hitch on phones)
+  renderer.compile(scene, camera);
+
   const scaleOf = (el) => { const m = /scale\(([^)]+)\)/.exec(el.style.transform); return m ? +m[1] : 1; };
   window.__starsT = null; // test helper
+  let drewEmpty = false; // nothing showing: the canvas was cleared once and can rest
   loop(canvas, (t0) => {
     const t = window.__starsT ?? t0, dark = theme() === "dark";
+    let shown = 0;
     for (const it of items) {
       const op = it.follow.style.opacity === "" ? 1 : +it.follow.style.opacity;
       it.g.visible = op > .01;
       if (!it.g.visible) continue;
+      shown++;
       const [x, y] = it.at();
       it.g.position.set(x, -y, 0);
       it.g.scale.setScalar(Math.max(.001, it.follow.classList.contains("st") ? scaleOf(it.follow) : op)); // key symbols grow in as the key fades in
@@ -78,6 +84,8 @@ export function startStars(sec, canvas) {
       // fade: the shadow and glow follow the element's opacity; the body pops by scale
       it.g.children[0].material.opacity = PAL[dark ? "dark" : "light"].shadowK * op;
     }
+    if (!shown && drewEmpty) return;
+    drewEmpty = !shown;
     renderer.render(scene, camera);
   }, stop.signal);
 

@@ -1,8 +1,10 @@
 // Scroll for Experience: About's frame lifts off (it is sticky; the page carries it up), then the
 // stars come out one by one, the lines join them, and the red course runs last.
-// An imperative island: initExperience(section, aboutFrame) starts it and returns dispose(), which
+// An imperative island: initExperience(section, aboutFrame, quality) starts it and returns dispose(), which
 // removes every listener and node it added and undoes every style it set outside the section.
+// `quality` returns the dial's current level (src/quality); on low the bending lines use fewer points.
 import { POLE } from "./data";
+import type { Quality } from "../quality/quality";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -15,14 +17,14 @@ const pt = (m: DOMMatrix, x: number, y: number) => new DOMPoint(x, y).matrixTran
 
 /** Each role's share of the drawing phase. */
 const WIN = [[0, 0.28], [0.3, 0.58], [0.6, 0.88]];
-/** Points per bending line. */
-const N = 48;
+/** Points per bending line, by quality level (low, medium, high). */
+const POINTS = [32, 48, 48];
 
 declare global {
   interface Window { __expP?: { lift: number; draw: number } } // test helper
 }
 
-export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement): () => void {
+export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, quality: () => Quality = () => 2): () => void {
   const stage = sec.querySelector<HTMLElement>(".expStage")!, chart = sec.querySelector<SVGSVGElement>(".chart")!;
   const field = chart.querySelector<SVGGElement>(".field")!, path = chart.querySelector<SVGPathElement>(".path")!;
   const head = sec.querySelector<HTMLElement>(".expHead")!, key = sec.querySelector<HTMLElement>(".expKey")!;
@@ -54,16 +56,34 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement): () =>
     const tRight = acos((xr - cx) / r), tBottom = (yb - cy) / r < 1 ? Math.PI - asin((yb - cy) / r) : 0;
     return [Math.min(tTop, tLeft), Math.max(tRight, tBottom)];
   };
-  const shape = (j: number, e: number, mCut: DOMMatrix, mChart: DOMMatrix, box: number[]) => {
-    const L = cutLines[j], x1 = +L.getAttribute("x1")!, y1 = +L.getAttribute("y1")!, x2 = +L.getAttribute("x2")!, y2 = +L.getAttribute("y2")!;
-    const [t0, t1] = arcEnds(ARC_R[j], box);
+  // Where each line's points start (on the cut, in screen px) and end (on its arc). Neither About nor the
+  // chart moves on screen during the hand-over (About is held in place), so this is worked out once and
+  // kept until the window resizes or the point count changes, instead of on every scroll event.
+  let geo: { n: number; from: number[][]; to: number[][] } | null = null;
+  const geometry = (n: number) => {
+    if (geo && geo.n === n) return geo;
+    const mCut = cutLines[0].getScreenCTM()!, mChart = chart.getScreenCTM()!;
+    const inv = mChart.inverse(), tl = pt(inv, 0, 0), br = pt(inv, innerWidth, innerHeight), box = [tl.x, tl.y, br.x, br.y];
+    const from: number[][] = [], to: number[][] = [];
+    cutLines.forEach((L, j) => {
+      const x1 = +L.getAttribute("x1")!, y1 = +L.getAttribute("y1")!, x2 = +L.getAttribute("x2")!, y2 = +L.getAttribute("y2")!;
+      const [t0, t1] = arcEnds(ARC_R[j], box);
+      const f: number[] = [], t: number[] = [];
+      for (let i = 0; i <= n; i++) {
+        const u = i / n;
+        const p = pt(mCut, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u);
+        const th = t0 + (t1 - t0) * u, q = pt(mChart, POLE[0] + Math.cos(th) * ARC_R[j], POLE[1] + Math.sin(th) * ARC_R[j]);
+        f.push(p.x, p.y); t.push(q.x, q.y);
+      }
+      from.push(f); to.push(t);
+    });
+    return (geo = { n, from, to });
+  };
+  // line j, e of the way from its cut to its arc
+  const shape = (j: number, e: number, g: NonNullable<typeof geo>) => {
+    const f = g.from[j], t = g.to[j];
     let d = "";
-    for (let i = 0; i <= N; i++) {
-      const u = i / N;
-      const p = pt(mCut, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u);
-      const th = t0 + (t1 - t0) * u, q = pt(mChart, POLE[0] + Math.cos(th) * ARC_R[j], POLE[1] + Math.sin(th) * ARC_R[j]);
-      d += (i ? " L" : "M") + (p.x + (q.x - p.x) * e).toFixed(1) + " " + (p.y + (q.y - p.y) * e).toFixed(1);
-    }
+    for (let i = 0; i < f.length; i += 2) d += (i ? " L" : "M") + (f[i] + (t[i] - f[i]) * e).toFixed(1) + " " + (f[i + 1] + (t[i + 1] - f[i + 1]) * e).toFixed(1);
     return d;
   };
 
@@ -80,9 +100,8 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement): () =>
     if (live) {
       // the paper is the chart's own colour, so once About is gone it can lift without a trace
       vPaper.style.opacity = String(a < 0.34 ? seg(a, 0, 0.3) : 1 - seg(a, 0.34, 0.4));
-      const mCut = cutLines[0].getScreenCTM()!, mChart = chart.getScreenCTM()!;
-      const inv = mChart.inverse(), tl = pt(inv, 0, 0), br = pt(inv, innerWidth, innerHeight), box = [tl.x, tl.y, br.x, br.y];
-      bends.forEach((b, j) => b.setAttribute("d", shape(j, inOut(seg(a, 0.04 + j * 0.018, 0.5 + j * 0.018)), mCut, mChart, box)));
+      const g = geometry(POINTS[quality()]);
+      bends.forEach((b, j) => b.setAttribute("d", shape(j, inOut(seg(a, 0.04 + j * 0.018, 0.5 + j * 0.018)), g)));
       veil.style.setProperty("--bendOp", String(1 - seg(a, 0.66, 0.8)));
     }
     head.style.opacity = String(seg(a, 0.7, 0.95));
@@ -99,7 +118,7 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement): () =>
     path.style.strokeDasharray = cr < 1 ? `${cr} 1` : ".004 .008";
     path.style.opacity = cr > 0 ? "1" : "0";
   };
-  const onResize = () => { fitExp(); draw(); };
+  const onResize = () => { geo = null; fitExp(); draw(); };
 
   addEventListener("scroll", draw, { passive: true });
   addEventListener("resize", onResize);

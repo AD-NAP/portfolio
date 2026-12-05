@@ -5,19 +5,22 @@ import { Placeholders } from "./components/Placeholders";
 import { InkFilters } from "./about/About";
 import { Hero } from "./hero/Hero";
 import { Experience } from "./experience/Experience";
+import { useQuality } from "./quality/useQuality";
 
 export function App() {
   // The hero's sticky frame, which Experience takes over from. Passing the state setter as a ref
   // means React hands over the element as soon as it is on the page (and null when it goes).
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  // the quality dial (src/quality): one level for the whole page, turned down when the hero's frames are slow
+  const quality = useQuality();
 
   return (
     <>
       <svg width="0" height="0" style={{ position: "absolute" }} dangerouslySetInnerHTML={{ __html: DEFS }} />
       <InkFilters />
-      <Hero frameRef={setFrame} />
+      <Hero frameRef={setFrame} quality={quality.level} onSlow={quality.slower} />
       <div id="after" className="withExp">
-        <Experience about={frame} />
+        <Experience about={frame} quality={quality.level} />
         <Placeholders />
       </div>
       <ThemeToggle />

@@ -12,7 +12,7 @@ import { SKY } from "./skyline.js";
 import { fitHero } from "./fit";
 import { startRing } from "./ring.js";
 import { initHeroScroll, type HeroState } from "./scroll";
-import { startingQuality, type Quality } from "./quality";
+import type { Quality } from "../quality/quality";
 import "./hero.css";
 
 const fill: CSSProperties = { position: "absolute", inset: 0 };
@@ -52,8 +52,9 @@ function Pins({ pinsRef }: { pinsRef: Ref<HTMLDivElement> }) {
   );
 }
 
-/** `frameRef` receives the sticky frame, which Experience takes over from. */
-export function Hero({ frameRef }: { frameRef: Ref<HTMLDivElement> }) {
+/** `frameRef` receives the sticky frame, which Experience takes over from. `quality` is the dial's
+ *  level (quality.ts), and `onSlow` turns it down when the ring's frames are too slow. */
+export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivElement>; quality: Quality; onSlow: () => void }) {
   const frame = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   const hero12 = useRef<HTMLDivElement>(null);
@@ -61,23 +62,19 @@ export function Hero({ frameRef }: { frameRef: Ref<HTMLDivElement> }) {
   const ring = useRef<HTMLCanvasElement>(null);
   // Shared between the scroll (which writes it) and the ring (which reads it every frame). A ref, not
   // state: it changes on every scroll event and nothing React renders depends on it.
-  const [start] = useState(startingQuality); // worked out once, on the first render
-  const state = useRef<HeroState>({ p: 0, splits: [], quality: start.level });
+  const state = useRef<HeroState>({ p: 0, splits: [], quality });
   // Two moments from the scroll that do change what is rendered. The scroll reports them on every
   // event, but they only flip a few times, and React skips the render when the value is unchanged.
   const [landed, setLanded] = useState(false);
   const [figureShown, setFigureShown] = useState(false);
   const intro = useIntro(landed);
-  // The quality dial (quality.ts). State, because the markup shows it (data-quality switches CSS), and
-  // it changes at most twice. The ring reads it from the shared box, so the box is kept in step.
-  const [quality, setQuality] = useState<Quality>(start.level);
+  // the ring reads the quality level from the shared box, so the box is kept in step with the prop
   useEffect(() => { state.current.quality = quality; }, [quality]);
-  const slower = () => { if (!start.pinned) setQuality((q) => (q > 0 ? ((q - 1) as Quality) : q)); };
 
   // fit first, before paint: the ring sizes its canvas from the scale, and Experience measures the cut lines
   useLayoutEffect(() => fitHero(frame.current!, hero.current!, pins.current!), []);
   useEffect(() => initHeroScroll(hero12.current!, pins.current!, state.current, { onLand: setLanded, onFigure: setFigureShown }), []);
-  useEffect(() => startRing(ring.current!, { cuts: CUTS, state: state.current, onSlow: slower }), []);
+  useEffect(() => startRing(ring.current!, { cuts: CUTS, state: state.current, onSlow }), []);
 
   // the frame is needed here and by App (for Experience), so both refs get it
   const setFrame = (el: HTMLDivElement | null) => {

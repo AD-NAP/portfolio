@@ -6,7 +6,7 @@
 // How much work each frame does follows the quality dial (quality.ts).
 // An imperative island: startRing(canvas, options) returns dispose().
 import { rng } from "../lib/rng";
-import { frameWatcher } from "./quality";
+import { frameWatcher } from "../quality/quality";
 import { W, H, RING, CUT_SLOPE, SUNSET_DROP } from "./geometry";
 
 // The band, laid flat: two copies of [name, ticks, small text, dot] around the full circumference.

@@ -1,4 +1,4 @@
-// The hero's quality dial. One design, drawn with less work on weaker devices:
+// The page's quality dial. One design, drawn with less work on weaker devices. In the hero:
 //   2 high:   as designed. Ring canvas up to 2x, twinkling stars, the sun's soft glow, strip shadows.
 //   1 medium: ring canvas up to 1.5x, stars hold still.
 //   0 low:    ring canvas at 1x, a cheaper sun glow, no shadows under the strips.

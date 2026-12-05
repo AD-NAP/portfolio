@@ -6,6 +6,7 @@ import { Chart } from "./Chart";
 import { EXP_LEN } from "./data";
 import { initExperience } from "./handover";
 import { startStars } from "./kurz-stars.js";
+import type { Quality } from "../quality/quality";
 import "./experience.css";
 
 const CROSSES = [[40, 40], [1400, 40], [40, 860], [1400, 860]];
@@ -30,14 +31,18 @@ function Key() {
   );
 }
 
-/** `about` is the About frame the chart takes over from. It is null until the legacy hero has built it. */
-export function Experience({ about }: { about: HTMLElement | null }) {
+/** `about` is the hero's frame the chart takes over from (null until the hero is on the page).
+ *  `quality` is the dial's level (src/quality). */
+export function Experience({ about, quality }: { about: HTMLElement | null; quality: Quality }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  // the islands ask for the level when they need it, so a change doesn't restart them
+  const level = useRef(quality);
+  useEffect(() => { level.current = quality; }, [quality]);
 
   useEffect(() => {
     if (!about || !section.current || !canvas.current) return;
-    const stopScroll = initExperience(section.current, about);
+    const stopScroll = initExperience(section.current, about, () => level.current);
     const stopStars = startStars(section.current, canvas.current);
     return () => { stopStars(); stopScroll(); };
   }, [about]);
