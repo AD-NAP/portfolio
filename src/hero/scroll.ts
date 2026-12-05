@@ -1,0 +1,97 @@
+// The hero's scroll. The frame is sticky, so it stays on screen while you scroll:
+//   1. the sunset, over SUNSET_SCROLL px: the sun sinks, the haze fades, the windows light up step by step;
+//   2. one screen more: the strips slide up along their slant and About's tails rise into their place,
+//      then the gaps snap shut and the page lands on one whole sheet;
+//   3. ABOUT_SCROLL more, still pinned, so About holds before Experience.
+// A small scroll past the sunset glides the rest of the way to About; a small scroll up from About
+// glides back to the night skyline.
+// initHeroScroll(hero12, state, hooks) starts it and returns dispose().
+import { CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
+import { WIN_STEPS } from "./skyline.js";
+
+/** What the ring reads every frame: the sunset's progress, and how far each strip has slid (by order). */
+export type HeroState = { p: number; splits: number[] };
+export type HeroHooks = {
+  /** true once the strips have landed and About shows */
+  onLand(landed: boolean): void;
+  /** true once the sheet has closed up, so the person can show through the tear */
+  onFigure(shown: boolean): void;
+};
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+/** Every strip has landed by here; the gaps snap shut between LAND and 1. */
+const LAND = 0.85;
+/** Every other strip leaves a little later, so neighbours pull apart at the cuts though they all move the same way. */
+const LAG = 0.15;
+
+export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: HeroState, hooks: HeroHooks): () => void {
+  const splits = [...hero12.querySelectorAll<HTMLElement>(".split")];
+  const creams = [...hero12.querySelectorAll<HTMLElement>(".cream")];
+  const whole = hero12.querySelector<HTMLElement>(".wholeSheet")!;
+  const haze = hero12.querySelector<HTMLElement>(".sunHaze")!;
+
+  const render = (y: number) => {
+    const p = clamp01(y / SUNSET_SCROLL);
+    state.p = p;
+    haze.style.opacity = String(1 - p);
+    // the windows switch on in the second part of the sunset, one step at a time
+    const lights = Math.max(0, (p - 0.3) / 0.7);
+    for (let b = 0; b < WIN_STEPS; b++) hero12.classList.toggle(`on${b}`, lights > (b + 0.5) / WIN_STEPS);
+
+    // the split: strips slide up along their own slant (parallel to the cut lines), so they part exactly at the cuts
+    const q = clamp01((y - SUNSET_SCROLL) / innerHeight), qs = Math.min(1, q / LAND);
+    state.splits = [...Array(9).keys()].map((o) => ease(clamp01((qs - (o % 2 ? 0 : LAG)) / (1 - LAG))) * H); // one screen: tails land in place
+    for (const el of splits) {
+      const v = state.splits[+el.dataset.order!] * +el.dataset.dir!;
+      el.style.transform = `translate(${-v * CUT_SLOPE}px, ${v}px)`;
+    }
+
+    // the beat at the end of the glide: every tail drops its offset and the gaps close, overshooting a little
+    const sn = clamp01((q - LAND) / (1 - LAND)), back = sn === 1 ? 1 : 1 + 2.7 * Math.pow(sn - 1, 3) + 1.7 * Math.pow(sn - 1, 2);
+    for (const c of creams) {
+      const k = 1 - back;
+      c.style.transform = `translate(${-H * CUT_SLOPE}px,${H}px) translate(0,${+c.dataset.dy! * k}px) rotate(${+c.dataset.rot! * k}deg)`;
+      c.style.filter = sn >= 1 ? "none" : "";
+    }
+    whole.style.opacity = sn >= 0.9 ? "1" : "0";
+    hooks.onFigure(sn >= 0.9);
+    hooks.onLand(q >= 1);
+    pins.style.opacity = String(1 - Math.min(1, q * 2.5));
+  };
+  const onScroll = () => render(scrollY);
+
+  // the snap glide, with wheel input held while it glides
+  const aboutTop = () => SUNSET_SCROLL + innerHeight;
+  let gliding = 0, lastY = scrollY; // gliding: the glide's animation frame, 0 when not gliding
+  const glide = (to: number) => {
+    const from = scrollY, t0 = performance.now(), dur = 1100;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      scrollTo(0, from + (to - from) * ease(k));
+      if (k < 1) gliding = requestAnimationFrame(step);
+      else { gliding = 0; lastY = scrollY; }
+    };
+    gliding = requestAnimationFrame(() => step(t0));
+  };
+  const onWheel = (ev: WheelEvent) => { if (gliding) ev.preventDefault(); };
+  const onSnap = () => {
+    if (gliding) return;
+    const y = scrollY, down = y > lastY;
+    lastY = y;
+    if (down && y > SUNSET_SCROLL + 30 && y < aboutTop() - 2) glide(aboutTop());
+    else if (!down && y < aboutTop() - 30 && y > SUNSET_SCROLL + 2) glide(SUNSET_SCROLL);
+  };
+
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("wheel", onWheel, { passive: false });
+  addEventListener("scroll", onSnap, { passive: true });
+  onScroll();
+
+  return () => {
+    removeEventListener("scroll", onScroll);
+    removeEventListener("wheel", onWheel);
+    removeEventListener("scroll", onSnap);
+    cancelAnimationFrame(gliding);
+  };
+}

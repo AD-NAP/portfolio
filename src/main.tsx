@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./legacy/prototype.css";
 
-// No <StrictMode> yet: in development it mounts everything twice on purpose to catch missing cleanup,
-// and the legacy prototype has no cleanup. Pieces with real cleanup get it locally (see App.tsx).
+// ?still turns every CSS animation off (for screenshots and recordings).
+if (new URLSearchParams(location.search).has("still")) document.body.classList.add("still");
+
 createRoot(document.getElementById("root")!).render(<App />);

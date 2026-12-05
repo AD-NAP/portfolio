@@ -1,19 +1,14 @@
-// No. 01 / About. The hero (still legacy code) cuts the page into strips and leaves empty slots in
-// them; React fills the slots with portals: nine bare copies of the sheet on the strip tails, the
-// full sheet underneath, and the cards on top (the person, the planet sticker, the links).
-// The hero tells App two things as you scroll, and App passes them down as props:
+// No. 01 / About. The hero cuts the page into paper strips; each strip's tail carries a bare copy of
+// the sheet (AboutSheet), the whole sheet lies underneath, and the cards sit on top (the person, the
+// planet sticker, the links). The hero renders these pieces in its own markup and tells them two
+// things from its scroll:
 //   landed: the strips have landed, so the intro plays (and is undone when you scroll back up)
 //   figureShown: the sheet has closed up, so the person can show through the tear
 import { useEffect, useRef } from "react";
-import { createPortal } from "react-dom";
-import { AboutSheet } from "./AboutSheet";
 import { playIntro } from "./intro";
 import { startPlanet } from "./kurz-planet.js";
 import { TEAR } from "./tear";
 import "./about.css";
-
-/** The empty elements the hero leaves for About to fill. */
-export type AboutSlots = { tails: HTMLElement[]; whole: HTMLElement; cards: HTMLElement };
 
 const CHIN = 180; // the person's head rises over the paper above this line; the shoulders stay in the hole
 const LINKS = ["Email", "GitHub", "LinkedIn", "Resume"];
@@ -49,8 +44,13 @@ function StickerAndLinks() {
   );
 }
 
+/** The cards on top of the sheet: the person in the tear, the planet sticker and the links. */
+export function AboutCards({ figureShown }: { figureShown: boolean }) {
+  return <><Figure shown={figureShown} /><StickerAndLinks /></>;
+}
+
 /** The duotone filters that print the paintings inside VISION and RESULTS. */
-function InkFilters() {
+export function InkFilters() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }}>
       {/* red and black: grey levels map ink (#10131c) -> red (#ff3b2a) -> paper (#f1ece4), so the bolt stays the brightest thing */}
@@ -72,20 +72,15 @@ function InkFilters() {
   );
 }
 
-export function About({ slots, landed, figureShown }: { slots: AboutSlots; landed: boolean; figureShown: boolean }) {
-  // the intro: play when the page lands; the cleanup cancels it when you scroll back up (or on unmount)
+/** The intro: plays while `landed` is true, and its cleanup cancels it when you scroll back up (or on
+ *  unmount). Returns the two refs it needs: put `cards` on the cards' container and `sheet` on the whole sheet. */
+export function useIntro(landed: boolean) {
+  const cards = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!landed) return;
-    const anims = playIntro(slots.cards, slots.whole);
+    if (!landed || !cards.current || !sheet.current) return;
+    const anims = playIntro(cards.current, sheet.current);
     return () => anims.forEach((a) => a.cancel());
-  }, [landed, slots]);
-
-  return (
-    <>
-      <InkFilters />
-      {slots.tails.map((tail, i) => createPortal(<AboutSheet />, tail, `tail${i}`))}
-      {createPortal(<AboutSheet full />, slots.whole)}
-      {createPortal(<><Figure shown={figureShown} /><StickerAndLinks /></>, slots.cards)}
-    </>
-  );
+  }, [landed]);
+  return { cards, sheet };
 }

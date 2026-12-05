@@ -1,0 +1,180 @@
+// The sun and its 3D ring, drawn on one canvas. The sky and skyline are flat, so each paper strip
+// gets its own DOM copy; the sun and ring are drawn ONCE per frame onto an offscreen canvas (3D maths
+// done by hand), then stamped into the visible canvas once per strip, each clipped to that strip with
+// its own offset. So the ring still breaks across the cuts, but only one ring's worth of drawing is done.
+// Click the ring to spin it faster. An imperative island: startRing(canvas, options) returns dispose().
+import { rng } from "../lib/rng";
+import { W, H, RING, CUT_SLOPE, SUNSET_DROP } from "./geometry";
+
+// The band, laid flat: two copies of [name, ticks, small text, dot] around the full circumference.
+function ringTexture(TS) {
+  const { R, BAND } = RING, L = 2 * Math.PI * R, unit = L / 2;
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(L * TS); c.height = BAND * TS;
+  const g = c.getContext("2d");
+  g.scale(TS, TS);
+  const light = document.documentElement.dataset.theme === "light";
+  const ink = light ? "#10131c" : "#f1ece4", nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, monospace';
+  g.font = nameFont; g.letterSpacing = "-1px";
+  const nameW = g.measureText("SHAFIK ADAM").width;
+  g.font = mono; g.letterSpacing = "2.6px";
+  const monoLines = ["PORTFOLIO", "MMXXVI", "1.3521\u00b0 N"];
+  const monoW = Math.max(...monoLines.map(t => g.measureText(t).width));
+  const ticksW = 110, dotW = 15, pad = 22;
+  const gapW = (unit - 2 * pad - nameW - ticksW - monoW - dotW) / 3;
+  for (let k = 0; k < 2; k++) {
+    let x = k * unit + pad;
+    const mid = BAND / 2;
+    g.fillStyle = ink; g.font = nameFont; g.letterSpacing = "-1px"; g.textBaseline = "middle";
+    g.fillText("SHAFIK ADAM", x, mid + 4); x += nameW + gapW;
+    for (let t = 0; t < ticksW; t += 7) g.fillRect(x + t, mid - 26, 2, 52);
+    x += ticksW + gapW;
+    g.font = mono; g.letterSpacing = "2.6px"; g.fillStyle = light ? "#4a4f5c" : "#c9ced8";
+    monoLines.forEach((t, j) => g.fillText(t, x, mid - 19 + j * 19));
+    x += monoW + gapW;
+    g.fillStyle = "#ff3b2a"; g.beginPath(); g.arc(x + dotW / 2, mid, dotW / 2, 0, 7); g.fill();
+  }
+  g.fillStyle = light ? "rgba(16,19,28,.3)" : "rgba(241,236,228,.3)"; // hairlines along both edges of the band
+  g.fillRect(0, 0, L, 1); g.fillRect(0, BAND - 1, L, 1);
+  return c;
+}
+
+/** Starts the ring on `canvas`. `cuts` are the strips it is stamped into; `state` is read every frame:
+ *  `p` is the sunset's progress (0 to 1) and `splits` how far each strip has slid (by order). */
+export function startRing(canvas, { cuts, state }) {
+  const stop = new AbortController(), { signal } = stop; // one switch for every listener
+  const { cx, cy, R, BAND, persp, slices } = RING;
+  const L = 2 * Math.PI * R, ax = RING.tiltX * Math.PI / 180, az = RING.tiltZ * Math.PI / 180;
+  const sa = Math.sin(ax), ca = Math.cos(ax), sz = Math.sin(az), cz = Math.cos(az);
+  const TS = 2;
+  let tex = ringTexture(TS);
+  addEventListener("themechange", () => { tex = ringTexture(TS); }, { signal });
+  const off = document.createElement("canvas");
+  const ctx = canvas.getContext("2d"), o = off.getContext("2d");
+  let k = 0;
+  function size() {
+    const hero = canvas.closest(".hero");
+    const m = new DOMMatrix(getComputedStyle(hero).transform);
+    k = Math.min(2, (m.a || 1) * devicePixelRatio); // at most 2x: at 3x a phone made this canvas 25 MB
+    for (const c of [canvas, off]) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
+  }
+  // Same transform the CSS version used: rotateZ(tiltZ) rotateX(tiltX), then perspective.
+  function project(th, y) {
+    let x = R * Math.sin(th), z = R * Math.cos(th);
+    const y1 = y * ca - z * sa, z1 = y * sa + z * ca;
+    const x2 = x * cz - y1 * sz, y2 = x * sz + y1 * cz;
+    const s = persp / (persp - z1);
+    return [cx + x2 * s, cy + sink + y2 * s, z1];
+  }
+  function drawSlices(t, front) {
+    const sw = L / slices;
+    for (let i = 0; i < slices; i++) {
+      const s0 = i * sw, th0 = s0 / R - phase, th1 = (s0 + sw) / R - phase;
+      const facing = Math.cos((th0 + th1) / 2);
+      if ((facing >= 0) !== front) continue;
+      const p00 = project(th0, -BAND / 2), p10 = project(th1, -BAND / 2), p01 = project(th0, BAND / 2);
+      const a = (p10[0] - p00[0]) / sw, b = (p10[1] - p00[1]) / sw;
+      const c = (p01[0] - p00[0]) / BAND, d = (p01[1] - p00[1]) / BAND;
+      o.globalAlpha = .28 + .72 * (facing + 1) / 2;
+      o.setTransform(a * k, b * k, c * k, d * k, (p00[0] - a * s0) * k, (p00[1] - b * s0) * k);
+      o.drawImage(tex, s0 * TS, 0, (sw + .6) * TS, BAND * TS, s0, 0, sw + .6, BAND);
+    }
+    o.globalAlpha = 1;
+  }
+  let sink = 0; // how far the sun and ring have dropped, in scene pixels
+  // Spin: the angle adds up frame by frame at a speed that clicks can raise (up to SPIN_MAX times the
+  // normal speed) and that eases back to normal when the clicks stop.
+  const SPIN_KICK = 5, SPIN_MAX = 40, SPIN_SETTLE = 1.6; // seconds for the extra speed to fall to about a third
+  let phase = 0, speed = 1, lastT = null;
+  function advance(t) {
+    if (window.__ringFrozen != null) { phase = (t / RING.turn) * 2 * Math.PI; lastT = t; return; } // the recorder wants exact times
+    const dt = lastT == null ? 0 : Math.min(.1, t - lastT);
+    lastT = t;
+    speed = 1 + (speed - 1) * Math.exp(-dt / SPIN_SETTLE);
+    phase += dt * speed * 2 * Math.PI / RING.turn;
+  }
+  // Hit test in scene pixels: inside the sun, or inside any slice of the projected band.
+  function hitRing(x, y) {
+    if (Math.hypot(x - cx, y - (cy + sink)) < 200) return true;
+    const inQuad = q => { let inside = false; for (let i = 0, j = 3; i < 4; j = i++) {
+      const [xi, yi] = q[i], [xj, yj] = q[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside; } return inside; };
+    for (let i = 0; i < 90; i++) {
+      const a0 = i / 90 * 2 * Math.PI, a1 = (i + 1) / 90 * 2 * Math.PI;
+      if (inQuad([project(a0, -BAND / 2), project(a1, -BAND / 2), project(a1, BAND / 2), project(a0, BAND / 2)])) return true;
+    }
+    return false;
+  }
+  const hero = canvas.closest(".hero"), frame = hero.parentElement;
+  const toScene = e => {
+    const r = frame.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(hero).transform).inverse();
+    return m.transformPoint({ x: e.clientX - r.left, y: e.clientY - r.top });
+  };
+  const ringLive = () => !state.splits.some(v => v > 1); // only while the hero is whole
+  addEventListener("pointerdown", e => {
+    if (!ringLive() || e.target.closest(".themeToggle, a, button")) return;
+    const pt = toScene(e);
+    if (hitRing(pt.x, pt.y)) speed = Math.min(SPIN_MAX, speed + SPIN_KICK);
+  }, { signal });
+  addEventListener("pointermove", e => {
+    if (e.target.closest(".themeToggle")) return;
+    const pt = toScene(e);
+    document.body.style.cursor = ringLive() && hitRing(pt.x, pt.y) ? "pointer" : "";
+  }, { passive: true, signal });
+  const sr = rng(77);
+  const stars = [...Array(170)].map(() => ({
+    x: sr() * W, y: sr() * H * .7, r: .5 + sr() * sr() * 1.5, a: .35 + sr() * .65,
+    tw: sr() < .3 ? sr() * 6.28 : null, // about a third of them twinkle
+  }));
+  function draw(t) {
+    const p = state.p;
+    sink = SUNSET_DROP * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); // ease in and out
+    o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, off.width, off.height);
+    o.setTransform(k, 0, 0, k, 0, 0);
+    const night = Math.min(1, Math.max(0, (p - .3) / .55)); // stars come out after the sun dips
+    if (night > 0 && document.documentElement.dataset.theme !== "light") {
+      o.fillStyle = "#f1ece4";
+      for (const st of stars) {
+        const tw = st.tw == null ? 1 : .55 + .45 * Math.sin(t * 1.6 + st.tw);
+        o.globalAlpha = night * st.a * tw;
+        o.beginPath(); o.arc(st.x, st.y, st.r, 0, 7); o.fill();
+      }
+      o.globalAlpha = 1;
+    }
+    const warmth = 1 - p; // the sky's warm glow fades as the sun goes down
+    if (warmth > 0) {
+      const g = o.createRadialGradient(cx, cy + sink, 0, cx, cy + sink, 700);
+      g.addColorStop(0, `rgba(255,70,40,${.22 * warmth})`); g.addColorStop(1, "rgba(255,70,40,0)");
+      o.fillStyle = g; o.fillRect(0, 0, W, H);
+    }
+    advance(t);
+    drawSlices(t, false);
+    o.setTransform(k, 0, 0, k, 0, 0);
+    o.save(); o.shadowColor = "rgba(255,86,48,.55)"; o.shadowBlur = 40 * k;
+    o.fillStyle = "#ff3b2a"; o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill(); o.restore();
+    drawSlices(t, true);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const splits = state.splits;
+    for (const { dy, rot, pts, dir, order } of cuts) {
+      const split = splits[order] || 0;
+      ctx.save();
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.translate(-split * dir * CUT_SLOPE, dy + split * dir); ctx.translate(720, 450); ctx.rotate(rot * Math.PI / 180); ctx.translate(-720, -450);
+      ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+      ctx.drawImage(off, 0, 0, W, H);
+      ctx.restore();
+    }
+  }
+  size(); addEventListener("resize", size, { signal });
+  window.__ringDraw = draw; // the recorder calls this with exact times
+  window.__ringSpeed = () => speed; // for checking the spin from tests
+  const t0 = performance.now();
+  let raf = 0;
+  (function loop() { if (window.__ringFrozen == null) draw((performance.now() - t0) / 1000); raf = requestAnimationFrame(loop); })();
+
+  return () => {
+    stop.abort();
+    cancelAnimationFrame(raf);
+    document.body.style.cursor = "";
+  };
+}

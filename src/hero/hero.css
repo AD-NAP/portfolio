@@ -1,0 +1,25 @@
+/* The night windows light up in WIN_STEPS steps as the sun sets: the scroll puts .onN on .hero12 for each step reached. */
+.hero12.on0 .wb0 { visibility: visible; }
+.hero12.on1 .wb1 { visibility: visible; }
+.hero12.on2 .wb2 { visibility: visible; }
+.hero12.on3 .wb3 { visibility: visible; }
+.hero12.on4 .wb4 { visibility: visible; }
+.hero12.on5 .wb5 { visibility: visible; }
+.hero12.on6 .wb6 { visibility: visible; }
+.hero12.on7 .wb7 { visibility: visible; }
+.hero12.on8 .wb8 { visibility: visible; }
+.hero12.on9 .wb9 { visibility: visible; }
+.hero12.on10 .wb10 { visibility: visible; }
+.hero12.on11 .wb11 { visibility: visible; }
+.hero12.on12 .wb12 { visibility: visible; }
+.hero12.on13 .wb13 { visibility: visible; }
+.hero12.on14 .wb14 { visibility: visible; }
+.hero12.on15 .wb15 { visibility: visible; }
+.hero12.on16 .wb16 { visibility: visible; }
+.hero12.on17 .wb17 { visibility: visible; }
+.hero12.on18 .wb18 { visibility: visible; }
+.hero12.on19 .wb19 { visibility: visible; }
+.hero12.on20 .wb20 { visibility: visible; }
+.hero12.on21 .wb21 { visibility: visible; }
+.hero12.on22 .wb22 { visibility: visible; }
+.hero12.on23 .wb23 { visibility: visible; }

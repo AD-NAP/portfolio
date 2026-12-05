@@ -1,0 +1,28 @@
+// What the parity shots can't see in the hero: clicking the sun spins the ring faster (and the pointer
+// cursor shows over it), a small wheel scroll past the sunset glides to About and back, and a reload
+// mid-page comes back in the right state.
+// node tools/parity/hero-check.cjs <page url>
+const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/Users/Admin/Documents/Workspace/projects/portfolio-lab/package.json")("playwright");
+(async () => {
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  await p.goto(process.argv[2]); await p.waitForTimeout(1500);
+  await p.mouse.move(720, 400); await p.waitForTimeout(100);
+  const cursor = await p.evaluate(() => document.body.style.cursor);
+  await p.mouse.click(720, 400); await p.mouse.click(720, 400); await p.waitForTimeout(100);
+  console.log("ring", { cursor, speed: +(await p.evaluate(() => window.__ringSpeed())).toFixed(2) });
+  await p.evaluate(() => scrollTo(0, 1600)); await p.waitForTimeout(400);
+  await p.mouse.wheel(0, 120); await p.waitForTimeout(1600);
+  console.log("glide down", await p.evaluate(() => ({ y: scrollY, aboutTop: 1600 + innerHeight })));
+  await p.mouse.wheel(0, -120); await p.waitForTimeout(1600);
+  console.log("glide up", await p.evaluate(() => scrollY));
+  // reload while parked on About, on a fresh page (a wheel scroll still easing out would move it)
+  const q = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  q.on("pageerror", (e) => errs.push(e.message));
+  await q.goto(process.argv[2]); await q.waitForTimeout(1500);
+  await q.evaluate(() => scrollTo(0, 1600 + innerHeight)); await q.waitForTimeout(1500);
+  await q.reload(); await q.waitForTimeout(3000);
+  console.log("reload on About", await q.evaluate(() => ({ y: scrollY, whole: document.querySelector(".wholeSheet").style.opacity, anims: document.querySelector(".aboutCards").getAnimations({ subtree: true }).length })));
+  console.log(errs.length ? errs : "no errors"); await b.close();
+})();
