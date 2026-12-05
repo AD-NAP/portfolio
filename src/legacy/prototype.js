@@ -160,35 +160,7 @@ export function startPrototype() {
       ${flap(8, 20, "500,300", "430,370")}`;
     return { hole, svg };
   })();
-  // Light / dark paper for About. Starts from the system setting; a click flips it and remembers it.
-  {
-    const root = document.documentElement, saved = localStorage.getItem("theme");
-    root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    const sun = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round">' +
-      [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="8" y1="1.2" x2="8" y2="3" transform="rotate(${a} 8 8)"/>`).join("") + "</g></svg>";
-    const moon = '<svg viewBox="0 0 16 16"><path d="M10.5 1.5a6.5 6.5 0 1 0 4 11.2A5.5 5.5 0 0 1 10.5 1.5z" fill="currentColor"/></svg>';
-    const btn = document.createElement("div");
-    btn.className = "themeToggle";
-    btn.setAttribute("role", "group"); btn.setAttribute("aria-label", "Colour theme");
-    btn.innerHTML = `<span class="thumb"></span><button data-v="light">${sun}Light</button><button data-v="dark">${moon}Dark</button>`;
-    const thumb = btn.querySelector(".thumb");
-    const label = () => btn.querySelectorAll("button").forEach(b => {
-      const on = b.dataset.v === root.dataset.theme;
-      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-      if (on) { thumb.style.width = b.offsetWidth + "px"; thumb.style.transform = `translateX(${b.offsetLeft}px)`; }
-    });
-    btn.onclick = e => {
-      const v = e.target.closest("button")?.dataset.v;
-      if (!v || v === root.dataset.theme) return;
-      root.dataset.theme = v; localStorage.setItem("theme", v); label(); dispatchEvent(new Event("themechange"));
-    };
-    {
-      document.body.appendChild(btn);
-      btn.classList.add("instant"); label(); // place the pill without sliding on load
-      requestAnimationFrame(() => requestAnimationFrame(() => btn.classList.remove("instant")));
-      document.fonts?.ready.then(label); // re-measure once the font has loaded
-    }
-  }
+  // (The light/dark switch is now a React component: src/components/ThemeToggle.tsx and src/theme/useTheme.ts.)
   // Red and black duotone: grey levels map ink (#10131c) -> red (#ff3b2a) -> paper (#f1ece4), so the bolt stays the brightest thing.
   document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute"><filter id="redInk" color-interpolation-filters="sRGB">
     <feColorMatrix type="saturate" values="0"/>
