@@ -1,8 +1,7 @@
 // The prototype's page script, moved over unchanged and wrapped in one function (step 1 of the port).
-// React calls it once the page shell (#gallery, #after) is on the page. It has no cleanup yet:
-// the pieces get real init/dispose as they move into components.
+// React calls it once the page shell (#gallery, #placeholders) is on the page. It has no cleanup yet:
+// the pieces get real init/dispose as they move into components (Experience moved out in step 3).
 import { startPlanet } from "./kurz-about.js";
-import { startStars } from "./kurz-stars.js";
 
 export function startPrototype() {
 
@@ -468,24 +467,6 @@ export function startPrototype() {
   addEventListener("resize", fit);
   fit();
 
-  // Experience: Urania's star chart. One constellation per role, rising left to right with the years.
-  // Star: [x, y, label, size, labelDx, labelDy, anchor]. Everything is in the 1440x900 frame.
-  const EXP = [
-    { name: "The Window", meta: "2022 / Ground Labs / Intern", at: [470, 836],
-      stars: [[500, 700, "Data discovery", 5, 0, -18, "middle"], [620, 630, "Four panes", 7, 0, -26, "middle"], [740, 700, "Resizable", 5, 14, 4, "start"], [620, 770, "Match highlighting", 5, 14, 22, "start"]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 0]] },
-    { name: "The Shortcut", meta: "2025 / Azbil / Intern", at: [1070, 560],
-      stars: [[800, 470, "Brick TTL in", 5, 0, -18, "middle"], [915, 400, "SPARQL", 5, 0, -18, "middle"], [1030, 470, "Config files out", 5, 14, 4, "start"], [920, 550, "3 days to 5 min", 9, 0, 56, "middle"]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]] },
-    { name: "The Platform", meta: "2026 / Azbil / Engineer", at: [960, 150],
-      stars: [[1080, 260, "Cloud BMS MVP, 9 months", 7, -22, 4, "end"], [1170, 180, "GraphQL on AppSync", 5, 0, 26, "middle"], [1290, 130, "Cursor pages", 5, 0, -18, "middle"], [1370, 230, "Svelte infinite scroll", 5, 10, 26, "end"],
-              [1250, 300, "Brick metadata app", 5, 0, 26, "middle"], [1150, 350, "Onboarding guide", 4, -14, 4, "end"], [1360, 380, "Now", 8, 0, 50, "middle"]],
-      edges: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [4, 6]] },
-  ];
-  // Spread across the whole frame now the left column is free: x is stretched from the old 500..1370 span to 170..1370.
-  for (const c of EXP) { const sx = (x) => Math.round(170 + (x - 500) * 1.38); c.stars.forEach((st) => (st[0] = sx(st[0]))); c.at[0] = sx(c.at[0]); }
-  const EXP_LEN = 4; // screens of scroll: 1 for About to lift off, 2.6 to draw, the rest holds
-
   // Pinned, scrubbed hero: the frame sticks to the top while you scroll SUNSET_SCROLL pixels.
   // Progress p goes 0 to 1 and drives the sun, the haze and the windows. Scrolling up reverses it.
   // (Later, GSAP ScrollTrigger with pin + scrub replaces this block one to one.)
@@ -589,8 +570,7 @@ export function startPrototype() {
     };
     addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    document.getElementById("after").innerHTML = placeholderSections();
-    initExperience(hero12.closest(".frame"));
+    document.getElementById("placeholders").innerHTML = placeholderSections();
 
     // Snap: a small scroll past the sunset glides the rest of the way to About; a small scroll up
     // from About glides back to the night skyline. Wheel input is held while it glides.
@@ -616,157 +596,12 @@ export function startPrototype() {
   }
 
 
-  function expSection() {
-    return `<section class="expSec" id="experience" style="--expLen:${EXP_LEN * 100}vh"><div class="expStage"><div class="expFrame">
-      <span class="cross" style="left:40px;top:40px"></span><span class="cross" style="left:1400px;top:40px"></span>
-      <span class="cross" style="left:40px;top:860px"></span><span class="cross" style="left:1400px;top:860px"></span>
-      <div class="mono corner abs" style="left:80px">No. 02 / Experience</div>
-      <div class="mono corner abs" style="left:1180px;top:842px">Chart of 2022 to now</div>
-      <div class="expHead abs"><div class="lead">Experience</div><div class="huge">CHARTED</div></div>
-      <svg class="chart" viewBox="0 0 1440 900">${expChart()}</svg>
-      <canvas class="starCanvas abs" aria-hidden="true"></canvas>
-      <div class="expKey abs">
-        <div class="lead">Key</div>
-        <p><svg viewBox="0 0 36 20"><circle cx="18" cy="10" r="4.5" class="kInk k3d"/></svg>A star is one thing I shipped.</p>
-        <p><svg viewBox="0 0 36 20"><line x1="3" y1="15" x2="33" y2="5" class="kLine"/><circle cx="3" cy="15" r="2.5" class="kInk"/><circle cx="33" cy="5" r="2.5" class="kInk"/></svg>Lines join the work of one role.</p>
-        <p><svg viewBox="0 0 36 20"><text x="2" y="15" class="kName">Aa</text></svg>Each role is a constellation.</p>
-        <p><svg viewBox="0 0 36 20"><line x1="2" y1="10" x2="34" y2="10" class="kCourse"/></svg>The course, from the first role on.</p>
-        <p><svg viewBox="0 0 36 20"><circle cx="18" cy="10" r="10" class="kHalo"/><circle cx="18" cy="10" r="4.5" class="kRed k3d"/></svg>Now. Where I am.</p>
-      </div>
-    </div></div></section>`;
-  }
-
-  function expChart() {
-    // printed chart: arcs and hour lines from a pole off the top right, the ecliptic, and faint field
-    // stars. Drawn past the frame so wide windows never see its edge.
-    let g = "";
-    const P = [1500, -260];
-    for (let r = 300; r <= 2100; r += 140) g += `<circle class="grid${r % 280 ? " fine" : ""}" cx="${P[0]}" cy="${P[1]}" r="${r}"/>`;
-    for (let a = 95; a <= 175; a += 10) { const t = a * Math.PI / 180; g += `<line class="grid fine" x1="${P[0]}" y1="${P[1]}" x2="${P[0] + Math.cos(t) * 2400}" y2="${P[1] + Math.sin(t) * 2400}"/>`; }
-    g += `<path class="eclip" d="M-200 1200 C 300 1000, 760 640, 1000 420 S 1500 60, 1900 -120"/>`;
-    let seed = 9; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < 260; i++) { const x = -500 + rnd() * 2440, y = 60 + rnd() * 800; if (x < 430 && x > 60) continue; g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.6 + rnd() * 1.2).toFixed(2)}" fill="var(--mute)" opacity="${(.25 + rnd() * .5).toFixed(2)}"/>`; }
-    let h = `<g class="field">${g}</g>`;
-    // the course: one red line through the brightest star of each role, ending on Now
-    const course = [EXP[0].stars[1], EXP[1].stars[3], EXP[2].stars[6]];
-    h += `<path class="path" d="M${course.map(s => s[0] + " " + s[1]).join(" L")}" pathLength="1"/>`;
-    EXP.forEach((c, k) => {
-      h += `<g class="con">`;
-      c.edges.forEach(([a, b]) => { const A = c.stars[a], B = c.stars[b]; h += `<line class="lines" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" pathLength="1"/>`; });
-      c.stars.forEach(([x, y, l, s, dx, dy, ta]) => {
-        const now = l === "Now", cls = `star${now ? " now nowCore" : ""}`;
-        h += `<g class="st">`;
-        if (now) h += `<circle class="halo" cx="${x}" cy="${y}" r="18"/><circle class="halo" cx="${x}" cy="${y}" r="28" opacity=".5"/>`;
-        h += `<circle class="${cls}" cx="${x}" cy="${y}" r="${s}"/>`;
-        if (s >= 7) { // the sparkle: a + and an x that take turns, each growing in and shrinking away
-          const spark = `<path class="${cls}" d="M${x} ${y - s * 3.6} L${x + 1.2} ${y} L${x} ${y + s * 3.6} L${x - 1.2} ${y} Z M${x - s * 3.6} ${y} L${x} ${y - 1.2} L${x + s * 3.6} ${y} L${x} ${y + 1.2} Z"/>`, d = -x / 300;
-          h += `<g class="glint" style="animation-delay:${d.toFixed(2)}s">${spark}</g><g transform="rotate(45 ${x} ${y})"><g class="glint" style="animation-delay:${(d - 2.4).toFixed(2)}s">${spark}</g></g>`;
-        }
-        h += `<text class="lbl${s >= 8 && !now ? " big" : ""}${now ? " metaR" : ""}" x="${x + dx}" y="${y + dy}" text-anchor="${ta}">${l}</text></g>`;
-      });
-      h += `<text class="name" x="${c.at[0]}" y="${c.at[1]}">${c.name}</text><text class="meta${k === 2 ? " metaR" : ""}" x="${c.at[0]}" y="${c.at[1] + 22}">${c.meta}</text></g>`;
-    });
-    return h;
-  }
-
-  // Scroll: About's frame lifts off (it is sticky; the page carries it up, we add the tilt and a
-  // shadow), then the stars come out one by one, the lines join them, and the red course runs last.
-  function initExperience(aboutFrame) {
-    const sec = document.getElementById("experience");
-    if (!sec) return;
-    document.getElementById("after").classList.add("withExp");
-    const stage = sec.querySelector(".expStage"), chart = sec.querySelector(".chart");
-    const field = chart.querySelector(".field"), path = chart.querySelector(".path");
-    const head = sec.querySelector(".expHead"), key = sec.querySelector(".expKey");
-    const cons = [...chart.querySelectorAll(".con")].map(c => ({
-      st: [...c.querySelectorAll(".st")], ln: [...c.querySelectorAll(".lines")], nm: [...c.querySelectorAll(".name, .meta")],
-    }));
-    cons.forEach(c => c.st.forEach(el => { el.style.transformBox = "fill-box"; el.style.transformOrigin = "center"; }));
-    const clamp = (v) => Math.min(1, Math.max(0, v)), seg = (p, a, b) => clamp((p - a) / (b - a));
-    const out = (t) => 1 - Math.pow(1 - t, 3), inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    const back = (t) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
-    const WIN = [[0, .28], [.3, .58], [.6, .88]];
-    const fitExp = () => stage.style.setProperty("--ek", Math.min(innerWidth / 1440, innerHeight / 900));
-
-    // The hand-over: About stays put while a sheet of blank paper fades over its print, and its ten
-    // cut lines bend, point by point, into ten of the chart's arcs. Then the chart's own arcs take over
-    // in the same place and About goes, so the swap can't be seen. Drawn in screen pixels on one
-    // fixed layer, because About is cover-scaled and the chart is fit-scaled.
-    const cutLines = [...aboutFrame.querySelectorAll(".wholeSheet .cutLines line")];
-    const ARC_R = cutLines.map((_, j) => 440 + (cutLines.length - 1 - j) * 140); // rightmost cut to the smallest arc
-    const POLE = [1500, -260], N = 48;
-    const veil = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    veil.setAttribute("class", "expVeil");
-    veil.innerHTML = '<rect class="paper" width="100%" height="100%"/>' + cutLines.map(() => '<path class="bend"/>').join("");
-    document.body.appendChild(veil);
-    const vPaper = veil.querySelector(".paper"), bends = [...veil.querySelectorAll(".bend")];
-    const pt = (m, x, y) => new DOMPoint(x, y).matrixTransform(m);
-    // the visible stretch of an arc, in chart units: from where it enters the window (top or left edge)
-    // round to where it leaves (right edge or bottom). Window edges come from the chart's own scale.
-    const acos = (v) => Math.acos(Math.max(-1, Math.min(1, v))), asin = (v) => Math.asin(Math.max(-1, Math.min(1, v)));
-    const arcEnds = (r, box) => {
-      const [xl, yt, xr, yb] = box, cx = POLE[0], cy = POLE[1];
-      const tTop = Math.PI - asin((yt - cy) / r), tLeft = acos((xl - cx) / r);
-      const tRight = acos((xr - cx) / r), tBottom = (yb - cy) / r < 1 ? Math.PI - asin((yb - cy) / r) : 0;
-      return [Math.min(tTop, tLeft), Math.max(tRight, tBottom)];
-    };
-    const shape = (j, e, mCut, mChart, box) => {
-      const L = cutLines[j], x1 = +L.getAttribute("x1"), y1 = +L.getAttribute("y1"), x2 = +L.getAttribute("x2"), y2 = +L.getAttribute("y2");
-      const [t0, t1] = arcEnds(ARC_R[j], box);
-      let d = "";
-      for (let i = 0; i <= N; i++) {
-        const u = i / N;
-        const p = pt(mCut, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u);
-        const th = t0 + (t1 - t0) * u, q = pt(mChart, POLE[0] + Math.cos(th) * ARC_R[j], POLE[1] + Math.sin(th) * ARC_R[j]);
-        d += (i ? " L" : "M") + (p.x + (q.x - p.x) * e).toFixed(1) + " " + (p.y + (q.y - p.y) * e).toFixed(1);
-      }
-      return d;
-    };
-
-    const draw = () => {
-      const y = -sec.getBoundingClientRect().top, vh = innerHeight;
-      const a = clamp(y / vh), d = clamp((y - vh) / (2.6 * vh));
-      window.__expP = { lift: a, draw: d }; // test helper
-      // About is sticky and the page would carry it up: hold it in place until the paper has covered it
-      const live = a > 0 && a < 1;
-      aboutFrame.style.transform = a > 0 ? `translateY(${Math.min(y, vh)}px)` : "";
-      // hide About with opacity: a child that sets visibility: visible (the planet's fly-in does) would show through visibility: hidden
-      aboutFrame.style.opacity = a >= .34 ? "0" : "";
-      veil.style.display = live ? "block" : "none";
-      if (live) {
-        // the paper is the chart's own colour, so once About is gone it can lift without a trace
-        vPaper.style.opacity = a < .34 ? seg(a, 0, .3) : 1 - seg(a, .34, .4);
-        const mCut = cutLines[0].getScreenCTM(), mChart = chart.getScreenCTM();
-        const inv = mChart.inverse(), tl = pt(inv, 0, 0), br = pt(inv, innerWidth, innerHeight), box = [tl.x, tl.y, br.x, br.y];
-        bends.forEach((b, j) => b.setAttribute("d", shape(j, inOut(seg(a, .04 + j * .018, .5 + j * .018)), mCut, mChart, box)));
-        veil.style.setProperty("--bendOp", 1 - seg(a, .66, .8));
-      }
-      head.style.opacity = seg(a, .7, .95);
-      field.style.opacity = seg(a, .64, .8);
-      key.style.opacity = seg(a, .78, 1);
-      key.style.transform = `translateY(${(1 - out(seg(a, .72, 1))) * 24}px)`;
-      cons.forEach((c, k) => {
-        const t = seg(d, WIN[k][0], WIN[k][1]), n = c.st.length;
-        c.st.forEach((el, i) => { const v = back(seg(t, i / n * .5, i / n * .5 + .14)); el.style.opacity = Math.min(1, v); el.style.transform = `scale(${v})`; });
-        c.ln.forEach((ln, i) => { ln.style.strokeDasharray = `${seg(t, .45 + i / c.ln.length * .4, .45 + (i + 1) / c.ln.length * .4)} 1`; });
-        c.nm.forEach(el => (el.style.opacity = seg(t, .8, 1)));
-      });
-      const cr = seg(d, .88, .97);
-      path.style.strokeDasharray = cr < 1 ? `${cr} 1` : ".004 .008";
-      path.style.opacity = cr > 0 ? 1 : 0;
-    };
-    addEventListener("scroll", draw, { passive: true });
-    addEventListener("resize", () => { fitExp(); draw(); });
-    fitExp(); draw();
-  }
-
   // Temporary sections, in the current portfolio's order. Every one is a placeholder.
   function placeholderSections() {
     const tag = (n, name) => `<div class="ph-tag"><span class="label">${n} / ${name}</span><i>Placeholder</i><i>Scroll technique: TBD</i></div>`;
     const lines = (n = 3) => `<div class="lines">${"<i></i>".repeat(n - 1)}<i class="short"></i></div>`;
     const rot = i => `r${(i % 4) + 1}`;
     return `
-    ${expSection()}
     <section class="ph-sec" id="projects">${tag("03", "Projects")}
       <h2>Projects</h2>
       <div class="grid4">${[1, 2, 3, 4].map(i => `<div class="paper ${rot(i)}"><span class="mini">Project 0${i}</span><div class="img" style="margin-top:12px">IMAGE</div><h3>Project ${["One", "Two", "Three", "Four"][i - 1]}</h3>${lines(2)}</div>`).join("")}</div>
@@ -787,5 +622,5 @@ export function startPrototype() {
   }
   document.querySelectorAll(".ringCanvas").forEach(startRing);
   startPlanet();
-  startStars();
+  return hero12 ? /** @type {HTMLElement} */ (hero12.closest(".frame")) : null; // About's frame, which Experience takes over from
 }

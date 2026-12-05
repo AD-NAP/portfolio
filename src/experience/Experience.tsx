@@ -1,0 +1,60 @@
+// No. 02 / Experience: a printed star chart, pulled up under About by one screen. About lifts off
+// it, then the constellations draw in as you scroll. React renders the markup once; the scroll
+// animation and the 3D stars are imperative islands started in one effect and stopped by its cleanup.
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Chart } from "./Chart";
+import { EXP_LEN } from "./data";
+import { initExperience } from "./handover";
+import { startStars } from "./kurz-stars.js";
+import "./experience.css";
+
+const CROSSES = [[40, 40], [1400, 40], [40, 860], [1400, 860]];
+
+/** One line of the key: a little symbol, then what it means. */
+function KeyRow({ children, text }: { children: ReactNode; text: string }) {
+  return <p><svg viewBox="0 0 36 20">{children}</svg>{text}</p>;
+}
+
+function Key() {
+  return (
+    <div className="expKey abs">
+      <div className="lead">Key</div>
+      <KeyRow text="A star is one thing I shipped."><circle cx="18" cy="10" r="4.5" className="kInk k3d" /></KeyRow>
+      <KeyRow text="Lines join the work of one role.">
+        <line x1="3" y1="15" x2="33" y2="5" className="kLine" /><circle cx="3" cy="15" r="2.5" className="kInk" /><circle cx="33" cy="5" r="2.5" className="kInk" />
+      </KeyRow>
+      <KeyRow text="Each role is a constellation."><text x="2" y="15" className="kName">Aa</text></KeyRow>
+      <KeyRow text="The course, from the first role on."><line x1="2" y1="10" x2="34" y2="10" className="kCourse" /></KeyRow>
+      <KeyRow text="Now. Where I am."><circle cx="18" cy="10" r="10" className="kHalo" /><circle cx="18" cy="10" r="4.5" className="kRed k3d" /></KeyRow>
+    </div>
+  );
+}
+
+/** `about` is the About frame the chart takes over from. It is null until the legacy hero has built it. */
+export function Experience({ about }: { about: HTMLElement | null }) {
+  const section = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (!about || !section.current || !canvas.current) return;
+    const stopScroll = initExperience(section.current, about);
+    const stopStars = startStars(section.current, canvas.current);
+    return () => { stopStars(); stopScroll(); };
+  }, [about]);
+
+  return (
+    <section ref={section} className="expSec" id="experience" style={{ "--expLen": `${EXP_LEN * 100}vh` } as CSSProperties}>
+      <div className="expStage">
+        <div className="expFrame">
+          {CROSSES.map(([x, y]) => <span key={`${x},${y}`} className="cross" style={{ left: x, top: y }} />)}
+          <div className="mono corner abs" style={{ left: 80 }}>No. 02 / Experience</div>
+          <div className="mono corner abs" style={{ left: 1180, top: 842 }}>Chart of 2022 to now</div>
+          <div className="expHead abs"><div className="lead">Experience</div><div className="huge">CHARTED</div></div>
+          <Chart />
+          <canvas ref={canvas} className="starCanvas abs" aria-hidden="true" />
+          <Key />
+        </div>
+      </div>
+    </section>
+  );
+}

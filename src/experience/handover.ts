@@ -1,0 +1,116 @@
+// Scroll for Experience: About's frame lifts off (it is sticky; the page carries it up), then the
+// stars come out one by one, the lines join them, and the red course runs last.
+// An imperative island: initExperience(section, aboutFrame) starts it and returns dispose(), which
+// removes every listener and node it added and undoes every style it set outside the section.
+import { POLE } from "./data";
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const out = (t: number) => 1 - Math.pow(1 - t, 3);
+const inOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const back = (t: number) => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
+const acos = (v: number) => Math.acos(Math.max(-1, Math.min(1, v)));
+const asin = (v: number) => Math.asin(Math.max(-1, Math.min(1, v)));
+const pt = (m: DOMMatrix, x: number, y: number) => new DOMPoint(x, y).matrixTransform(m);
+
+/** Each role's share of the drawing phase. */
+const WIN = [[0, 0.28], [0.3, 0.58], [0.6, 0.88]];
+/** Points per bending line. */
+const N = 48;
+
+declare global {
+  interface Window { __expP?: { lift: number; draw: number } } // test helper
+}
+
+export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement): () => void {
+  const stage = sec.querySelector<HTMLElement>(".expStage")!, chart = sec.querySelector<SVGSVGElement>(".chart")!;
+  const field = chart.querySelector<SVGGElement>(".field")!, path = chart.querySelector<SVGPathElement>(".path")!;
+  const head = sec.querySelector<HTMLElement>(".expHead")!, key = sec.querySelector<HTMLElement>(".expKey")!;
+  const cons = [...chart.querySelectorAll(".con")].map((c) => ({
+    st: [...c.querySelectorAll<SVGGElement>(".st")],
+    ln: [...c.querySelectorAll<SVGLineElement>(".lines")],
+    nm: [...c.querySelectorAll<SVGTextElement>(".name, .meta")],
+  }));
+  cons.forEach((c) => c.st.forEach((el) => { el.style.transformBox = "fill-box"; el.style.transformOrigin = "center"; }));
+  const fitExp = () => stage.style.setProperty("--ek", String(Math.min(innerWidth / 1440, innerHeight / 900)));
+
+  // The hand-over: About stays put while a sheet of blank paper fades over its print, and its ten
+  // cut lines bend, point by point, into ten of the chart's arcs. Then the chart's own arcs take over
+  // in the same place and About goes, so the swap can't be seen. Drawn in screen pixels on one
+  // fixed layer, because About is cover-scaled and the chart is fit-scaled.
+  const cutLines = [...aboutFrame.querySelectorAll<SVGLineElement>(".wholeSheet .cutLines line")];
+  const ARC_R = cutLines.map((_, j) => 440 + (cutLines.length - 1 - j) * 140); // rightmost cut to the smallest arc
+  const veil = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  veil.setAttribute("class", "expVeil");
+  veil.innerHTML = '<rect class="paper" width="100%" height="100%"/>' + cutLines.map(() => '<path class="bend"/>').join("");
+  document.body.appendChild(veil);
+  const vPaper = veil.querySelector<SVGRectElement>(".paper")!, bends = [...veil.querySelectorAll<SVGPathElement>(".bend")];
+
+  // the visible stretch of an arc, in chart units: from where it enters the window (top or left edge)
+  // round to where it leaves (right edge or bottom). Window edges come from the chart's own scale.
+  const arcEnds = (r: number, [xl, yt, xr, yb]: number[]) => {
+    const [cx, cy] = POLE;
+    const tTop = Math.PI - asin((yt - cy) / r), tLeft = acos((xl - cx) / r);
+    const tRight = acos((xr - cx) / r), tBottom = (yb - cy) / r < 1 ? Math.PI - asin((yb - cy) / r) : 0;
+    return [Math.min(tTop, tLeft), Math.max(tRight, tBottom)];
+  };
+  const shape = (j: number, e: number, mCut: DOMMatrix, mChart: DOMMatrix, box: number[]) => {
+    const L = cutLines[j], x1 = +L.getAttribute("x1")!, y1 = +L.getAttribute("y1")!, x2 = +L.getAttribute("x2")!, y2 = +L.getAttribute("y2")!;
+    const [t0, t1] = arcEnds(ARC_R[j], box);
+    let d = "";
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const p = pt(mCut, x1 + (x2 - x1) * u, y1 + (y2 - y1) * u);
+      const th = t0 + (t1 - t0) * u, q = pt(mChart, POLE[0] + Math.cos(th) * ARC_R[j], POLE[1] + Math.sin(th) * ARC_R[j]);
+      d += (i ? " L" : "M") + (p.x + (q.x - p.x) * e).toFixed(1) + " " + (p.y + (q.y - p.y) * e).toFixed(1);
+    }
+    return d;
+  };
+
+  const draw = () => {
+    const y = -sec.getBoundingClientRect().top, vh = innerHeight;
+    const a = clamp(y / vh), d = clamp((y - vh) / (2.6 * vh));
+    window.__expP = { lift: a, draw: d };
+    // About is sticky and the page would carry it up: hold it in place until the paper has covered it
+    const live = a > 0 && a < 1;
+    aboutFrame.style.transform = a > 0 ? `translateY(${Math.min(y, vh)}px)` : "";
+    // hide About with opacity: a child that sets visibility: visible (the planet's fly-in does) would show through visibility: hidden
+    aboutFrame.style.opacity = a >= 0.34 ? "0" : "";
+    veil.style.display = live ? "block" : "none";
+    if (live) {
+      // the paper is the chart's own colour, so once About is gone it can lift without a trace
+      vPaper.style.opacity = String(a < 0.34 ? seg(a, 0, 0.3) : 1 - seg(a, 0.34, 0.4));
+      const mCut = cutLines[0].getScreenCTM()!, mChart = chart.getScreenCTM()!;
+      const inv = mChart.inverse(), tl = pt(inv, 0, 0), br = pt(inv, innerWidth, innerHeight), box = [tl.x, tl.y, br.x, br.y];
+      bends.forEach((b, j) => b.setAttribute("d", shape(j, inOut(seg(a, 0.04 + j * 0.018, 0.5 + j * 0.018)), mCut, mChart, box)));
+      veil.style.setProperty("--bendOp", String(1 - seg(a, 0.66, 0.8)));
+    }
+    head.style.opacity = String(seg(a, 0.7, 0.95));
+    field.style.opacity = String(seg(a, 0.64, 0.8));
+    key.style.opacity = String(seg(a, 0.78, 1));
+    key.style.transform = `translateY(${(1 - out(seg(a, 0.72, 1))) * 24}px)`;
+    cons.forEach((c, k) => {
+      const t = seg(d, WIN[k][0], WIN[k][1]), n = c.st.length;
+      c.st.forEach((el, i) => { const v = back(seg(t, (i / n) * 0.5, (i / n) * 0.5 + 0.14)); el.style.opacity = String(Math.min(1, v)); el.style.transform = `scale(${v})`; });
+      c.ln.forEach((ln, i) => { ln.style.strokeDasharray = `${seg(t, 0.45 + (i / c.ln.length) * 0.4, 0.45 + ((i + 1) / c.ln.length) * 0.4)} 1`; });
+      c.nm.forEach((el) => (el.style.opacity = String(seg(t, 0.8, 1))));
+    });
+    const cr = seg(d, 0.88, 0.97);
+    path.style.strokeDasharray = cr < 1 ? `${cr} 1` : ".004 .008";
+    path.style.opacity = cr > 0 ? "1" : "0";
+  };
+  const onResize = () => { fitExp(); draw(); };
+
+  addEventListener("scroll", draw, { passive: true });
+  addEventListener("resize", onResize);
+  fitExp();
+  draw();
+
+  return () => {
+    removeEventListener("scroll", draw);
+    removeEventListener("resize", onResize);
+    veil.remove();
+    aboutFrame.style.transform = "";
+    aboutFrame.style.opacity = "";
+  };
+}

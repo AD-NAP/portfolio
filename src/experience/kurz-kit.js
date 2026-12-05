@@ -9,10 +9,11 @@ THREE.ColorManagement.enabled = false;
 export const LIGHT = new THREE.Vector3(-.55, .5, .67).normalize(); // view space: from the top left, a little in front
 export const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
-export function renderer(canvas, W, H) {
+/** A transparent renderer sized to the canvas. Its resize listener goes when `signal` aborts. */
+export function renderer(canvas, W, H, signal) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // premultiplied: soft edges stay clean over the page
   fitPixels(r, canvas, W, H);
-  addEventListener("resize", () => fitPixels(r, canvas, W, H));
+  addEventListener("resize", () => fitPixels(r, canvas, W, H), { signal });
   r.outputColorSpace = THREE.LinearSRGBColorSpace;
   return r;
 }
@@ -81,12 +82,14 @@ export function faceCamera(objs, camera) {
   for (const g of objs) { g.quaternion.copy(camera.quaternion); g.parent.getWorldQuaternion(q).invert(); g.quaternion.premultiply(q); }
 }
 
-/** Run a draw loop only while the canvas is on screen. fn(t seconds). */
-export function loop(canvas, fn) {
-  let visible = true;
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+/** Run a draw loop only while the canvas is on screen. fn(t seconds). It stops for good when `signal` aborts. */
+export function loop(canvas, fn, signal) {
+  let visible = true, frame = 0;
+  const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+  seen.observe(canvas);
   const t0 = performance.now();
-  (function tick() { requestAnimationFrame(tick); if (visible) fn((performance.now() - t0) / 1000); })();
+  (function tick() { frame = requestAnimationFrame(tick); if (visible) fn((performance.now() - t0) / 1000); })();
+  signal?.addEventListener("abort", () => { cancelAnimationFrame(frame); seen.disconnect(); });
 }
 
 /** The whole piece leans a little toward the cursor. Returns a function giving the eased lean [x, y]. */
