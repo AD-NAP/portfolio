@@ -29,7 +29,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `kurz-kit.js`: the shared flat shader and helpers (three.js from npm).
   - `experience.css`.
 - `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 03 to 06, not designed yet).
-- `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it.
+- `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter. On every level, the About planet rests while it is hidden (opacity 0 or `visibility: hidden` anywhere above it).
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
 - `src/styles/`: `page.css` (reset, type, the frame, placeholders) and `defs.ts` (shared SVG filters).
 - `src/lib/rng.ts`: the seeded random numbers.

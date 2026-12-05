@@ -258,6 +258,9 @@ export function startPlanet(canvas, links) {
     (function loop() {
       frame = requestAnimationFrame(loop);
       if (!visible) return;
+      // on screen but hidden (About faded out under the hand-over, or before its intro): nothing to draw.
+      // checkVisibility looks up through the parents for opacity 0 and visibility: hidden.
+      if (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
       const t = window.__kurzT ?? (performance.now() - t0) / 1000;
       const dt = window.__kurzT != null ? 1 : Math.min(.1, t - (lastT ?? t)); lastT = t;
       planet.rotation.y = t * .16;

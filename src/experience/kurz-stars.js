@@ -4,8 +4,10 @@
 // contact shadow on the paper so it sits on the page. The flat SVG dots under them are hidden.
 // Each body copies the size and fade of the SVG element it replaces, so the scroll timing stays in
 // handover.ts.
-// An imperative island: startStars(section, canvas) starts it and returns dispose().
-import { THREE, renderer as makeRenderer, body, tone, glow, loop, theme } from "./kurz-kit.js";
+// An imperative island: startStars(section, canvas, quality) starts it and returns dispose(). `quality`
+// returns the dial's level; on low the canvas renders at 1x instead of up to 2x (a quarter of the pixels).
+import { THREE, renderer as makeRenderer, fitPixels, body, tone, glow, loop, theme } from "./kurz-kit.js";
+import { MAX_PIXEL_RATIO } from "../quality/quality";
 
 const W = 1440, H = 900;
 const PAL = {
@@ -14,9 +16,11 @@ const PAL = {
 };
 const RED = "#ff3b2a";
 
-export function startStars(sec, canvas) {
+export function startStars(sec, canvas, quality = () => 2) {
   const stop = new AbortController(); // one switch for every listener and the draw loop
-  const renderer = makeRenderer(canvas, W, H, stop.signal);
+  const maxK = () => MAX_PIXEL_RATIO[quality()];
+  let sizedK = maxK();
+  const renderer = makeRenderer(canvas, W, H, stop.signal, maxK);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, W, 0, -H, -200, 200); // one unit is one frame px, y down as -y
   camera.position.z = 100;
@@ -70,6 +74,7 @@ export function startStars(sec, canvas) {
   let drewEmpty = false; // nothing showing: the canvas was cleared once and can rest
   loop(canvas, (t0) => {
     const t = window.__starsT ?? t0, dark = theme() === "dark";
+    if (maxK() !== sizedK) { sizedK = maxK(); fitPixels(renderer, canvas, W, H, sizedK); drewEmpty = false; } // the dial moved: resize, then draw again
     let shown = 0;
     for (const it of items) {
       const op = it.follow.style.opacity === "" ? 1 : +it.follow.style.opacity;

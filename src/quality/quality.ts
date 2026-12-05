@@ -8,6 +8,9 @@
 
 export type Quality = 0 | 1 | 2;
 
+/** Canvas pixels per on-screen CSS pixel, at most, per level (a phone screen is 3x; 2x already looks sharp). */
+export const MAX_PIXEL_RATIO = [1, 1.5, 2] as const;
+
 const PINNED: Record<string, Quality> = { low: 0, medium: 1, high: 2 };
 
 /** The level a device starts at, and whether it is pinned by the URL. */

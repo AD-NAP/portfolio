@@ -6,7 +6,7 @@
 // How much work each frame does follows the quality dial (quality.ts).
 // An imperative island: startRing(canvas, options) returns dispose().
 import { rng } from "../lib/rng";
-import { frameWatcher } from "../quality/quality";
+import { frameWatcher, MAX_PIXEL_RATIO as MAX_K } from "../quality/quality";
 import { W, H, RING, CUT_SLOPE, SUNSET_DROP } from "./geometry";
 
 // The band, laid flat: two copies of [name, ticks, small text, dot] around the full circumference.
@@ -56,7 +56,6 @@ export function startRing(canvas, { cuts, state, onSlow }) {
   const off = document.createElement("canvas");
   const ctx = canvas.getContext("2d"), o = off.getContext("2d");
   let k = 0, sizedFor = -1;
-  const MAX_K = [1, 1.5, 2]; // the canvas's pixels per scene pixel, at most, per quality level
   function size() {
     const hero = canvas.closest(".hero");
     const m = new DOMMatrix(getComputedStyle(hero).transform);

@@ -43,7 +43,7 @@ export function Experience({ about, quality }: { about: HTMLElement | null; qual
   useEffect(() => {
     if (!about || !section.current || !canvas.current) return;
     const stopScroll = initExperience(section.current, about, () => level.current);
-    const stopStars = startStars(section.current, canvas.current);
+    const stopStars = startStars(section.current, canvas.current, () => level.current);
     return () => { stopStars(); stopScroll(); };
   }, [about]);
 

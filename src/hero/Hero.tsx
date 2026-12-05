@@ -12,6 +12,7 @@ import { SKY } from "./skyline.js";
 import { fitHero } from "./fit";
 import { startRing } from "./ring.js";
 import { initHeroScroll, type HeroState } from "./scroll";
+import { grainTile } from "./grain";
 import type { Quality } from "../quality/quality";
 import "./hero.css";
 
@@ -70,6 +71,14 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
   const intro = useIntro(landed);
   // the ring reads the quality level from the shared box, so the box is kept in step with the prop
   useEffect(() => { state.current.quality = quality; }, [quality]);
+  // on low, the grain filter is swapped for a picture of it, made once (grain.ts)
+  const [tile, setTile] = useState<string | null>(null);
+  useEffect(() => {
+    if (quality !== 0) { setTile(null); return; }
+    let live = true;
+    grainTile().then((url) => live && setTile(url), () => {}); // if it fails, the filter stays
+    return () => { live = false; };
+  }, [quality]);
 
   // fit first, before paint: the ring sizes its canvas from the scale, and Experience measures the cut lines
   useLayoutEffect(() => fitHero(frame.current!, hero.current!, pins.current!), []);
@@ -112,7 +121,9 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
                 <svg viewBox={`0 0 ${W} ${H}`} className="cutLines">{CUT_LINES.map((l) => <line key={l.x2} {...l} />)}</svg>
               </div>
               <div ref={intro.cards} className="aboutCards"><AboutCards figureShown={figureShown} /></div>
-              <svg viewBox={`0 0 ${W} ${H}`} style={{ ...fill, pointerEvents: "none" }}><rect width={W} height={H} filter="url(#grain)" /></svg>
+              {tile
+                ? <div className="grainTile" style={{ ...fill, backgroundImage: `url(${tile})` }} />
+                : <svg viewBox={`0 0 ${W} ${H}`} style={{ ...fill, pointerEvents: "none" }}><rect width={W} height={H} filter="url(#grain)" /></svg>}
             </div>
           </div>
           <Pins pinsRef={pins} />

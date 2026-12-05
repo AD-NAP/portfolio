@@ -62,3 +62,5 @@ html[data-theme="dark"] .hero12 { --paper: #16181f; --ink: #ece6dc; --slab: #1c1
 
 /* Once the whole About sheet is showing (opaque paper over everything), what lies under it isn't drawn at all. */
 .hero12.covered .split, .hero12.covered .ringCanvas, .hero12.covered .sunHaze, .hero12.covered .heroBase { visibility: hidden; }
+/* Quality dial, low: the grain as a repeated picture (grain.ts) instead of a live filter. 256 frame px per tile, like the filter's scale. */
+.grainTile { pointer-events: none; background-size: 256px 256px; }

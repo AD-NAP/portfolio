@@ -10,10 +10,10 @@ export const LIGHT = new THREE.Vector3(-.55, .5, .67).normalize(); // view space
 export const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 /** A transparent renderer sized to the canvas. Its resize listener goes when `signal` aborts. */
-export function renderer(canvas, W, H, signal) {
+export function renderer(canvas, W, H, signal, maxK = () => 2) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // premultiplied: soft edges stay clean over the page
-  fitPixels(r, canvas, W, H);
-  addEventListener("resize", () => fitPixels(r, canvas, W, H), { signal });
+  fitPixels(r, canvas, W, H, maxK());
+  addEventListener("resize", () => fitPixels(r, canvas, W, H, maxK()), { signal });
   r.outputColorSpace = THREE.LinearSRGBColorSpace;
   return r;
 }
@@ -41,10 +41,11 @@ const bodyFrag = `
   }`;
 
 /** Render at the pixels the canvas really covers on screen (the page scales it with the frame), at most 2x.
- *  Sized by the desktop frame times the device ratio instead, a phone asked for canvases of 4000+ px. */
-export function fitPixels(r, canvas, W, H) {
+ *  Sized by the desktop frame times the device ratio instead, a phone asked for canvases of 4000+ px.
+ *  `maxK` lowers the cap (the quality dial: 1x on low). */
+export function fitPixels(r, canvas, W, H, maxK = 2) {
   const shown = canvas.getBoundingClientRect().width / W || 1;
-  r.setPixelRatio(Math.max(.5, Math.min(2, devicePixelRatio * shown * 1.15)));
+  r.setPixelRatio(Math.max(.5, Math.min(maxK, devicePixelRatio * shown * 1.15)));
   r.setSize(W, H, false);
 }
 
