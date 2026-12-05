@@ -10,8 +10,9 @@ const canvas = document.querySelector(".angel.kurz canvas");
 if (canvas) {
   const W = 480, H = 590; // tall: the top 90px is room for the beam to reach the links
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // premultiplied alpha (the default), so soft edges over the page don't go dark
-  renderer.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
-  renderer.setSize(W, H, false);
+  // render at the pixels the canvas really covers on screen, at most 2x (see fitPixels in kurz-kit.js)
+  const fitPx = () => { const shown = canvas.getBoundingClientRect().width / W || 1; renderer.setPixelRatio(Math.max(.5, Math.min(2, devicePixelRatio * shown * 1.15))); renderer.setSize(W, H, false); };
+  fitPx(); addEventListener("resize", fitPx);
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
   const scene = new THREE.Scene();

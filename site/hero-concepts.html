@@ -152,7 +152,8 @@
   @keyframes glint { 0% { transform: scale(0); } 25% { transform: scale(1); } 50%, 100% { transform: scale(0); } }
   @media (prefers-reduced-motion: reduce) { .chart .glint { animation: none; transform: scale(.8); } }
   .kurzStars .chart circle.star, .kurzStars .chart .nowCore, .kurzStars .expKey .k3d { opacity: 0; }
-  .split { position: absolute; inset: 0; will-change: transform; }
+  /* no will-change here: it made every strip its own full-screen GPU layer (about 2 GB on a phone, which crashed it) */
+  .split { position: absolute; inset: 0; }
   /* About colours, light paper by default. html[data-theme="dark"] swaps in dark paper (toggle at the top right). */
   .hero12 { --paper: #f1ece4; --ink: #10131c; --slab: #e6dfd2; --slabHi: rgba(255,255,255,.6); --mute: #6b6458; --hair: rgba(16,19,28,.32); --rule: rgba(16,19,28,.25);
     --knock: #2b2d33; --knockText: #f1ece4; --knock2: #5c1a16; --knock2Text: #f1ece4; --btn: #10131c; --btnText: #f1ece4;
@@ -943,7 +944,7 @@ function startRing(canvas) {
   function size() {
     const hero = canvas.closest(".hero");
     const m = new DOMMatrix(getComputedStyle(hero).transform);
-    k = Math.min(3, (m.a || 1) * devicePixelRatio);
+    k = Math.min(2, (m.a || 1) * devicePixelRatio); // at most 2x: at 3x a phone made this canvas 25 MB
     for (const c of [canvas, off]) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
   }
   // Same transform the CSS version used: rotateZ(tiltZ) rotateX(tiltX), then perspective.

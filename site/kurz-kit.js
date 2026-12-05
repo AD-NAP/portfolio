@@ -11,8 +11,8 @@ export const theme = () => (document.documentElement.dataset.theme === "dark" ? 
 
 export function renderer(canvas, W, H) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // premultiplied: soft edges stay clean over the page
-  r.setPixelRatio(Math.min(2.5, devicePixelRatio * 1.25));
-  r.setSize(W, H, false);
+  fitPixels(r, canvas, W, H);
+  addEventListener("resize", () => fitPixels(r, canvas, W, H));
   r.outputColorSpace = THREE.LinearSRGBColorSpace;
   return r;
 }
@@ -38,6 +38,14 @@ const bodyFrag = `
     if (hi > 0.) { vec3 H = normalize(light + vec3(0., 0., 1.)); float h = dot(N, H); float ha = fwidth(h) + .001; c = mix(c, vec3(1.), .5 * smoothstep(.985 - ha, .985 + ha, h)); }
     gl_FragColor = vec4(c, 1.);
   }`;
+
+/** Render at the pixels the canvas really covers on screen (the page scales it with the frame), at most 2x.
+ *  Sized by the desktop frame times the device ratio instead, a phone asked for canvases of 4000+ px. */
+export function fitPixels(r, canvas, W, H) {
+  const shown = canvas.getBoundingClientRect().width / W || 1;
+  r.setPixelRatio(Math.max(.5, Math.min(2, devicePixelRatio * shown * 1.15)));
+  r.setSize(W, H, false);
+}
 
 /** A flat-toned solid: base, a crescent of shade on the night side, optional rim and highlight dot. */
 export function body(o = {}) {

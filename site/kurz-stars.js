@@ -11,12 +11,6 @@ const canvas = sec?.querySelector(".starCanvas");
 if (canvas) {
   const W = 1440, H = 900;
   const renderer = makeRenderer(canvas, W, H);
-  const fitRes = () => {
-    const k = canvas.getBoundingClientRect().width / W || 1;
-    renderer.setPixelRatio(Math.min(3, devicePixelRatio * Math.max(1, k) * 1.25));
-    renderer.setSize(W, H, false);
-  };
-  addEventListener("resize", fitRes);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, W, 0, -H, -200, 200); // one unit is one frame px, y down as -y
   camera.position.z = 100;
@@ -63,7 +57,7 @@ if (canvas) {
     items.forEach((it) => it.g.children[0].material.color.set(P.shadow));
     items.forEach((it) => { const h = it.g.userData.glow; if (h) h.material.uniforms.col.value.set(RED); });
   };
-  applyTheme(); fitRes();
+  applyTheme();
   addEventListener("themechange", applyTheme);
   sec.classList.add("kurzStars");
 
