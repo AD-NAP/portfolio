@@ -1,0 +1,37 @@
+// Parity shots: the same moments of the page, so the port can be compared with the vanilla prototype.
+// node tools/parity/parity.cjs <page url> <out dir>
+// Freezes everything that moves on its own: the 3D clocks (__kurzT, __starsT), the hero ring (__ringFrozen, __ringDraw),
+// and every looping CSS animation. The snap glide is skipped (it animates on its own clock).
+const path = require("path");
+const PW = process.env.PW_PATH || "C:/Users/Admin/Documents/Workspace/projects/portfolio-lab/package.json";
+const { chromium } = require("module").createRequire(PW)("playwright");
+const [url, out] = process.argv.slice(2);
+const SIZES = [[1440, 900], [1902, 911]];
+// [name, how to get there]: y is a scroll position, or a function of the page
+const STATES = [
+  ["hero", async (p) => p.evaluate(() => scrollTo(0, 0))],
+  ["sunset", async (p) => p.evaluate(() => scrollTo(0, 1600))],
+  ["about", async (p) => { await p.evaluate(() => scrollTo(0, 1600 + innerHeight)); await p.waitForTimeout(4200); }],
+  ["handover", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * .3); })],
+  ["chart-mid", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * (1 + 2.6 * .5)); })],
+  ["chart", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 3.6); })],
+];
+(async () => {
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const report = [];
+  for (const theme of ["light", "dark"]) for (const [w, h] of SIZES) {
+    const p = await b.newPage({ viewport: { width: w, height: h } });
+    const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+    await p.addInitScript((t) => { localStorage.setItem("theme", t); window.__kurzT = 3; window.__starsT = 1; }, theme);
+    await p.goto(url); await p.waitForTimeout(800);
+    for (const [name, go] of STATES) {
+      await go(p); await p.waitForTimeout(500);
+      await p.evaluate(() => { window.__kurzT = 3; window.__starsT = 1; document.getAnimations().forEach((a) => { if (a.effect && a.effect.getTiming().iterations === Infinity) { a.pause(); a.currentTime = 600; } }); window.__ringFrozen = 1; if (window.__ringDraw) window.__ringDraw(5); });
+      await p.waitForTimeout(150);
+      await p.screenshot({ path: path.join(out, `${theme}-${w}-${name}.png`) });
+    }
+    report.push(`${theme} ${w}x${h}: ${errs.length ? errs.join(" | ") : "no errors"}`);
+    await p.close();
+  }
+  console.log(report.join("\n")); await b.close();
+})();
