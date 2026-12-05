@@ -1,21 +1,15 @@
 // The prototype's page script, moved over unchanged and wrapped in one function (step 1 of the port).
 // React calls it once the page shell (#gallery, #placeholders) is on the page. It has no cleanup yet:
-// the pieces get real init/dispose as they move into components (Experience moved out in step 3).
-import { startPlanet } from "./kurz-about.js";
+// the pieces get real init/dispose as they move into components (Experience in step 3, About in step 4).
+// What is left: the hero (skyline, sun, ring, strips) and its scroll. It leaves empty slots for About,
+// which React fills, and reports two moments through `hooks` (see src/legacy/prototype.d.ts).
+import { rng } from "../lib/rng";
 
-export function startPrototype() {
+export function startPrototype(hooks) {
 
   const W = 1440, H = 900;
   const NAME = "YOUR<br>NAME";
 
-  function rng(seed) {
-    return () => {
-      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
 
   // One HDB-style block, drawn with its bottom-centre at (0,0). Windows are "cuts":
   // dark when unlit, red-orange and glowing when the light behind leaks through.
@@ -114,107 +108,9 @@ export function startPrototype() {
   const SUNSET_DROP = 680; // sun centre ends at y 1080, below the skyline
   const RING = { cx: 720, cy: 400, R: 290, BAND: 112, tiltX: 14, tiltZ: -26, persp: 1900, turn: 40, slices: 180 };
 
-  // About, built into the hero (concept 04g from vault/ideas/about-concepts, joined to the strips).
-  // Everything in aboutSheet() is printed on the paper, so it is cut with the strips and reassembled.
-  // The person, the two stickers and the links sit on top (ABOUT_CARDS) and play on their own once
-  // the page lands.
-  const barcode = (text, w = 150, h = 26) => {
-    let bars = [1, 0, 1];
-    for (const c of text) for (let b = 7; b >= 0; b--) bars.push((c.charCodeAt(0) >> b) & 1 ? 1 : 0, 0);
-    bars.push(1, 0, 1);
-    const unit = w / bars.length;
-    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="currentColor" style="position:static">${bars.map((on, i) => on ? `<rect x="${(i * unit).toFixed(2)}" width="${(unit * (i % 3 ? 1 : 1.6)).toFixed(2)}" height="${h}"/>` : "").join("")}</svg>`;
-  };
-  // The torn hole, in a 520 x 400 box shared by the tear (on the sheet) and the person (above it).
-  const TEAR = (() => {
-    const r = rng(41), cx = 260, cy = 190, RX = 205, RY = 148, pts = [];
-    for (let i = 0; i < 100; i++) {
-      const a = i / 100 * Math.PI * 2;
-      const k = 1 + .07 * Math.sin(a * 3 + 1) + .045 * Math.sin(a * 7) + (r() - .5) * .06;
-      pts.push([cx + Math.cos(a) * RX * k, cy + Math.sin(a) * RY * k]);
-    }
-    const P = i => pts[i].map(v => v.toFixed(1)).join(",");
-    const hole = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L") + " Z";
-    // behind the paper: the night and the lit skyline, as in the hero
-    let stars = "", city = "";
-    for (let i = 0; i < 46; i++) stars += `<circle cx="${(r() * 520).toFixed(1)}" cy="${(40 + r() * 200).toFixed(1)}" r="${(.5 + r()).toFixed(2)}" fill="#f1ece4" opacity="${(.3 + r() * .6).toFixed(2)}"/>`;
-    for (let x = 0; x < 520;) {
-      const w = 40 + r() * 50, h = 80 + r() * 130;
-      city += `<rect x="${x.toFixed(1)}" y="${(400 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${r() < .5 ? "#141b2b" : "#0b0f18"}"/>`;
-      for (let wy = 400 - h + 14; wy < 390; wy += 15) for (let wx = x + 7; wx < x + w - 10; wx += 13)
-        if (r() < .12) city += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="6" height="5" fill="${r() < .7 ? "#ff3b2a" : "#ff9a4a"}"/>`;
-      x += w + 4;
-    }
-    const flap = (a, b, c1, c2) => `<path d="M${P(a)} C ${c1} ${c2} ${P(b)} Z" fill="url(#__curl)" filter="url(#__lift)"/>`;
-    const svg = `<defs>
-        <clipPath id="__hole"><path d="${hole}"/></clipPath>
-        <linearGradient id="__sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0f1a"/><stop offset="1" stop-color="#1c1f30"/></linearGradient>
-        <filter id="__lift" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="3" dy="8" stdDeviation="6" flood-opacity=".35"/></filter>
-        <linearGradient id="__curl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--curl0)"/><stop offset=".55" style="stop-color:var(--curl1)"/><stop offset="1" style="stop-color:var(--curl2)"/></linearGradient>
-      </defs>
-      <g clip-path="url(#__hole)"><rect width="520" height="400" fill="url(#__sky)"/>${stars}${city}</g>
-      <path d="${hole}" fill="none" style="stroke:var(--tearEdge)" stroke-width="5" stroke-linejoin="round"/>
-      <path d="${hole}" fill="none" style="stroke:var(--tearEdge2)" stroke-width="1.2" transform="translate(1.5 2)"/>
-      ${flap(58, 70, "40,90", "70,40")}
-      ${flap(8, 20, "500,300", "430,370")}`;
-    return { hole, svg };
-  })();
-  // (The light/dark switch is now a React component: src/components/ThemeToggle.tsx and src/theme/useTheme.ts.)
-  // Red and black duotone: grey levels map ink (#10131c) -> red (#ff3b2a) -> paper (#f1ece4), so the bolt stays the brightest thing.
-  document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute"><filter id="redInk" color-interpolation-filters="sRGB">
-    <feColorMatrix type="saturate" values="0"/>
-    <feComponentTransfer><feFuncR type="table" tableValues="0.063 0.28 0.85 1 0.97"/><feFuncG type="table" tableValues="0.075 0.08 0.2 0.3 0.94"/><feFuncB type="table" tableValues="0.11 0.1 0.15 0.2 0.9"/></feComponentTransfer>
-  </filter>
-  <filter id="liftInk" color-interpolation-filters="sRGB">
-    <feColorMatrix type="saturate" values="0"/>
-    <feComponentTransfer><feFuncR type="linear" slope="1.7" intercept="-.3"/><feFuncG type="linear" slope="1.7" intercept="-.3"/><feFuncB type="linear" slope="1.7" intercept="-.3"/></feComponentTransfer>
-    <feComponentTransfer><feFuncR type="table" tableValues="0.25 0.55 0.97"/><feFuncG type="table" tableValues="0.26 0.54 0.95"/><feFuncB type="table" tableValues="0.3 0.53 0.91"/></feComponentTransfer>
-  </filter>
-  <filter id="redInkDark" color-interpolation-filters="sRGB">
-    <feColorMatrix type="saturate" values="0"/>
-    <feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-.45"/><feFuncG type="linear" slope="1.9" intercept="-.45"/><feFuncB type="linear" slope="1.9" intercept="-.45"/></feComponentTransfer>
-    <feComponentTransfer><feFuncR type="table" tableValues="0.3 0.8 1 1 0.95"/><feFuncG type="table" tableValues="0.05 0.12 0.23 0.55 0.92"/><feFuncB type="table" tableValues="0.05 0.09 0.16 0.47 0.88"/></feComponentTransfer>
-  </filter></svg>`);
-  let sheetCopies = 0;
-  const aboutSheet = (full = false) => `<div class="sheet12"><div class="sheetContent">
-    <div class="slab" style="left:380px;top:60px;width:130px;height:340px"></div>
-    <div class="slab" style="left:1260px;top:330px;width:100px;height:420px"></div>
-    <span class="cross" style="left:40px;top:40px"></span>
-    <span class="cross" style="left:40px;top:860px"></span><span class="cross" style="left:1400px;top:860px"></span>
-    <svg class="tear" viewBox="0 0 520 400">${TEAR.svg.replace(/__/g, `a${sheetCopies++}_`)}</svg>
-    ${full ? `
-    <div class="word w1"><div class="lead reveal">From</div><div class="hw"><div class="huge eyes reveal">VISION</div><div class="huge knock" aria-hidden="true">VISION</div></div></div>
-    <div class="word w2"><div class="lead reveal">To</div><div class="hw"><div class="huge bolt reveal">RESULTS</div><div class="huge knock" aria-hidden="true">RESULTS</div></div></div>
-    <div class="mono corner reveal" style="left:80px">No. 01 / About</div>
-    <div class="mono corner reveal" style="left:1080px">SG / 2026</div>
-    <div class="aboutNote reveal"><b>About me</b>Shafik Adam.<br>Software engineer<br>at Azbil, Singapore.<br>I build cloud backends<br>and AI tools.</div>
-    <div class="stack"><b class="reveal">Stack</b>${["Python", "TypeScript", "AWS", "Svelte", "GraphQL"].map(t => `<span class="reveal">${t}</span>`).join("")}</div>
-    <div class="plates"><span class="sunStamp reveal"></span><b class="reveal">Plates</b>
-      <p class="reveal"><i>I.</i> The eye. The light-bringer.</p>
-      <p class="reveal"><i>II.</i> The bolt, out of the clouds.</p>
-      <p class="reveal"><i>III.</i> The fall. And the climb back up.</p></div>
-    <div class="year reveal">MMXXVI</div>
-    <div class="bc reveal">${barcode("ABOUT-01")}</div>
-    ` : ""}
-  </div></div>`;
-  // The person: behind the sheet, pushing out through the tear. The clip is the hole plus everything
-  // above the chin line, so the head rises over the paper while the shoulders stay inside the hole.
-  const CHIN = 180;
-  const ABOUT_CARDS = `<div class="aboutCards">
-    <svg class="figure" viewBox="0 0 520 400">
-      <defs>
-        <clipPath id="figClip"><path d="${TEAR.hole}"/><rect x="-200" y="-500" width="920" height="${500 + CHIN}"/></clipPath>
-        <clipPath id="holeOnly"><path d="${TEAR.hole}"/></clipPath>
-        <clipPath id="belowChin"><rect x="-200" y="${CHIN}" width="920" height="600"/></clipPath>
-        <filter id="figShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="12" stdDeviation="10" flood-color="#10131c" flood-opacity=".45"/></filter>
-        <filter id="figSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
-      </defs>
-      <g clip-path="url(#figClip)"><g class="climb" filter="url(#figShadow)"><image href="img/thinker.webp" x="112" y="12" width="323" height="905"/></g></g>
-      <g clip-path="url(#belowChin)"><g clip-path="url(#holeOnly)"><path d="${TEAR.hole}" fill="none" stroke="#000" stroke-width="38" opacity=".7" filter="url(#figSoft)"/></g></g>
-    </svg>
-    <div class="sticker angel kurz"><canvas aria-label="A small paper planet with a lighthouse, a ring and a red moon"></canvas></div>
-    <nav class="aboutLinks"><a>Email</a><a>GitHub</a><a>LinkedIn</a><a>Resume</a></nav>
-  </div>`;
+  // About lives in src/about. The hero only leaves empty slots for it: one in each strip's tail (a bare
+  // copy of the sheet goes there), one in the whole sheet under the cut lines, and the cards on top.
+  const SHEET_SLOT = '<div class="sheetSlot" style="display:contents"></div>';
 
   function v12() {
     const sky = `<svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0">
@@ -241,7 +137,7 @@ export function startPrototype() {
       // The cream tail: same column, one screen lower along the slant. When the strip slides up
       // by one screen, the tail lands exactly in the strip's place, still with its offset.
       const tail = `<div class="cream" data-dy="${dy}" data-rot="${rot}" style="transform:translate(${-H * CUT_SLOPE}px,${H}px) translate(0,${dy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)">
-        <div style="position:absolute;inset:0;clip-path:polygon(${pts.map(p => `${p[0]}px ${p[1]}px`).join(",")})">${aboutSheet()}</div></div>`;
+        <div style="position:absolute;inset:0;clip-path:polygon(${pts.map(p => `${p[0]}px ${p[1]}px`).join(",")})">${SHEET_SLOT}</div></div>`;
       fronts += `<div class="split" data-dir="${dir}" data-order="${order}">${open}${front}</div></div>${tail}</div>`;
     }
     window.__ringCuts = cuts;
@@ -251,12 +147,12 @@ export function startPrototype() {
       ${strips}
       <canvas class="ringCanvas" style="position:absolute;left:0;top:0;width:${W}px;height:${H}px"></canvas>
       ${fronts}
-      <div class="wholeSheet">${aboutSheet(true)}
+      <div class="wholeSheet">${SHEET_SLOT}
         <svg viewBox="0 0 ${W} ${H}" class="cutLines">${[...Array(n + 1).keys()].map(j => {
           const x = (j - 1) * bw - slant / 2 + bw - gap / 2; // centre of the gap after strip j-1
           return `<line x1="${x + slant}" y1="0" x2="${x}" y2="${H}"/>`;
         }).join("")}</svg></div>
-      ${ABOUT_CARDS}
+      <div class="aboutCards"></div>
       <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;pointer-events:none">${grain}</svg>
       <div class="t pin tag" style="left:80px;top:70px;padding:6px 14px;font-weight:800;letter-spacing:.2em;font-size:15px">PORTFOLIO</div>
       <div class="hair pin" style="left:80px;top:120px;width:1px;height:240px"></div>
@@ -482,43 +378,6 @@ export function startPrototype() {
     document.getElementById("gallery").style.height = `calc(200vh + ${SUNSET_SCROLL + ABOUT_SCROLL}px)`;
     const creams = [...hero12.querySelectorAll(".cream")];
     const whole = hero12.querySelector(".wholeSheet");
-    const cards = hero12.querySelector(".aboutCards");
-    const figure = cards.querySelector(".figure");
-    // Auto-play, started by the landing and undone when you scroll back up. Time based, not scroll based.
-    const sine = "cubic-bezier(.39,.575,.565,1)";
-    const intro = [
-      [cards.querySelector(".climb"), [{ transform: "translateY(330px)" }, { transform: "translateY(0)" }], 1500, 150],
-      [cards.querySelector(".angel"), [{ transform: "translate(620px,-160px) rotate(14deg)", visibility: "visible" }, { transform: "translate(0,0) rotate(-6deg)", visibility: "visible" }], 1400, 550],
-      [cards.querySelector(".aboutLinks"), [{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }], 700, 1900],
-    ];
-    // The printed extras on the joined sheet: corners first, then the stack word by word, the note,
-    // the sun stamp (the one sharp beat) and its captions, and the barcode last.
-    const whole12 = hero12.querySelector(".wholeSheet"), up = (y = 26) => [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }];
-    const add = (sel, kf, dur, delay, step = 0, easing, fill) => whole12.querySelectorAll(sel).forEach((el, i) => intro.push([el, kf, dur, delay + i * step, easing, fill]));
-    // the words print in first: FROM, VISION wiping left to right, then TO and RESULTS slamming down with a flash
-    add(".w1 .lead", up(-14), 500, 0);
-    // Stencil pass: the ink block wipes on, holds, wipes off left to right; the painted letters are already under it.
-    const IN = "inset(-30px calc(100% + 30px) -30px -30px)", FULL = "inset(-30px -30px -30px -30px)", OUT = "inset(-30px -30px -30px calc(100% + 30px))";
-    const wipe = { easing: "cubic-bezier(.65,0,.35,1)" };
-    const stencil = [{ clipPath: IN, ...wipe }, { clipPath: FULL, offset: .35, ...wipe }, { clipPath: FULL, offset: .6, ...wipe }, { clipPath: OUT }];
-    const show = [{ opacity: 0 }, { opacity: 1 }];
-    add(".w1 .knock", stencil, 1150, 100, 0, "linear", "none");
-    add(".w1 .huge.eyes", show, 1, 500);
-    add(".w2 .lead", up(-14), 500, 700);
-    add(".w2 .knock", stencil, 1150, 800, 0, "linear", "none");
-    add(".w2 .huge.bolt", show, 1, 1200);
-    add(".w2", [{ filter: "brightness(1)" }, { filter: "brightness(2.4)", offset: .12 }, { filter: "brightness(1)" }], 700, 1680);
-    add(".corner", up(-12), 600, 100, 120);
-    add(".stack .reveal", up(), 650, 300, 70);
-    add(".aboutNote", up(), 800, 650);
-    add(".sunStamp", [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], 600, 1000, 0, "cubic-bezier(.34,1.6,.64,1)");
-    add(".plates b, .plates p", up(16), 600, 1150, 110);
-    add(".year, .bc", up(12), 600, 1500, 100);
-    let played = null;
-    const playIntro = on => {
-      if (on && !played) played = intro.map(([el, kf, duration, delay, easing = sine, fill = "both"]) => el.animate(kf, { duration, delay, easing, fill }));
-      if (!on && played) { played.forEach(a => a.cancel()); played = null; }
-    };
     const splits = [...hero12.querySelectorAll(".split")];
     const rules = [...Array(WIN_STEPS).keys()].map(b => `.hero12.on${b} .wb${b}{visibility:visible}`).join("");
     document.head.insertAdjacentHTML("beforeend", `<style>${rules}</style>`);
@@ -563,8 +422,8 @@ export function startPrototype() {
         c.style.filter = sn >= 1 ? "none" : "";
       }
       whole.style.opacity = sn >= .9 ? 1 : 0;
-      figure.style.opacity = sn >= .9 ? 1 : 0;
-      playIntro(q >= 1);
+      hooks.onFigure(sn >= .9); // the sheet has closed up: the person can show through the tear
+      hooks.onLand(q >= 1); // landed: About's intro plays (and is undone when you scroll back up)
       const pins = document.querySelector(".pinLayer");
       if (pins) pins.style.opacity = 1 - Math.min(1, q * 2.5);
     };
@@ -621,6 +480,12 @@ export function startPrototype() {
     </section>`;
   }
   document.querySelectorAll(".ringCanvas").forEach(startRing);
-  startPlanet();
-  return hero12 ? /** @type {HTMLElement} */ (hero12.closest(".frame")) : null; // About's frame, which Experience takes over from
+  return {
+    frame: hero12.closest(".frame"), // About's frame, which Experience takes over from
+    slots: {
+      tails: [...hero12.querySelectorAll(".cream .sheetSlot")],
+      whole: hero12.querySelector(".wholeSheet .sheetSlot"),
+      cards: hero12.querySelector(".aboutCards"),
+    },
+  };
 }

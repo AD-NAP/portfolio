@@ -1,19 +1,20 @@
-// Test: the About sticker as a live 3D piece in the kurz 3D look (video-studio-code's kurzgesagt-3d skill):
+// The About sticker as a live 3D piece in the kurz 3D look (video-studio-code's kurzgesagt-3d skill):
 // every body is a flat fill, no outline and no lit material, with a dark crescent on its night side, a hot
 // rim on its dark limb and a glow in its own hue. A small planet with a lighthouse (the light-bringer)
 // sweeping its beam, a thin ring like the hero's, and a red moon. Red stays the only hot colour.
+// An imperative island: startPlanet(canvas, links) starts it and returns dispose(). The beam swings onto
+// whichever of `links` is hovered.
 import * as THREE from "three";
 
-export function startPlanet() {
+export function startPlanet(canvas, links) {
   THREE.ColorManagement.enabled = false; // hex in, same hex out: no colour conversion anywhere
-
-  const canvas = document.querySelector(".angel.kurz canvas");
-  if (canvas) {
+  const stop = new AbortController(), { signal } = stop; // one switch for every listener and the loop
+  {
     const W = 480, H = 590; // tall: the top 90px is room for the beam to reach the links
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // premultiplied alpha (the default), so soft edges over the page don't go dark
     // render at the pixels the canvas really covers on screen, at most 2x (see fitPixels in kurz-kit.js)
     const fitPx = () => { const shown = canvas.getBoundingClientRect().width / W || 1; renderer.setPixelRatio(Math.max(.5, Math.min(2, devicePixelRatio * shown * 1.15))); renderer.setSize(W, H, false); };
-    fitPx(); addEventListener("resize", fitPx);
+    fitPx(); addEventListener("resize", fitPx, { signal });
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
     const scene = new THREE.Scene();
@@ -190,8 +191,10 @@ export function startPlanet() {
     const aim = new THREE.Vector3(), want = new THREE.Vector3(), lampW = new THREE.Vector3(), centre = new THREE.Vector3(), up = new THREE.Vector3(0, -1, 0), dir = new THREE.Vector3();
     let poolBase = 1, aimReady = false, hovered = null, poolK = 0;
     // a hovered link: the point under the button's centre, on the plane through the planet facing us
-    const links = [...document.querySelectorAll(".aboutLinks a")];
-    links.forEach((a) => { a.addEventListener("pointerenter", () => (hovered = a)); a.addEventListener("pointerleave", () => { if (hovered === a) hovered = null; a.classList.remove("lit"); }); });
+    links.forEach((a) => {
+      a.addEventListener("pointerenter", () => (hovered = a), { signal });
+      a.addEventListener("pointerleave", () => { if (hovered === a) hovered = null; a.classList.remove("lit"); }, { signal });
+    });
     const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.3), ndc = new THREE.Vector2();
     const linkPoint = (a, out) => {
       // the sticker is scaled with the scene and turned a few degrees (its fly-in animation); undo both
@@ -240,19 +243,20 @@ export function startPlanet() {
       ringMat.color.set(P.ring); starMat.color.set(P.stars);
     };
     applyTheme();
-    addEventListener("themechange", applyTheme);
+    addEventListener("themechange", applyTheme, { signal });
 
     // ---------- pointer: the whole piece leans toward the cursor a little
     let tx = 0, ty = 0, cx = 0, cy = 0;
-    addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth - .5) * .45; ty = (e.clientY / innerHeight - .5) * .3; });
+    addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth - .5) * .45; ty = (e.clientY / innerHeight - .5) * .3; }, { signal });
 
     const q = new THREE.Quaternion(), SHADOW_OFF = new THREE.Vector3(.13, -.17, -2.2); // down-right and well behind
-    let visible = true;
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(canvas);
+    let visible = true, frame = 0;
+    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    seen.observe(canvas);
     const t0 = performance.now(); let lastT = null;
     window.__kurzT = null; // test helper: a fixed time in seconds
     (function loop() {
-      requestAnimationFrame(loop);
+      frame = requestAnimationFrame(loop);
       if (!visible) return;
       const t = window.__kurzT ?? (performance.now() - t0) / 1000;
       const dt = window.__kurzT != null ? 1 : Math.min(.1, t - (lastT ?? t)); lastT = t;
@@ -268,5 +272,15 @@ export function startPlanet() {
       planet.getWorldPosition(paperShadow.position); paperShadow.position.add(SHADOW_OFF);
       renderer.render(scene, camera);
     })();
+
+    return () => {
+      stop.abort();
+      cancelAnimationFrame(frame);
+      seen.disconnect();
+      links.forEach((a) => a.classList.remove("lit"));
+      // free every geometry and material on the GPU (shared ones are freed more than once, which is harmless)
+      scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+      renderer.dispose(); // the canvas stays: React owns it, and a remount draws on it again
+    };
   }
 }
