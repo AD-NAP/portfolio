@@ -34,4 +34,5 @@ The vanilla prototype is being moved over one section at a time; each step must 
 - `tools/parity/`: Playwright shots of six scroll states, light and dark, at two sizes, compared with `baseline/`.
   `npm run parity -- <url> <dir>`, then `py tools/parity/compare.py tools/parity/baseline <dir>`.
   `click-theme.cjs` and `click-theme-chart.cjs` check the theme switch.
+  `about-check.cjs` checks what shots can't see in About: unique ids, the intro undo and replay, the beam hover.
 - `reference/`: the trimmed vanilla page the baseline was taken from.
