@@ -1,0 +1,84 @@
+// The Experience chart's stars as tiny 3D bodies in the kurz look, on one transparent canvas laid over
+// the whole 1440x900 chart: every star of the constellations, the red "Now" sun, and the two matching
+// symbols in the key. Each body has its crescent, a rim on the dark limb, the highlight dot, and a small
+// contact shadow on the paper so it sits on the page. The flat SVG dots under them are hidden.
+// Each body copies the size and fade of the SVG element it replaces, so the scroll timing stays in
+// initExperience.
+import { THREE, renderer as makeRenderer, body, tone, glow, loop, theme } from "./kurz-kit.js";
+
+export function startStars() {
+  const sec = document.getElementById("experience");
+  const canvas = sec?.querySelector(".starCanvas");
+  if (canvas) {
+    const W = 1440, H = 900;
+    const renderer = makeRenderer(canvas, W, H);
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(0, W, 0, -H, -200, 200); // one unit is one frame px, y down as -y
+    camera.position.z = 100;
+
+    const PAL = {
+      light: { base: "#2c3552", shade: "#06125a", rim: "#8d9fe2", shadow: "#10131c", shadowK: .16 },
+      dark: { base: "#ece6dc", shade: "#120040", rim: "#7f8dff", shadow: "#000000", shadowK: .5 },
+    };
+    const RED = "#ff3b2a";
+    const inkMat = body({ hi: true, rimW: .32, ortho: true });
+    const redMat = body({ hi: true, rimW: .3, ortho: true });
+    const shadowMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+    const ball = new THREE.SphereGeometry(1, 48, 24), disc = new THREE.CircleGeometry(1, 40);
+
+    // what to draw: [the element whose fade and scale it follows, where its centre is, radius, red?]
+    const items = [];
+    const add = (follow, at, r, red) => {
+      const g = new THREE.Group();
+      const sh = new THREE.Mesh(disc, shadowMat.clone()); sh.position.set(r * .28, -r * .38, -50); sh.scale.setScalar(r); // down and right, on the paper
+      const b = new THREE.Mesh(ball, red ? redMat : inkMat); b.scale.setScalar(r);
+      g.add(sh, b);
+      if (red) { const h = glow(r, r * 1.6); h.position.z = -40; g.add(h); g.userData.glow = h; }
+      scene.add(g);
+      items.push({ g, follow, at, r });
+    };
+    // the chart's stars, at their own SVG coordinates (the chart's viewBox is the frame)
+    sec.querySelectorAll(".chart .st").forEach((st) => {
+      const c = st.querySelector("circle.star");
+      const now = c.classList.contains("now");
+      add(st, () => [+c.getAttribute("cx"), +c.getAttribute("cy")], now ? 11 : +c.getAttribute("r") * 1.15, now);
+    });
+    // the key's two symbols: wherever the key has slid to, in frame px
+    const k3d = [...sec.querySelectorAll(".expKey .k3d")];
+    const inFrame = (el) => () => {
+      const c = canvas.getBoundingClientRect(), b = el.getBoundingClientRect(), k = c.width / W;
+      return [(b.left + b.width / 2 - c.left) / k, (b.top + b.height / 2 - c.top) / k];
+    };
+    k3d.forEach((el) => add(sec.querySelector(".expKey"), inFrame(el), el.classList.contains("kRed") ? 6.5 : 6, el.classList.contains("kRed")));
+
+    const applyTheme = () => {
+      const P = PAL[theme()];
+      tone(inkMat, P.base, P.shade, P.rim);
+      tone(redMat, RED, "#4a0008", "#ffd9a0");
+      items.forEach((it) => it.g.children[0].material.color.set(P.shadow));
+      items.forEach((it) => { const h = it.g.userData.glow; if (h) h.material.uniforms.col.value.set(RED); });
+    };
+    applyTheme();
+    addEventListener("themechange", applyTheme);
+    sec.classList.add("kurzStars");
+
+    const scaleOf = (el) => { const m = /scale\(([^)]+)\)/.exec(el.style.transform); return m ? +m[1] : 1; };
+    window.__starsT = null; // test helper
+    loop(canvas, (t0) => {
+      const t = window.__starsT ?? t0, dark = theme() === "dark";
+      for (const it of items) {
+        const op = it.follow.style.opacity === "" ? 1 : +it.follow.style.opacity;
+        it.g.visible = op > .01;
+        if (!it.g.visible) continue;
+        const [x, y] = it.at();
+        it.g.position.set(x, -y, 0);
+        it.g.scale.setScalar(Math.max(.001, it.follow.classList.contains("st") ? scaleOf(it.follow) : op)); // key symbols grow in as the key fades in
+        const h = it.g.userData.glow;
+        if (h) h.material.uniforms.k.value = op * (dark ? 1 : .55) * (.8 + .2 * Math.sin(t * 1.6)); // the sun's slow breath
+        // fade: the shadow and glow follow the element's opacity; the body pops by scale
+        it.g.children[0].material.opacity = PAL[dark ? "dark" : "light"].shadowK * op;
+      }
+      renderer.render(scene, camera);
+    });
+  }
+}
