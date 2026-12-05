@@ -5,7 +5,11 @@
 //   3. ABOUT_SCROLL more, still pinned, so About holds before Experience.
 // A small scroll past the sunset glides the rest of the way to About; a small scroll up from About
 // glides back to the night skyline.
-// initHeroScroll(hero12, state, hooks) starts it and returns dispose().
+// GSAP's ScrollTrigger reports the scroll position; the maths below turns it into the scene. (No GSAP
+// pinning: the frame is pinned by CSS position: sticky, which Experience's overlap relies on.)
+// initHeroScroll(hero12, pins, state, hooks) starts it and returns dispose().
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
 
@@ -17,6 +21,8 @@ export type HeroHooks = {
   /** true once the sheet has closed up, so the person can show through the tear */
   onFigure(shown: boolean): void;
 };
+
+gsap.registerPlugin(ScrollTrigger);
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -59,7 +65,6 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     hooks.onLand(q >= 1);
     pins.style.opacity = String(1 - Math.min(1, q * 2.5));
   };
-  const onScroll = () => render(scrollY);
 
   // the snap glide, with wheel input held while it glides
   const aboutTop = () => SUNSET_SCROLL + innerHeight;
@@ -83,13 +88,14 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     else if (!down && y < aboutTop() - 30 && y > SUNSET_SCROLL + 2) glide(SUNSET_SCROLL);
   };
 
-  addEventListener("scroll", onScroll, { passive: true });
+  // over the whole page, so every scroll position reaches render(), always the live one
+  const trigger = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => render(self.scroll()) });
   addEventListener("wheel", onWheel, { passive: false });
   addEventListener("scroll", onSnap, { passive: true });
-  onScroll();
+  render(scrollY);
 
   return () => {
-    removeEventListener("scroll", onScroll);
+    trigger.kill();
     removeEventListener("wheel", onWheel);
     removeEventListener("scroll", onSnap);
     cancelAnimationFrame(gliding);
