@@ -65,8 +65,13 @@ export const EXP: Constellation[] = [
 /** The course: one red line through the brightest star of each role, ending on Now. */
 export const COURSE = [EXP[0].stars[1], EXP[1].stars[3], EXP[2].stars[6]];
 
-/** Screens of scroll the section takes: 1 for About to lift off, 2.6 to draw, the rest holds. */
+/** Screens of scroll the section takes: 1 for About to lift off, 2.6 to draw, the rest holds.
+ *  The fold into Projects (fold.ts) makes the track longer. */
 export const EXP_LEN = 4;
+
+/** The fold into Projects (fold.ts), in screens of scroll: it starts once the chart is complete (3.6) and has
+ *  held a moment, and runs to the end of the pinned track, which it extends. */
+export const FOLD_AT = 3.75, FOLD_LEN = 1.6;
 
 /** The pole the chart's arcs and hour lines are drawn around, off the top right of the frame. */
 export const POLE: [number, number] = [1500, -260];

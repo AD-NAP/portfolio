@@ -1,11 +1,13 @@
 // No. 02 / Experience: a printed star chart, pulled up under About by one screen. About lifts off
 // it, then the constellations draw in as you scroll. React renders the markup once; the scroll
-// animation and the 3D stars are imperative islands started in one effect and stopped by its cleanup.
+// animation, the 3D stars and the fold into Projects are imperative islands started in one effect and
+// stopped by its cleanup.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Chart } from "./Chart";
 import { EXP_LEN } from "./data";
 import { initExperience } from "./handover";
 import { startStars } from "./kurz-stars.js";
+import { initFold } from "./fold";
 import type { Quality } from "../quality/quality";
 import "./experience.css";
 
@@ -32,8 +34,9 @@ function Key() {
 }
 
 /** `about` is the hero's frame the chart takes over from (null until the hero is on the page).
+ *  `projects` is the Projects section the chart folds into at the end (null until it is on the page).
  *  `quality` is the dial's level (src/quality). */
-export function Experience({ about, quality }: { about: HTMLElement | null; quality: Quality }) {
+export function Experience({ about, projects, quality }: { about: HTMLElement | null; projects: HTMLElement | null; quality: Quality }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   // the islands ask for the level when they need it, so a change doesn't restart them
@@ -43,9 +46,10 @@ export function Experience({ about, quality }: { about: HTMLElement | null; qual
   useEffect(() => {
     if (!about || !section.current || !canvas.current) return;
     const stopScroll = initExperience(section.current, about, () => level.current);
-    const stopStars = startStars(section.current, canvas.current, () => level.current);
-    return () => { stopStars(); stopScroll(); };
-  }, [about]);
+    const stars = startStars(section.current, canvas.current, () => level.current);
+    const stopFold = projects ? initFold(section.current, projects, stars) : () => {};
+    return () => { stopFold(); stars.dispose(); stopScroll(); };
+  }, [about, projects]);
 
   return (
     <section ref={section} className="expSec" id="experience" style={{ "--expLen": `${EXP_LEN * 100}vh` } as CSSProperties}>

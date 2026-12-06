@@ -12,6 +12,8 @@ export function App() {
   // The hero's sticky frame, which Experience takes over from. Passing the state setter as a ref
   // means React hands over the element as soon as it is on the page (and null when it goes).
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  // the Projects section, which Experience folds into at the end (handed over the same way)
+  const [projects, setProjects] = useState<HTMLElement | null>(null);
   // the quality dial (src/quality): one level for the whole page, turned down when the hero's frames are slow
   const quality = useQuality();
 
@@ -21,8 +23,8 @@ export function App() {
       <InkFilters />
       <Hero frameRef={setFrame} quality={quality.level} onSlow={quality.slower} />
       <div id="after" className="withExp">
-        <Experience about={frame} quality={quality.level} />
-        <Projects />
+        <Experience about={frame} projects={projects} quality={quality.level} />
+        <Projects sectionRef={setProjects} />
         <Placeholders />
       </div>
       <ThemeToggle />

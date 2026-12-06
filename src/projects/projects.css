@@ -4,7 +4,10 @@
   --shadow: rgba(40,30,20,.28); --mono: Consolas, "SF Mono", ui-monospace, monospace;
   --sheet: #fbf8f2; --sheetB: #ece6da; --tone: rgba(176,134,70,.18); --landE: rgba(176,140,80,.1); --waterE: rgba(80,96,112,.09);
   --scuff: rgba(255,255,255,.85); --corner: rgba(255,255,255,.6); --foldD: rgba(70,52,32,.1); --foldL: rgba(255,255,255,.7);
-  position: relative; background: var(--paper); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+  position: relative; background: var(--paper); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; overflow-x: clip;
+  /* about the frame's height (2869 px) at the fitted scale, until fitProjects sets the exact one, so a reloaded page
+     is already about as long as it will be when the browser restores its scroll */
+  height: min(calc(100vw * 2869 / 1440), calc(100vh * 2869 / 900)); }
 html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a8479; --hair: rgba(236,230,220,.18); --rule: rgba(236,230,220,.18); --slab: #1c1f28; --hatch: #23262f;
   --shadow: rgba(0,0,0,.55);
   --sheet: #242731; --sheetB: #2a2d37; --tone: rgba(255,255,255,.035); --landE: rgba(255,255,255,.03); --waterE: rgba(0,0,0,.28);

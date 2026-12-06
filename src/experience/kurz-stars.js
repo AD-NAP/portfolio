@@ -4,7 +4,7 @@
 // contact shadow on the paper so it sits on the page. The flat SVG dots under them are hidden.
 // Each body copies the size and fade of the SVG element it replaces, so the scroll timing stays in
 // handover.ts.
-// An imperative island: startStars(section, canvas, quality) starts it and returns dispose(). `quality`
+// An imperative island: startStars(section, canvas, quality) starts it and returns { dispose, pause, snapshot }. `quality`
 // returns the dial's level; on low the canvas renders at 1x instead of up to 2x (a quarter of the pixels).
 import { THREE, renderer as makeRenderer, fitPixels, body, tone, glow, loop, theme } from "./kurz-kit.js";
 import { MAX_PIXEL_RATIO } from "../quality/quality";
@@ -74,11 +74,9 @@ export function startStars(sec, canvas, quality = () => 2) {
   renderer.clear();
 
   const scaleOf = (el) => { const m = /scale\(([^)]+)\)/.exec(el.style.transform); return m ? +m[1] : 1; };
-  window.__starsT = null; // test helper
-  let drewEmpty = false; // nothing showing: the canvas was cleared once and can rest
-  loop(canvas, (t0) => {
-    const t = window.__starsT ?? t0, dark = theme() === "dark";
-    if (maxK() !== sizedK) { sizedK = maxK(); fitPixels(renderer, canvas, W, H, sizedK); drewEmpty = false; } // the dial moved: resize, then draw again
+  // place every body where its SVG element is, at its fade and scale; returns how many show
+  const update = (t) => {
+    const dark = theme() === "dark";
     let shown = 0;
     for (const it of items) {
       const op = it.follow.style.opacity === "" ? 1 : +it.follow.style.opacity;
@@ -93,20 +91,38 @@ export function startStars(sec, canvas, quality = () => 2) {
       // fade: the shadow and glow follow the element's opacity; the body pops by scale
       it.g.children[0].material.opacity = PAL[dark ? "dark" : "light"].shadowK * op;
     }
+    return shown;
+  };
+  window.__starsT = null; // test helper
+  let drewEmpty = false; // nothing showing: the canvas was cleared once and can rest
+  let paused = false, lastT = 0; // paused: something else shows the chart (the fold), so the loop rests
+  loop(canvas, (t0) => {
+    if (paused) return;
+    const t = (lastT = window.__starsT ?? t0);
+    if (maxK() !== sizedK) { sizedK = maxK(); fitPixels(renderer, canvas, W, H, sizedK); drewEmpty = false; } // the dial moved: resize, then draw again
+    const shown = update(t);
     if (!shown && drewEmpty) return;
     drewEmpty = !shown;
     renderer.render(scene, camera);
   }, stop.signal);
 
-  return () => {
-    stop.abort();
-    sec.classList.remove("kurzStars");
-    for (const it of items) {
-      it.g.children[0].material.dispose(); // each shadow has its own clone
-      const h = it.g.userData.glow;
-      if (h) { h.geometry.dispose(); h.material.dispose(); }
-    }
-    [inkMat, redMat, shadowMat, ball, disc].forEach((x) => x.dispose());
-    renderer.dispose(); // frees the GPU side; the canvas stays, and a remount draws on it again
+  const api = {
+    /** Rest the loop (true) or start it again (false). */
+    pause(on) { paused = on; drewEmpty = false; },
+    /** Draw the stars now and hand the canvas to `copy` in the same task: a WebGL canvas without
+     *  preserveDrawingBuffer reads back blank once the frame is done. */
+    snapshot(copy) { update(window.__starsT ?? lastT); renderer.render(scene, camera); copy(canvas); },
+    dispose() {
+      stop.abort();
+      sec.classList.remove("kurzStars");
+      for (const it of items) {
+        it.g.children[0].material.dispose(); // each shadow has its own clone
+        const h = it.g.userData.glow;
+        if (h) { h.geometry.dispose(); h.material.dispose(); }
+      }
+      [inkMat, redMat, shadowMat, ball, disc].forEach((x) => x.dispose());
+      renderer.dispose(); // frees the GPU side; the canvas stays, and a remount draws on it again
+    },
   };
+  return api;
 }

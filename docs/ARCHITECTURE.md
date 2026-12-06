@@ -5,7 +5,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Source
 - `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
-- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, Projects, the placeholders, the theme switch. It passes the hero's frame to Experience, and the quality level to both.
+- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, Projects, the placeholders, the theme switch. It passes the hero's frame and the Projects section to Experience, and the quality level to the hero and Experience.
 - `src/hero/`: the landing scene and the scroll down to About.
   - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
@@ -25,10 +25,11 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `data.ts`: roles, stars and edges.
   - `Experience.tsx`, `Chart.tsx`: the markup as components.
   - `handover.ts`: the scroll animation and the About hand-over, `initExperience(section, about) -> dispose`.
-  - `kurz-stars.js`: the 3D stars, `startStars(section, canvas) -> dispose`.
+  - `kurz-stars.js`: the 3D stars, `startStars(section, canvas) -> { dispose, pause, snapshot }`. `snapshot` draws and hands over the WebGL canvas in the same task, so it can be copied.
+  - `fold.ts`: the fold into Projects at the end of the pinned track (3.75 to 5.35 screens), `initFold(section, projects, stars) -> dispose`. The chart folds in thirds on one fixed layer of copies (the stars as 2D snapshots); the back of the middle third is a copy of sheet 01's real cover. The strip shrinks evenly onto that cover's measured rect, and the real sheet takes over in one frame. Projects is pulled up under the track so the cover is centred on screen at the end; a link to `#projects` lands there. Scrolling back into the fold folds an open sheet (a `foldback` event). None with reduced motion.
   - `kurz-kit.js`: the shared flat shader and helpers (three.js from npm).
   - `experience.css`.
-- `src/projects/`: No. 03 / Projects, three project maps, each a sheet folded in three, in one column.
+- `src/projects/`: No. 03 / Projects, three project maps, each a sheet folded in three, in one column. Sheet 01's cover is where the Experience fold lands (`data-cover`).
   - `data.ts`: the projects (cover text, problem, diagram, result, link) and the join labels.
   - `Projects.tsx`: the heading and the sheets as components. Owns which sheets are open, in order (Esc folds the last one).
   - `map.ts`: the hand-drawn map as SVG strings (seed 4711, the prototype's generator), drawn once across all three sheets so it joins across the folds and gaps; each panel shows its own window onto it.
@@ -47,7 +48,8 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - Scroll-driven values never go through React state: the islands set styles directly. Only moments that change what is rendered (`landed`, `figureShown`) are state.
 - Everything runs inside `<StrictMode>`, so a missing cleanup shows up in development.
 - Lighter work on weaker devices goes through the quality dial, not a separate version of the page. Every level keeps the same design.
-- No GSAP pinning: the hero frame is pinned by `position: sticky`, and Experience overlaps it by one screen.
+- No GSAP pinning: the hero frame is pinned by `position: sticky`, and Experience overlaps it by one screen. Projects is pulled up under Experience's track by the fold.
+- No scroll anchoring (`overflow-anchor: none` in `page.css`): the islands set the page's length after load, and anchoring would move a reloaded page.
 
 ## Tools
 - `tools/parity/`: Playwright shots of six scroll states, light and dark, at two sizes, compared with `baseline/` (taken from the vanilla prototype, commit 943b19a).
@@ -57,4 +59,5 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `hero-check.cjs`: the ring click, the snap glide, and a reload parked on About.
   - `quality-check.cjs`: the ring rests on About, and the dial steps down when the CPU is slowed.
   - `handover-perf.cjs`: frame times through the About-to-Experience hand-over on a phone-sized page with the CPU slowed.
+  - `fold-perf.cjs`: the same, through the fold from Experience into Projects.
   - All of them pin `?quality=high`, so a slow test browser doesn't turn the dial down.

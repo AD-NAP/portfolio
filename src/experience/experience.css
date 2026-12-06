@@ -55,3 +55,21 @@ html[data-theme="dark"] .chart .glint { filter: drop-shadow(0 0 2.5px rgba(236,2
 @keyframes glint { 0% { transform: scale(0); } 25% { transform: scale(1); } 50%, 100% { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { .chart .glint { animation: none; transform: scale(.8); } }
 .kurzStars .chart circle.star, .kurzStars .chart .nowCore, .kurzStars .expKey .k3d { opacity: 0; }
+/* the fold into Projects (fold.ts): one fixed layer in screen pixels, over everything but the theme switch.
+   It takes .expSec for the chart's colours; these rules come after .expSec so they win. */
+.foldLayer { position: fixed; inset: 0; height: auto; z-index: 3; pointer-events: none; display: none; overflow: hidden; color: var(--ink); --shadow: rgba(40,30,20,.28); }
+html[data-theme="dark"] .foldLayer { --shadow: rgba(0,0,0,.55); }
+.foldLayer .fTable { position: absolute; background: var(--paper); }
+.foldLayer .fShadow { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.foldLayer .fSheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.foldLayer .fLift { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.foldLayer .fPn { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform-origin: 0 50%; }
+.foldLayer .fFace { position: absolute; inset: 0; backface-visibility: hidden; background: var(--paper); overflow: hidden; }
+.foldLayer .fBack { transform: rotateY(180deg); }
+.foldLayer .fSh { position: absolute; inset: 0; z-index: 1; }
+/* a copy of the chart's frame: placed and scaled by fold.ts */
+.foldLayer .expFrame { left: 0; top: 0; }
+/* sheet 01's cover on the back of the middle panel, in the cover's own 320 x 600 units */
+.foldLayer .fCover { position: absolute; left: 0; top: 0; width: 320px; height: 600px; background: none; overflow: visible; transform-origin: 0 0; }
+.foldLayer .fCover .gs { width: 320px; transform: none; }
+.foldLayer .fCover .gf { backface-visibility: visible; }

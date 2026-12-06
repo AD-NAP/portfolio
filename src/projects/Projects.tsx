@@ -48,7 +48,7 @@ function Diagram({ parts }: { parts: DiagramPart[] }) {
 function Face({ k, i, inert, children }: { k: number; i: number; inert?: boolean; children: ReactNode }) {
   return (
     <>
-      <div className="gf" inert={inert}>
+      <div className="gf" inert={inert} data-cover={i === 0 ? "" : undefined}>
         <svg className="gmap E" viewBox={mapBox(k, i)} aria-hidden="true" dangerouslySetInnerHTML={{ __html: mapPanel(k, i) }} />
         <b className="gtone" />
         <svg className="gwear wear" viewBox="0 0 320 600" aria-hidden="true" dangerouslySetInnerHTML={{ __html: wear(k * 3 + i + 90, i === 0 ? "l" : i === 2 ? "r" : "") }} />
@@ -110,8 +110,10 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
   );
 }
 
-export function Projects() {
-  const section = useRef<HTMLElement>(null);
+/** `sectionRef` gets the section element, for the fold that lands on sheet 01's cover (src/experience/fold.ts). */
+export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null) => void }) {
+  const section = useRef<HTMLElement | null>(null);
+  const setSection = useCallback((el: HTMLElement | null) => { section.current = el; sectionRef?.(el); }, [sectionRef]);
   const frame = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const sheets = useRef<Sheets | null>(null);
@@ -158,14 +160,18 @@ export function Projects() {
       const open = column.current?.children[k];
       if (open && !open.contains(e.target as Node)) set(k, false);
     };
+    // the Experience fold, scrolled back into, folds the open sheet
+    const onFoldBack = () => { const k = orderRef.current[0]; if (k != null) set(k, false); };
+    const sec = section.current;
     addEventListener("keydown", onKey);
     addEventListener("pointerdown", onDown);
-    return () => { removeEventListener("keydown", onKey); removeEventListener("pointerdown", onDown); };
+    sec?.addEventListener("foldback", onFoldBack);
+    return () => { removeEventListener("keydown", onKey); removeEventListener("pointerdown", onDown); sec?.removeEventListener("foldback", onFoldBack); };
   }, [set]);
 
 
   return (
-    <section ref={section} className="projSec" id="projects">
+    <section ref={setSection} className="projSec" id="projects">
       <Defs />
       <div ref={frame} className="projFrame">
         <div className="mono projCorner">No. 03 / Projects</div>
