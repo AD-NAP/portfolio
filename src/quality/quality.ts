@@ -86,11 +86,11 @@ export function gpuInfo(): { name: string; kind: GpuKind; pixels: number } {
 }
 
 /** Frames slower than this on average (about 45 per second) count as struggling. */
-const SLOW_MS = 22;
+export const SLOW_MS = 22;
 /** Each verdict covers this much time (a slow device gives fewer frames, so counting frames would make it wait longer). */
-const WINDOW_MS = 2000;
+export const WINDOW_MS = 2000;
 /** Time ignored after a start, a pause or a change: the first frames are slow anyway (images decoding, shaders compiling, canvases resizing). */
-const WARMUP_MS = 500;
+export const WARMUP_MS = 500;
 
 /** Watches frame times and calls `down` whenever the average over WINDOW_MS is too slow.
  *  Feed it every animation frame's timestamp while the hero is animating; call reset() when it stops,

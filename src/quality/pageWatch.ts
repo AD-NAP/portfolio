@@ -1,12 +1,14 @@
 // Lab fix 4: one frame watcher for the whole page, and loops that really rest.
 // Without it, only the hero ring's frames are timed, so a page that struggles in About, the chart or the fold
 // never turns the dial down. Every animated scene calls busy() on each frame (or scroll event) it does work in.
-// While anything is busy, one animation frame loop times the frames with the same rules as the ring's watcher
-// (quality.ts). It stops itself shortly after the last busy(), so a still page runs no loop for it.
+// While anything is busy, one animation frame loop times the frames, with the ring watcher's numbers (quality.ts)
+// but judged by the middle frame of each 2 s, not the average: here it also sees the page's one-off hitches (a jump
+// to About, images decoding, the fold's copies), and one 500 ms hitch would pull a fast page's average over the line.
+// It stops itself shortly after the last busy(), so a still page runs no loop for it.
 // The canvas loops (ring, planet, stars) also stop asking for frames while they have nothing to draw: they nap,
 // look again every NAP_MS, and wake at once on a scroll or a wake().
 import { fix } from "../perf/flags";
-import { frameWatcher } from "./quality";
+import { SLOW_MS, WARMUP_MS, WINDOW_MS } from "./quality";
 
 /** How long after the last busy() the loop keeps timing frames. */
 const LINGER_MS = 300;
@@ -15,7 +17,22 @@ const NAP_MS = 100;
 
 let slower: (() => void) | null = null;
 let raf = 0, lastBusy = 0;
-const watch = frameWatcher(() => slower?.());
+
+// frame times of the current window; from: when it (or the warm-up) began; last: the previous frame
+let times: number[] = [], from = 0, last = 0, warm = false;
+const reset = () => { times = []; from = 0; last = 0; warm = false; };
+const watch = {
+  reset,
+  frame(now: number) {
+    if (!from || now - last > 1000) { from = last = now; times = []; warm = false; return; } // first frame, or after a pause
+    times.push(now - last); last = now;
+    if (!warm) { if (now - from >= WARMUP_MS) { warm = true; from = now; times = []; } return; }
+    if (now - from < WINDOW_MS) return;
+    const mid = [...times].sort((a, b) => a - b)[times.length >> 1];
+    if (mid > SLOW_MS) { slower?.(); reset(); } // the change itself causes a hitch: warm up again
+    else { from = now; times = []; }
+  },
+};
 
 function tick(now: number) {
   if (now - lastBusy > LINGER_MS) { raf = 0; watch.reset(); return; } // nothing moving: rest, and don't count the gap

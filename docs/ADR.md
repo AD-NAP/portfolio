@@ -35,3 +35,20 @@ Superseded by 0002: the page is now built in this repo. The vault folder stays a
 **Consequences.**
 - Experience takes about 1.5 screens of scroll instead of 4, and the 3D stars follow the SVG as before (they read the same opacity and scale).
 - A reader who keeps scrolling through the hold sees the drawing finish at once when the fold starts.
+
+## 0004: A perf lab for the MacBook, with each fix behind a flag
+
+**Context.** On a PC with its own graphics card the page is smooth. On a MacBook (a 2x screen, a graphics chip shared with the processor) it drops frames. The dial started on high on every Mac (Safari gives no memory figure, and Macs have many cores), only the hero ring timed frames, and the hero drew eighteen live blurred shadows, a noise filter and a colour filter over the whole frame, with canvases at up to 2x.
+
+**Decision.**
+- Five fixes, each behind a URL flag on the same build (`?fix=1` to `5`, combinations, `?fix=all`), with a frame meter (`?hud`) and a lab page (`public/lab.html`) that explains them and links to each. With no flag the page is unchanged (parity at 0.00%).
+  1. The starting level also reads the GPU's name and the screen's pixel count: a shared GPU on a big 2x screen starts on medium (low past 8 million pixels, or with software drawing).
+  2. On 2x screens no canvas renders above 1.5x, and the planet follows the dial.
+  3. The strips' and tails' blurred shadows are drawn once as pictures, the sun's glow once as a sprite, and the grain is a tile at every level. The colour punch stays a live filter: baked into the colours (`?bakepunch`) it shifts the night sky, because the filter clamps dark colours.
+  4. One frame watcher for every scene, and canvas loops that stop asking for frames while they have nothing to draw.
+  5. The chart's stars draw only when they change; below high, the 3D draws at most 30 times a second.
+- Measured with SwiftShader (software drawing) standing in for a weak GPU, at 1440 x 900 and 2x, and on the real GPU for reference (`tools/parity/mac-perf.cjs`).
+
+**Consequences.**
+- The owner can compare the fixes on the Mac itself before any of them ships. The flags and the lab are for that comparison; the chosen fixes then move into the dial without flags, and the rest go.
+- None of the fixes changes the design. Fix 3 changes a few pixels (within the parity limit); fixes 1, 2 and 5 change canvas sharpness or frame rate, on lower levels or on 2x screens.

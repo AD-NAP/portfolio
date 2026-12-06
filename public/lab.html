@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mac lab: why the page drops frames on a MacBook</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* The site's paper and ink: cream paper, near-black ink, one red. */
+  :root { --paper: #f1ece4; --ink: #10131c; --mute: #6b6458; --rule: rgba(16,19,28,.25); --slab: #e6dfd2; --red: #ff3b2a; --mono: Consolas, "SF Mono", monospace; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 Georgia, serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 56px 32px 96px; }
+  .mono { font: 11px/1.6 var(--mono); letter-spacing: .26em; text-transform: uppercase; }
+  .lead { font: 700 13px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
+  h1 { font: 400 132px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; margin: 14px 0 28px; }
+  h2 { font: 400 46px/.9 Impact, "Arial Narrow", sans-serif; letter-spacing: -1px; margin: 64px 0 18px; }
+  h3 { font: 700 13px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--red); margin: 0 0 10px; }
+  p { margin: 0 0 12px; max-width: 70ch; }
+  .note { color: var(--mute); font-size: 15px; }
+  hr { border: 0; border-top: 1px solid var(--rule); margin: 40px 0; }
+  a { color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; }
+  .links a { font: 11px var(--mono); letter-spacing: .18em; text-transform: uppercase; padding: 9px 12px; background: var(--ink); color: var(--paper); text-decoration: none; }
+  .links a:hover { background: var(--red); }
+  .links a.alt { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .fixes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .fix { background: var(--slab); padding: 20px 20px 14px; box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 4px 10px rgba(16,19,28,.12); }
+  .fix .n { font: 400 40px/1 Impact, sans-serif; color: var(--red); float: right; }
+  .fix dl { margin: 10px 0 0; font-size: 15px; }
+  .fix dt { font: 10.5px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); margin-top: 8px; }
+  .fix dd { margin: 2px 0 0; }
+  table { border-collapse: collapse; width: 100%; font: 12.5px/1.45 var(--mono); margin: 12px 0 8px; }
+  th, td { text-align: right; padding: 6px 8px; border-top: 1px solid var(--rule); white-space: nowrap; }
+  th { font-weight: 400; letter-spacing: .12em; text-transform: uppercase; font-size: 10.5px; color: var(--mute); }
+  th:first-child, td:first-child { text-align: left; }
+  td small { color: var(--mute); }
+  tr.best td { background: rgba(255,59,42,.08); }
+  .wrap { overflow-x: auto; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; box-shadow: 0 4px 10px rgba(16,19,28,.18); }
+  figcaption { font: 11px/1.5 var(--mono); letter-spacing: .1em; margin-top: 6px; color: var(--mute); }
+  code { font: 14px var(--mono); background: var(--slab); padding: 1px 5px; }
+  ul { padding-left: 20px; } li { margin-bottom: 6px; max-width: 70ch; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mono">No. 00 / Lab / December 2026</div>
+  <div class="lead" style="margin-top:28px">Perf lab</div>
+  <h1>MAC LAB</h1>
+
+  <h3>The problem</h3>
+  <p>On a PC with its own graphics card the page runs smoothly. On a MacBook it drops frames.</p>
+  <p>A MacBook screen has twice the pixels in each direction, so every frame paints four times as many. Its graphics chip shares power and memory with the processor. The page asks a lot of it: two live 3D canvases, a canvas ring, blurred shadows under eighteen moving paper strips, a noise filter and a colour filter over the whole frame.</p>
+  <p>The page already has a quality dial (high, medium, low). But it starts on high on every Mac: it guesses from memory (Safari does not say) and processor cores (Macs have many). And only the hero ring watches frame times, so a slow About, chart or fold never turns it down.</p>
+
+  <h3>How to use this page</h3>
+  <p>Each button opens the site with one fix switched on and a frame meter in the bottom left corner: frames per second now, the average frame time over the last two seconds, the dial's level, and the fixes that are on. Scroll the same way each time and compare. The fixes can be combined, like <code>?fix=1,2,5</code>.</p>
+  <div class="links">
+    <a class="alt" href="./?hud">Current live</a>
+    <a href="./?fix=all&amp;hud">Recommended: all five</a>
+  </div>
+  <p class="note">The meter itself runs a small loop, so with <code>?hud</code> the page never fully rests. The dial can be pinned for a fair look at one level: add <code>&amp;quality=high</code>, <code>medium</code> or <code>low</code>.</p>
+
+  <h2>The five fixes</h2>
+  <div class="fixes">
+    <div class="fix"><span class="n">1</span><h3>Smarter start</h3>
+      <p>Reads the graphics chip's name and the screen's pixel count before the page starts. A shared chip (Apple, Intel, AMD's laptop chips) on a big 2x screen starts on medium. Over 8 million pixels per frame, or software drawing, it starts on low.</p>
+      <dl><dt>Visual cost</dt><dd>On a Mac, medium from the first frame: canvases at 1.5x and the hero's stars hold still. Same design.</dd>
+      <dt>Expected gain</dt><dd>No slow first seconds while the old watcher works out the Mac is slow. Safari may hide the chip's model, but it still says "Apple".</dd></dl>
+      <div class="links"><a href="./?fix=1&amp;hud">Open fix 1</a></div></div>
+    <div class="fix"><span class="n">2</span><h3>Cap canvas pixels</h3>
+      <p>On a 2x screen no canvas (the ring, the planet, the chart's stars) renders above 1.5x, at any level. The page's text and lines stay sharp. The planet also follows the dial now; before, it always drew at up to 2x.</p>
+      <dl><dt>Visual cost</dt><dd>Canvases are a little softer at their edges, mostly the ring's name. Text and lines elsewhere are unchanged.</dd>
+      <dt>Expected gain</dt><dd>Each canvas paints 44% fewer pixels (1.5 squared over 2 squared).</dd></dl>
+      <div class="links"><a href="./?fix=2&amp;hud">Open fix 2</a></div></div>
+    <div class="fix"><span class="n">3</span><h3>Bake the blurs</h3>
+      <p>The eighteen paper strips each carried a live blurred shadow, recomputed whenever they move. Now each shadow is drawn once as a small picture laid under its strip. The sun's soft glow is drawn once and moved, not blurred every frame. The paper grain is a pre-drawn tile at every level, at 2x on a 2x screen. The planet's dark-paper shadow goes.</p>
+      <dl><dt>Visual cost</dt><dd>Within the parity limit on every shot. Mean change 1 to 2 levels out of 255, mostly the grain tile repeating every 256 px.</dd>
+      <dt>Expected gain</dt><dd>The largest of the five in our test: the sunset and the About intro.</dd></dl>
+      <div class="links"><a href="./?fix=3&amp;hud">Open fix 3</a><a class="alt" href="./?fix=3&amp;bakepunch&amp;hud">Fix 3 + baked colour</a></div></div>
+    <div class="fix"><span class="n">4</span><h3>One watcher, real rests</h3>
+      <p>One frame watcher for the whole page: the sunset, About, the hand-over, the chart and the fold all count, so the dial steps down wherever frames are slow. Loops with nothing to draw stop asking for frames and look again ten times a second. The chart's sparkles and the skyline's flickering windows stop when they can't be seen.</p>
+      <dl><dt>Visual cost</dt><dd>None while things move. A resting canvas wakes within a tenth of a second (on a scroll, at once).</dd>
+      <dt>Expected gain</dt><dd>A slow Mac steps down in About and the chart too. Less work, heat and battery when the page sits still.</dd></dl>
+      <div class="links"><a href="./?fix=4&amp;hud">Open fix 4</a></div></div>
+    <div class="fix"><span class="n">5</span><h3>Draw on demand</h3>
+      <p>The chart's stars draw only when something about them changes; the red sun's slow breath ticks 30 times a second. Below high, the planet, the stars and the ring's own spin draw at most 30 times a second. A scroll that moves the ring still draws at once.</p>
+      <dl><dt>Visual cost</dt><dd>On medium and low, the planet turns at 30 frames a second instead of 60. On high, nothing visible.</dd>
+      <dt>Expected gain</dt><dd>The chart's 3D layer rests once drawn. Half the 3D work below high.</dd></dl>
+      <div class="links"><a href="./?fix=5&amp;hud">Open fix 5</a></div></div>
+  </div>
+
+  <h2>Results</h2>
+  
+  <p>Frame times in milliseconds: <b>average</b> <small>/ 90th percentile / worst</small>. Lower is better; 16.7 ms is 60 frames a second. A 1440 x 900 window at 2x, the size of a 14-inch MacBook, dark theme. The five scenes: the sunset scroll, About's intro (3.5 s), the hand-over to Experience, the chart playing (3.8 s), and the fold into Projects. Each number is the middle of three runs.</p>
+  <h3>A. Weak GPU, dial pinned to high (like for like)</h3>
+  <p>SwiftShader draws on the processor and stands in for a weak graphics chip. The dial is held on high, so each row shows only what its fix changes.</p>
+  <div class="wrap"><table><tr><th>Variant</th><th>sunset</th><th>intro</th><th>handover</th><th>chart</th><th>fold</th></tr><tr><td>Current live</td><td>251 <small>/ 650 / 1291</small></td><td>732 <small>/ 2057 / 2057</small></td><td>83 <small>/ 312 / 509</small></td><td>190 <small>/ 496 / 510</small></td><td>27 <small>/ 19 / 425</small></td></tr><tr><td>Fix 2</td><td>228 <small>/ 586 / 1183</small></td><td>678 <small>/ 2118 / 2118</small></td><td>70 <small>/ 220 / 477</small></td><td>203 <small>/ 493 / 498</small></td><td>25 <small>/ 18 / 207</small></td></tr><tr><td>Fix 3</td><td>129 <small>/ 268 / 1741</small></td><td>48 <small>/ 127 / 252</small></td><td>54 <small>/ 37 / 822</small></td><td>191 <small>/ 413 / 675</small></td><td>31 <small>/ 28 / 560</small></td></tr><tr><td>Fix 3 + baked colour</td><td>119 <small>/ 236 / 1534</small></td><td>41 <small>/ 117 / 250</small></td><td>52 <small>/ 18 / 823</small></td><td>183 <small>/ 436 / 498</small></td><td>29 <small>/ 23 / 350</small></td></tr><tr><td>Fix 5</td><td>251 <small>/ 636 / 1252</small></td><td>706 <small>/ 2126 / 2126</small></td><td>80 <small>/ 234 / 507</small></td><td>189 <small>/ 484 / 504</small></td><td>32 <small>/ 40 / 325</small></td></tr><tr class="best"><td>Fixes 2, 3, 5</td><td>111 <small>/ 233 / 1282</small></td><td>37 <small>/ 115 / 207</small></td><td>51 <small>/ 20 / 821</small></td><td>179 <small>/ 474 / 494</small></td><td>24 <small>/ 18 / 213</small></td></tr></table></div>
+  <p>Fix 3 is the big one: the sunset goes from about 250 to 130 ms a frame and About's intro from 730 to 48. The blurred shadows under the moving strips were most of the cost. Fix 2 trims every scene a little. Fix 5 does nothing on high, as designed: the planet always moves, and the stars change every frame while the chart plays. Baking the colour punch too (3 + baked colour) adds little here, because a colour filter is cheap for the GPU. No fix helps the chart much on high: it is the chart's own SVG drawing in, not the 3D.</p>
+  <h3>B. Weak GPU, dial free (what a visitor gets)</h3>
+  <p>The same, but the dial is left to do its job. Here the old watcher already drops to low during the sunset, so the first seconds are where the live page suffers.</p>
+  <div class="wrap"><table><tr><th>Variant</th><th>sunset</th><th>intro</th><th>handover</th><th>chart</th><th>fold</th><th>Level</th></tr><tr><td>Current live</td><td>178 <small>/ 299 / 4767</small></td><td>37 <small>/ 77 / 572</small></td><td>53 <small>/ 29 / 839</small></td><td>191 <small>/ 490 / 494</small></td><td>25 <small>/ 18 / 223</small></td><td>high &rarr; low</td></tr><tr><td>Fix 1</td><td>80 <small>/ 167 / 547</small></td><td>36 <small>/ 82 / 228</small></td><td>52 <small>/ 34 / 471</small></td><td>180 <small>/ 431 / 495</small></td><td>27 <small>/ 19 / 217</small></td><td>low &rarr; low</td></tr><tr><td>Fix 4</td><td>207 <small>/ 395 / 5239</small></td><td>37 <small>/ 61 / 419</small></td><td>52 <small>/ 28 / 833</small></td><td>190 <small>/ 456 / 498</small></td><td>25 <small>/ 19 / 214</small></td><td>high &rarr; low</td></tr><tr><td>Fixes 1, 4</td><td>81 <small>/ 162 / 487</small></td><td>34 <small>/ 77 / 214</small></td><td>53 <small>/ 32 / 827</small></td><td>187 <small>/ 487 / 497</small></td><td>26 <small>/ 18 / 213</small></td><td>low &rarr; low</td></tr><tr class="best"><td>All five</td><td>83 <small>/ 150 / 928</small></td><td>30 <small>/ 72 / 240</small></td><td>49 <small>/ 19 / 424</small></td><td>96 <small>/ 364 / 490</small></td><td>27 <small>/ 18 / 319</small></td><td>low &rarr; low</td></tr></table></div>
+  <p>Fix 1 starts on low here (software drawing), so the sunset is fast from the first frame: about 80 ms instead of 180, and no 4.7 s stall while the old watcher makes up its mind. All five together are the best row in every scene, and the only one that helps the chart (96 ms against 180 to 190): on low with fixes 2 and 5, the stars draw at 1x and at most 30 times a second.</p>
+  <h3>C. Real GPU (this PC, for reference)</h3>
+  <div class="wrap"><table><tr><th>Variant</th><th>sunset</th><th>intro</th><th>handover</th><th>chart</th><th>fold</th><th>Level</th></tr><tr><td>Current live</td><td>17 <small>/ 18 / 67</small></td><td>17 <small>/ 18 / 64</small></td><td>17 <small>/ 18 / 19</small></td><td>17 <small>/ 18 / 20</small></td><td>17 <small>/ 18 / 40</small></td><td>high &rarr; high</td></tr><tr><td>All five</td><td>17 <small>/ 18 / 19</small></td><td>17 <small>/ 18 / 27</small></td><td>17 <small>/ 18 / 18</small></td><td>17 <small>/ 18 / 20</small></td><td>17 <small>/ 18 / 18</small></td><td>high &rarr; high</td></tr></table></div>
+  <p>On a dedicated graphics card every scene already holds 60 frames a second, with or without the fixes. The fixes take away the one-off hitches (worst 67 ms in the sunset and 40 ms in the fold become 19 and 18).</p>
+  <h3>Rests (fix 4)</h3>
+  <p>Draws per second on the real GPU where nothing moves (<code>rest-check.cjs</code>). "Frame requests" counts every loop's asks for a frame; 60 of them are GSAP's own ticker, which the fixes don't touch.</p>
+  <div class="wrap"><table>
+    <tr><th>Where</th><th>Live: requests / CSS anims</th><th>Fix 4</th><th>Fixes 4 + 5</th></tr>
+    <tr><td>Hero (ring spins)</td><td>244 / 80</td><td>185 / 72</td><td>184 / 72</td></tr>
+    <tr><td>About (planet turns)</td><td>245 / 80</td><td>218 / 0</td><td>219 / 0</td></tr>
+    <tr><td>Chart, drawn</td><td>246 / 80</td><td>220 / 8</td><td>182 / 8, stars draw 8 a second instead of 60</td></tr>
+    <tr><td>Projects</td><td>245 / 80</td><td>98 / 0</td><td>100 / 0</td></tr>
+    <tr><td>Further down</td><td>245 / 80</td><td>81 / 0</td><td>82 / 0</td></tr>
+  </table></div>
+  <p>And the watcher: with the processor slowed 20 times, the live page never turned the dial down while it sat on About and the chart (only the hero counted). With fix 4 it stepped to medium after 4 s and to low after 7 s. Unslowed, it stayed on high (<code>watch-check.cjs</code>).</p>
+  <h3>Starting levels (fix 1)</h3>
+  <div class="wrap"><table>
+    <tr><th>Device (chip name stood in)</th><th>Pixels a frame</th><th>Live</th><th>Fix 1</th></tr>
+    <tr><td>Apple M2, Chrome, 14-inch window</td><td>5.2 M</td><td>high</td><td>medium</td></tr>
+    <tr><td>Apple, Safari, 14-inch window</td><td>5.2 M</td><td>high</td><td>medium</td></tr>
+    <tr><td>Apple, Safari, 16-inch full screen</td><td>7.7 M</td><td>high</td><td>medium</td></tr>
+    <tr><td>Apple on a 1x external screen</td><td>1.3 M</td><td>high</td><td>high</td></tr>
+    <tr><td>Intel Iris laptop at 1.5x</td><td>3.0 M</td><td>high</td><td>high</td></tr>
+    <tr><td>NVIDIA desktop at 2x</td><td>5.2 M</td><td>high</td><td>high</td></tr>
+    <tr><td>Software drawing</td><td>5.2 M</td><td>high</td><td>low</td></tr>
+  </table></div>
+
+  <h3>Recommendation</h3>
+  <p><b>All five, as one package.</b> Fix 3 brings the biggest single gain and costs nothing visible. Fix 1 removes the slow first seconds on a Mac. Fix 4 lets the dial react anywhere on the page and lets the page rest. Fixes 2 and 5 then make medium and low noticeably cheaper, which is where fixes 1 and 4 send a struggling Mac. If only one ships, ship fix 3. Leave the colour punch as a live filter unless the Mac shows otherwise: baking it shifts the night sky.</p>
+  <p>Try it on the Mac in this order: current live, fix 3, then all five. Watch the meter's average while scrolling the sunset and landing on About.</p>
+
+
+  <h2>What each fix looks like</h2>
+  
+  <p>The hero and About at 2x, at 1:1 device pixels, with the moving parts held still. Taken on the real GPU on high, except fix 1, taken on medium as a Mac would start. The change counts the whole frame against current live.</p>
+  <div class="shots"><figure><img src="lab/none-hero.webp" alt="Current live, hero" loading="lazy"><figcaption>Current live: the reference</figcaption></figure><figure><img src="lab/1-hero.webp" alt="Fix 1, hero" loading="lazy"><figcaption>Fix 1 (on medium, as on a Mac): 0.47% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/2-hero.webp" alt="Fix 2, hero" loading="lazy"><figcaption>Fix 2: 0.47% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/3-hero.webp" alt="Fix 3, hero" loading="lazy"><figcaption>Fix 3: 0.4% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/3p-hero.webp" alt="Fix 3 + baked colour, hero" loading="lazy"><figcaption>Fix 3 + baked colour: 13.72% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/4-hero.webp" alt="Fix 4, hero" loading="lazy"><figcaption>Fix 4: 0.0% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/5-hero.webp" alt="Fix 5, hero" loading="lazy"><figcaption>Fix 5: 0.0% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/all-hero.webp" alt="All five, hero" loading="lazy"><figcaption>All five: 0.92% of the frame changed by more than 8 levels out of 255</figcaption></figure></div>
+  <div class="shots" style="margin-top:18px"><figure><img src="lab/none-about.webp" alt="Current live, about" loading="lazy"><figcaption>Current live: the reference</figcaption></figure><figure><img src="lab/1-about.webp" alt="Fix 1, about" loading="lazy"><figcaption>Fix 1 (on medium, as on a Mac): 0.0% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/2-about.webp" alt="Fix 2, about" loading="lazy"><figcaption>Fix 2: 0.22% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/3-about.webp" alt="Fix 3, about" loading="lazy"><figcaption>Fix 3: 0.57% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/3p-about.webp" alt="Fix 3 + baked colour, about" loading="lazy"><figcaption>Fix 3 + baked colour: 2.07% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/4-about.webp" alt="Fix 4, about" loading="lazy"><figcaption>Fix 4: 0.13% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/5-about.webp" alt="Fix 5, about" loading="lazy"><figcaption>Fix 5: 0.0% of the frame changed by more than 8 levels out of 255</figcaption></figure><figure><img src="lab/all-about.webp" alt="All five, about" loading="lazy"><figcaption>All five: 0.77% of the frame changed by more than 8 levels out of 255</figcaption></figure></div>
+  <p>What differs, honestly:</p>
+  <ul>
+    <li>Fix 1: on medium the hero's background stars stop twinkling and the ring canvas is 1.5x. The design is the same.</li>
+    <li>Fix 2: the ring's name and the planet are a touch softer at their edges. Hard to see at normal distance.</li>
+    <li>Fix 3: the shadows match the live blur; strip and building edges land a sub-pixel differently. The grain is a tile, so its pattern repeats every 256 px and differs pixel by pixel from the live noise. The planet loses its soft shadow on dark paper (ink on ink, 0.3% of About).</li>
+    <li>Fix 3 + baked colour: the night sky and dark windows come out greyer. The colour filter clamps dark colours, so it can't be baked into each colour exactly where light grain or highlights lie over dark ones. Not recommended.</li>
+    <li>Fixes 4 and 5: nothing on high. On medium and low, fix 5 turns the planet at 30 frames a second.</li>
+  </ul>
+
+  <h2>Not verified</h2>
+  <ul>
+    <li>No Mac was used. A weak Mac GPU was stood in for by SwiftShader, which draws on the processor. It is far slower than any Apple chip and weighs work differently: blurs and big canvases hurt it most, while a colour filter is nearly free. Real numbers on the Mac will be much better than these, and the ranking may shift.</li>
+    <li>Safari was not tested. Safari's handling of CSS filters on moving layers, and of WebGL at 2x, may differ from Chrome's.</li>
+    <li>The Apple branch of fix 1 was tested by standing in the chip's name. Safari may only say "Apple GPU"; that is enough for fix 1.</li>
+    <li>120 Hz screens (ProMotion) were not tested. Fix 5's 30-a-second cap is time-based, so it holds at 120 Hz too.</li>
+  </ul>
+
+  <hr>
+  <p class="note">Measured with <code>tools/parity/mac-perf.cjs</code>, <code>rest-check.cjs</code>, <code>watch-check.cjs</code> and <code>gpu-check.cjs</code> on branch <code>perf/mac-lab</code>. With no <code>?fix=</code> the page is unchanged: the parity shots match the baseline at 0.00%.</p>
+</main>
+</body>
+</html>

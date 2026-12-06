@@ -37,6 +37,8 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `projects.css`: scoped under `.projSec`, with Experience's paper and ink.
 - `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 04 to 06, not designed yet).
 - `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter. On every level, the About planet rests while it is hidden (opacity 0 or `visibility: hidden` anywhere above it).
+  - `pageWatch.ts` (lab fix 4): one frame watcher for every scene (`busy()`), and naps for the canvas loops (`napper`, `wake`).
+- `src/perf/`: the Mac perf lab (`public/lab.html`, ADR 0004). Five fixes, each behind `?fix=` (`flags.ts`; `?fix=1,2,5`, `?fix=all`); with no flag the page is unchanged. `?hud` shows the frame meter (`hud.ts`). Fix 3's baked shadows (`shadows.ts`) and its optional baked colour punch (`punch.ts`, `?bakepunch`), and the lab's CSS (`lab.css`, every rule behind a class a flag sets).
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
 - `src/styles/`: `page.css` (reset, type, the frame, placeholders) and `defs.ts` (shared SVG filters).
 - `src/lib/rng.ts`: the seeded random numbers.
@@ -61,3 +63,4 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `handover-perf.cjs`: frame times through the About-to-Experience hand-over on a phone-sized page with the CPU slowed.
   - `fold-perf.cjs`: the same, through the fold from Experience into Projects.
   - All of them pin `?quality=high`, so a slow test browser doesn't turn the dial down.
+  - The perf lab's tools (ADR 0004): `mac-perf.cjs` times five scenes on a 1440 x 900 page at 2x per `?fix=` variant (SwiftShader as a weak GPU, or the real GPU) and takes shots; `rest-check.cjs` counts what each loop draws per second where nothing moves; `watch-check.cjs` checks the dial steps down past the hero; `gpu-check.cjs` checks fix 1's starting level for named GPUs and screens.
