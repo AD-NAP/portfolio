@@ -5,7 +5,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Source
 - `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
-- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, the placeholders, the theme switch. It passes the hero's frame to Experience, and the quality level to both.
+- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, Projects, the placeholders, the theme switch. It passes the hero's frame to Experience, and the quality level to both.
 - `src/hero/`: the landing scene and the scroll down to About.
   - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
@@ -28,7 +28,13 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `kurz-stars.js`: the 3D stars, `startStars(section, canvas) -> dispose`.
   - `kurz-kit.js`: the shared flat shader and helpers (three.js from npm).
   - `experience.css`.
-- `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 03 to 06, not designed yet).
+- `src/projects/`: No. 03 / Projects, three project maps, each a sheet folded in three, in one column.
+  - `data.ts`: the projects (cover text, problem, diagram, result, link) and the join labels.
+  - `Projects.tsx`: the heading and the sheets as components. Owns which sheets are open, in order (Esc folds the last one).
+  - `map.ts`: the hand-drawn map as SVG strings (seed 4711, the prototype's generator), drawn once across all three sheets so it joins across the folds and gaps; each panel shows its own window onto it.
+  - `sheets.ts`: the unfolding, `initSheets(column) -> { set, dispose }`, time-based (1 s, instant with reduced motion); and `fitProjects(section, frame) -> dispose`, the same scale as Experience.
+  - `projects.css`: scoped under `.projSec`, with Experience's paper and ink.
+- `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 04 to 06, not designed yet).
 - `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter. On every level, the About planet rests while it is hidden (opacity 0 or `visibility: hidden` anywhere above it).
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
 - `src/styles/`: `page.css` (reset, type, the frame, placeholders) and `defs.ts` (shared SVG filters).

@@ -15,16 +15,6 @@ function Lines({ n = 3 }: { n?: number }) {
 export function Placeholders() {
   return (
     <div id="placeholders">
-      <section className="ph-sec" id="projects"><Tag n="03" name="Projects" />
-        <h2>Projects</h2>
-        <div className="grid4">
-          {["One", "Two", "Three", "Four"].map((name, k) => (
-            <div key={name} className={`paper ${tilt(k + 1)}`}>
-              <span className="mini">Project 0{k + 1}</span><div className="img" style={{ marginTop: 12 }}>IMAGE</div><h3>Project {name}</h3><Lines n={2} />
-            </div>
-          ))}
-        </div>
-      </section>
       <section className="ph-sec" id="notes"><Tag n="04" name="Lessons learned" />
         <h2>Lessons learned</h2>
         <div className="grid3">

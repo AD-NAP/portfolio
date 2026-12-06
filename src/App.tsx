@@ -5,6 +5,7 @@ import { Placeholders } from "./components/Placeholders";
 import { InkFilters } from "./about/About";
 import { Hero } from "./hero/Hero";
 import { Experience } from "./experience/Experience";
+import { Projects } from "./projects/Projects";
 import { useQuality } from "./quality/useQuality";
 
 export function App() {
@@ -21,6 +22,7 @@ export function App() {
       <Hero frameRef={setFrame} quality={quality.level} onSlow={quality.slower} />
       <div id="after" className="withExp">
         <Experience about={frame} quality={quality.level} />
+        <Projects />
         <Placeholders />
       </div>
       <ThemeToggle />
