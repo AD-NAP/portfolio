@@ -3,8 +3,8 @@
 // panel by panel, while the other two shrink into a pile under the plate. Clicks are queued, so the open sheet
 // folds back before the next one opens. Everything moving is set on the elements here; React only hears which
 // sheet is open (onOpen), for the labels, aria and inert.
-// The frame fills the screen: it is 900 units tall (or 1440 wide on a narrow screen) and as wide as the screen
-// makes it, so the heading stays left, the plate column right, and the row and the open sheet use what is between.
+// The frame is Experience's: 1440 x 900, centred and scaled to fit the screen, so the content lines up with the
+// sections above. Only the stage's paper (with its faint graticule) runs to the screen's edges.
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** The progress of p inside [a, b]. */
@@ -15,10 +15,10 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The folded angles of panels II and III; open, they lie flat. */
 const REST1 = 166, REST2 = 156;
-/** The design: at least 1440 x 900 units. The left edge of everything, the plate column (230 wide, 60 from the
- *  right edge), the gap kept to it, the row's top, the open sheet's top (under FORETHOUGHT; the line under it fades
- *  as a sheet opens) and the margin under it. */
-const MIN_W = 1440, MIN_H = 900, LEFT = 90, COL_W = 230, COL_R = 60, GUTTER = 40, ROW_TOP = 296, OPEN_TOP = 250, FOOT = 24;
+/** The design: 1440 x 900 units. The left edge of everything (Experience's), the plate column (230 wide, 60 from
+ *  the right edge), the gap kept to it, the row's top, the open sheet's top (under FORETHOUGHT; the line under it
+ *  fades as a sheet opens) and the margin under it. */
+const W = 1440, H = 900, LEFT = 80, COL_W = 230, COL_R = 60, GUTTER = 40, ROW_TOP = 300, OPEN_TOP = 256, FOOT = 24;
 /** Each slot's small offset down and turn, as in 03b; the widest gap between two sheets in the row. */
 const LILT = [[8, -1.6], [0, 1.1], [12, -.9]], MAX_GAP = 260;
 
@@ -38,17 +38,16 @@ const OPEN_MS = 1250, CLOSE_MS = 900;
 
 export type Row = { toggle: (k: number) => void; reset: () => void; dispose: () => void };
 
-/** `root` holds the stage (`.projStage`), the frame (`.projFrame`), the sheets (`.gi`), and the line and note
+/** `root` holds the stage (`.projStage`), the sheets (`.gi`), and the line and note
  *  that fade as one opens (`.tag`, `.hint`). */
 export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
   const items = [...root.querySelectorAll<HTMLElement>(".gi")], fades = [...root.querySelectorAll<HTMLElement>(".tag, .hint")];
-  const stage = root.querySelector<HTMLElement>(".projStage")!, frame = root.querySelector<HTMLElement>(".projFrame")!;
-  let L = layout(MIN_W, MIN_H);
-  // fit the frame to the stage, like Experience's (the same scale), but stretched to fill it
+  const stage = root.querySelector<HTMLElement>(".projStage")!;
+  const L = layout(W, H);
+  // the same scale as Experience's frame (handover.ts), centred by CSS; the graticule behind follows it
   const fit = () => {
-    const sw = stage.clientWidth, sh = stage.clientHeight, k = Math.min(sw / MIN_W, sh / MIN_H), w = sw / k, h = sh / k;
-    frame.style.width = `${w}px`; frame.style.height = `${h}px`; frame.style.transform = `scale(${k})`;
-    L = layout(w, h);
+    const k = Math.min(innerWidth / W, innerHeight / H);
+    stage.style.setProperty("--pk", String(k));
     draw();
   };
   const t = items.map(() => 0);
@@ -131,6 +130,6 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
     },
     // everything folded back at once (the Experience fold, scrolled back into)
     reset() { gen++; queue = Promise.resolve(); cur = -1; t.fill(0); onOpen(-1); draw(); },
-    dispose() { gen++; cancelAnimationFrame(raf); removeEventListener("resize", fit); frame.style.width = frame.style.height = frame.style.transform = ""; },
+    dispose() { gen++; cancelAnimationFrame(raf); removeEventListener("resize", fit); stage.style.removeProperty("--pk"); },
   };
 }
