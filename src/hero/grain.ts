@@ -17,7 +17,7 @@ export function grainTile(k = 1, punched = false): Promise<string> {
   if (tile) return tile;
   tile = new Promise((done, fail) => {
     const px = TILE * k;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 ${TILE} ${TILE}">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}"${k > 1 ? ` viewBox="0 0 ${TILE} ${TILE}"` : ""}>
       <filter id="g" x="0" y="0" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
         <feColorMatrix type="saturate" values="0"/>

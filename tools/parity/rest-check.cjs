@@ -1,7 +1,7 @@
 // Which loops still work when nothing on screen moves? Per second, in five resting places: the ring's frames
 // (its stamps / 9), the planet's and the stars' WebGL draws, the animation frame callbacks of every loop, and the
 // CSS animations still running. Run once per variant to compare, on the real GPU.
-//   node tools/parity/rest-check.cjs <page url> [variants, default none,4,5,all]
+//   node tools/parity/rest-check.cjs <page url> [variants, default none,4,5,all]   (QUALITY=medium pins another level)
 const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/Users/Admin/Documents/Workspace/projects/portfolio-lab/package.json")("playwright");
 const [url, list = "none,4,5,all"] = process.argv.slice(2);
 
@@ -48,7 +48,7 @@ const sample = (p) => p.evaluate(async () => {
   for (const v of list.split(",")) {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
     await p.addInitScript(counters);
-    const u = new URL(url); u.searchParams.set("quality", "high"); if (v !== "none") u.searchParams.set("fix", v.replace(/\+/g, ","));
+    const u = new URL(url); u.searchParams.set("quality", process.env.QUALITY || "high"); if (v !== "none") u.searchParams.set("fix", v.replace(/\+/g, ","));
     await p.goto(u.toString()); await p.waitForTimeout(2000);
     const expTop = await p.evaluate(() => document.getElementById("experience").getBoundingClientRect().top + scrollY);
     const at = async (name, y, wait) => { await p.evaluate((y) => scrollTo(0, y), y); await p.waitForTimeout(wait); return [name, await sample(p)]; };
