@@ -175,10 +175,6 @@ export function mapPanel(k: number, i: number) {
   return `${GM.longs}${pts}<g class="groad">${GM.road}</g>`;
 }
 
-/** What shows on the table between sheet k and the next, once both are open: the lake's (or the gulf's) shore
- *  dotted across the gap, and the road. Its viewBox is `bridgeBox(k)`. */
-export const bridge = (k: number) => `<path class="eb" d="${k ? GM.gulfD : GM.lakeD}"/>${GM.red}`;
-export const bridgeBox = (k: number) => `0 ${etop(k) + EH} 960 ${EG}`;
 
 /** Wear on one panel: scuffs along both folds, and rubbed corners on the sheet's outer edge ("l" or "r"). */
 export function wear(seed: number, edge: "l" | "r" | "") {

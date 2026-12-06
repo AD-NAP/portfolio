@@ -1,6 +1,6 @@
 // No. 03 / Projects: three project maps, each a sheet folded in three, in one column. A cover is a button that
 // unfolds its sheet rightward in place, one at a time. The map inside continues from sheet to sheet (an easter egg: the edges line up).
-// React renders the sheets once and owns which ones are open (and in what order, for Esc). The unfolding is an
+// React renders the sheets once and owns which one is open. The unfolding is an
 // imperative island (sheets.ts) that follows that state on its own clock.
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { EDGES, PROJECTS, type DiagramPart, type Project } from "./data";
@@ -151,8 +151,16 @@ export function Projects() {
       set(k, false);
       toggles.current[k]?.focus();
     };
+    // a click on the page outside the open sheet folds it back
+    const onDown = (e: PointerEvent) => {
+      const k = orderRef.current[0];
+      if (k == null) return;
+      const open = column.current?.children[k];
+      if (open && !open.contains(e.target as Node)) set(k, false);
+    };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    addEventListener("pointerdown", onDown);
+    return () => { removeEventListener("keydown", onKey); removeEventListener("pointerdown", onDown); };
   }, [set]);
 
 
