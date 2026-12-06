@@ -9,10 +9,11 @@
 // An imperative island: initFold(section, projects, stars) starts it and returns dispose(), which removes the
 // layer and every listener, and undoes every style it set.
 import { FOLD_AT, FOLD_LEN } from "./data";
+import type { ChartPlay } from "./handover";
 
-/** Where the pinned track ends, in screens: the strip lands there. From HOLD (the chart is complete at 3.6) the
+/** Where the pinned track ends, in screens: the strip lands there. From HOLD, once the drawing is complete, the
  *  copies are made, in slices while the browser is idle, so the fold's first frame doesn't have to. */
-const END = FOLD_AT + FOLD_LEN, HOLD = 3.65;
+const END = FOLD_AT + FOLD_LEN, HOLD = FOLD_AT - 0.1;
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -29,7 +30,7 @@ declare global {
   interface Window { __fold?: number } // test helper: the fold's progress, 0 to 1
 }
 
-export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars | null): () => void {
+export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars | null, chart: Pick<ChartPlay, "complete" | "finish">): () => void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {}; // no fold: the chart ends, Projects follows
 
   const stage = sec.querySelector<HTMLElement>(".expStage")!, frame = sec.querySelector<HTMLElement>(".expFrame")!;
@@ -174,8 +175,10 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
     // painted ahead (opacity, not visibility: showing it then restyles nothing inside)
     layer.style.display = hold ? "block" : "none";
     layer.style.opacity = on ? "" : "0.004";
-    if (hold) buildIdle(g);
-    // the fold starts (or the window was resized during it): whatever is left is made now
+    if (hold && chart.complete()) buildIdle(g); // the copies show the finished chart
+    // the fold starts (or the window was resized during it): the drawing finishes now if it hasn't, and whatever
+    // is left is made now
+    if (on && !chart.complete()) { chart.finish(); unbuild(); }
     if (on && made < 4) while (!step(g));
     else if (on && !shown) { snapshot(); syncSparkles(); } // made ahead: only the stars and the sparkles' phase now
     shown = on;

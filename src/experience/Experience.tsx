@@ -45,10 +45,10 @@ export function Experience({ about, projects, quality }: { about: HTMLElement | 
 
   useEffect(() => {
     if (!about || !section.current || !canvas.current) return;
-    const stopScroll = initExperience(section.current, about, () => level.current);
+    const play = initExperience(section.current, about, () => level.current);
     const stars = startStars(section.current, canvas.current, () => level.current);
-    const stopFold = projects ? initFold(section.current, projects, stars) : () => {};
-    return () => { stopFold(); stars.dispose(); stopScroll(); };
+    const stopFold = projects ? initFold(section.current, projects, stars, play) : () => {};
+    return () => { stopFold(); stars.dispose(); play.dispose(); };
   }, [about, projects]);
 
   return (

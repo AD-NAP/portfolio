@@ -7,15 +7,15 @@ const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/
   const b = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await p.goto(process.argv[2]); await p.waitForTimeout(2000);
-  // the chart, complete, before the hold (3.65), so the copies made in the hold are timed too
-  await p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 3.5); });
-  await p.waitForTimeout(1500);
+  // past the lift, so the drawing plays (3.5 s); then from before the hold (1.4), so the copies made there are timed too
+  await p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 1.1); });
+  await p.waitForTimeout(4500);
   const cdp = await p.context().newCDPSession(p);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate });
   await p.waitForTimeout(1000);
   const r = await p.evaluate(async () => {
     const top = document.getElementById("experience").getBoundingClientRect().top + scrollY;
-    const start = top + innerHeight * 3.5, end = top + innerHeight * 5.4; // the hold, then the whole fold (3.75 to 5.35 screens)
+    const start = top + innerHeight * 1.25, end = top + innerHeight * 3.15; // the hold, then the whole fold (1.5 to 3.1 screens)
     const times = [];
     let last = performance.now();
     for (let y = start; y <= end; y += 12) {

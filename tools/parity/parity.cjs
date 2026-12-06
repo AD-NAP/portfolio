@@ -13,8 +13,9 @@ const STATES = [
   ["sunset", async (p) => p.evaluate(() => scrollTo(0, 1600))],
   ["about", async (p) => { await p.evaluate(() => scrollTo(0, 1600 + innerHeight)); await p.waitForTimeout(4200); }],
   ["handover", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * .3); })],
-  ["chart-mid", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * (1 + 2.6 * .5)); })],
-  ["chart", async (p) => p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 3.6); })],
+  // the drawing plays on its own clock once the page is a little past the lift (1.02 screens); __expT holds it
+  ["chart-mid", async (p) => p.evaluate(() => { window.__expT = .5; const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 1.1); })],
+  ["chart", async (p) => p.evaluate(() => { window.__expT = 1; const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 1.2); })],
 ];
 // pin the quality dial to high: a test browser's slow software rendering would otherwise turn it down
 const high = (u) => u + (u.includes("?") ? "&" : "?") + "quality=high";

@@ -21,3 +21,17 @@ Superseded by 0002: the page is now built in this repo. The vault folder stays a
 - Every section can be changed or removed on its own, and StrictMode catches a missing cleanup in development.
 - The bundle is about 940 kB (270 kB gzipped), mostly three.js, then GSAP. Splitting it is for later.
 - The vanilla copies (`site/`, `reference/`, `sync.sh`) are gone. They are in git history before this decision's last commit, and the parity baseline stays in `tools/parity/baseline/`.
+
+## 0003: Experience draws on a trigger, not a scrub
+
+**Context.** The chart drew in over 2.6 screens of scroll: each constellation's stars, lines and names, then the red course, tied to the scroll position. Readers had to keep scrolling to see it, and scrolling back up undrew it.
+
+**Decision.**
+- Once About has lifted off, the next scroll step (a little past the lift, 1.02 screens) plays the whole drawing on its own clock, 3.5 s, with the same staggering and easings as before.
+- It plays once per page load and stays drawn, whichever way the page scrolls. With reduced motion, or when the page arrives past that point in a jump (a reload or a link), the chart is complete at once.
+- The pinned track loses the 2.6 screens of scrub and keeps a short hold (to 1.5 screens) before the fold into Projects. The fold only starts on a complete chart: scrolled into mid-play, it finishes the drawing first.
+- Tests hold the drawing at a point with `window.__expT`; the parity shots "chart-mid" and "chart" use it (0.5 and 1), so their baselines did not change.
+
+**Consequences.**
+- Experience takes about 1.5 screens of scroll instead of 4, and the 3D stars follow the SVG as before (they read the same opacity and scale).
+- A reader who keeps scrolling through the hold sees the drawing finish at once when the fold starts.

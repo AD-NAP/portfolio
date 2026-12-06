@@ -1,9 +1,11 @@
-// Scroll for Experience: About's frame lifts off (it is sticky; the page carries it up), then the
-// stars come out one by one, the lines join them, and the red course runs last.
-// An imperative island: initExperience(section, aboutFrame, quality) starts it and returns dispose(), which
-// removes every listener and node it added and undoes every style it set outside the section.
+// Scroll for Experience: About's frame lifts off (it is sticky; the page carries it up). The next scroll step
+// past it plays the drawing on its own clock: the stars come out one by one, the lines join them, and the red
+// course runs last. It plays once per page load and then stays, whichever way the page scrolls.
+// An imperative island: initExperience(section, aboutFrame, quality) starts it and returns { dispose, complete,
+// finish }. dispose removes every listener and node it added and undoes every style it set outside the section;
+// complete and finish are for the fold, which needs the finished chart.
 // `quality` returns the dial's current level (src/quality); on low the bending lines use fewer points.
-import { POLE } from "./data";
+import { DRAW_AT, FOLD_AT, PLAY_MS, POLE } from "./data";
 import type { Quality } from "../quality/quality";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -21,10 +23,19 @@ const WIN = [[0, 0.28], [0.3, 0.58], [0.6, 0.88]];
 const POINTS = [32, 48, 48];
 
 declare global {
-  interface Window { __expP?: { lift: number; draw: number } } // test helper
+  interface Window {
+    __expP?: { lift: number; draw: number }; // test helper: where the lift and the drawing are
+    __expT?: number; // test hook: holds the drawing at this point (0 to 1) once it has started
+  }
 }
 
-export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, quality: () => Quality = () => 2): () => void {
+/** The drawing's start (performance.now()), once per page load: kept outside the island, so a remount (StrictMode)
+ *  neither replays nor undraws it. -Infinity: shown complete at once. */
+let drawStart: number | null = null;
+
+export type ChartPlay = { dispose: () => void; complete: () => boolean; finish: () => void };
+
+export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, quality: () => Quality = () => 2): ChartPlay {
   const stage = sec.querySelector<HTMLElement>(".expStage")!, chart = sec.querySelector<SVGSVGElement>(".chart")!;
   const field = chart.querySelector<SVGGElement>(".field")!, path = chart.querySelector<SVGPathElement>(".path")!;
   const head = sec.querySelector<HTMLElement>(".expHead")!, key = sec.querySelector<HTMLElement>(".expKey")!;
@@ -87,9 +98,25 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     return d;
   };
 
+  // The drawing's progress, 0 to 1. It starts the first time the page is a little past the lift (DRAW_AT). With
+  // reduced motion, or when the page arrives there in a jump (a reload or a link, early or deep), it is complete
+  // at once. While it plays, a frame loop keeps drawing.
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, born = performance.now();
+  let raf = 0;
+  const progress = (y: number, vh: number) => {
+    if (drawStart === null && y >= DRAW_AT * vh) {
+      const jump = still || y >= FOLD_AT * vh || performance.now() - born < 1000;
+      drawStart = jump ? -Infinity : performance.now();
+    }
+    if (drawStart === null) return 0;
+    return window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS);
+  };
+  const tick = () => { raf = 0; draw(); };
+
   const draw = () => {
     const y = -sec.getBoundingClientRect().top, vh = innerHeight;
-    const a = clamp(y / vh), d = clamp((y - vh) / (2.6 * vh));
+    const a = clamp(y / vh), d = progress(y, vh);
+    if (drawStart !== null && d < 1 && window.__expT === undefined && !raf) raf = requestAnimationFrame(tick);
     window.__expP = { lift: a, draw: d };
     // About is sticky and the page would carry it up: hold it in place until the paper has covered it
     const live = a > 0 && a < 1;
@@ -125,11 +152,17 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
   fitExp();
   draw();
 
-  return () => {
-    removeEventListener("scroll", draw);
-    removeEventListener("resize", onResize);
-    veil.remove();
-    aboutFrame.style.transform = "";
-    aboutFrame.style.opacity = "";
+  return {
+    dispose() {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", draw);
+      removeEventListener("resize", onResize);
+      veil.remove();
+      aboutFrame.style.transform = "";
+      aboutFrame.style.opacity = "";
+    },
+    complete: () => drawStart !== null && (window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS)) >= 1,
+    // the rest of the drawing at once (the fold is starting)
+    finish() { if (window.__expT === undefined) drawStart = -Infinity; draw(); },
   };
 }
