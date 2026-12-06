@@ -39,7 +39,9 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
   const stage = sec.querySelector<HTMLElement>(".expStage")!, chart = sec.querySelector<SVGSVGElement>(".chart")!;
   const field = chart.querySelector<SVGGElement>(".field")!, path = chart.querySelector<SVGPathElement>(".path")!;
   const head = sec.querySelector<HTMLElement>(".expHead")!, key = sec.querySelector<HTMLElement>(".expKey")!;
-  const cons = [...chart.querySelectorAll(".con")].map((c) => ({
+  const starCanvas = sec.querySelector<HTMLCanvasElement>(".starCanvas");
+  const cons = [...chart.querySelectorAll<SVGGElement>(".con")].map((c) => ({
+    el: c,
     st: [...c.querySelectorAll<SVGGElement>(".st")],
     ln: [...c.querySelectorAll<SVGLineElement>(".lines")],
     nm: [...c.querySelectorAll<SVGTextElement>(".name, .meta")],
@@ -133,17 +135,22 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     }
     head.style.opacity = String(seg(a, 0.7, 0.95));
     field.style.opacity = String(seg(a, 0.64, 0.8));
-    key.style.opacity = String(seg(a, 0.78, 1));
+    // what is drawn stays drawn, but it shows only as much as the key does: scrolled back up into the lift, it
+    // fades out with it (the constellations, the course, and the 3D stars on their canvas, glows and shadows too)
+    const show = seg(a, 0.78, 1), showOp = show < 1 ? String(show) : "";
+    key.style.opacity = String(show);
+    if (starCanvas) starCanvas.style.opacity = showOp;
     key.style.transform = `translateY(${(1 - out(seg(a, 0.72, 1))) * 24}px)`;
     cons.forEach((c, k) => {
       const t = seg(d, WIN[k][0], WIN[k][1]), n = c.st.length;
+      c.el.style.opacity = showOp;
       c.st.forEach((el, i) => { const v = back(seg(t, (i / n) * 0.5, (i / n) * 0.5 + 0.14)); el.style.opacity = String(Math.min(1, v)); el.style.transform = `scale(${v})`; });
       c.ln.forEach((ln, i) => { ln.style.strokeDasharray = `${seg(t, 0.45 + (i / c.ln.length) * 0.4, 0.45 + ((i + 1) / c.ln.length) * 0.4)} 1`; });
       c.nm.forEach((el) => (el.style.opacity = String(seg(t, 0.8, 1))));
     });
     const cr = seg(d, 0.88, 0.97);
     path.style.strokeDasharray = cr < 1 ? `${cr} 1` : ".004 .008";
-    path.style.opacity = cr > 0 ? "1" : "0";
+    path.style.opacity = cr > 0 ? String(show) : "0";
   };
   const onResize = () => { geo = null; fitExp(); draw(); };
 
@@ -160,6 +167,7 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
       veil.remove();
       aboutFrame.style.transform = "";
       aboutFrame.style.opacity = "";
+      if (starCanvas) starCanvas.style.opacity = "";
     },
     complete: () => drawStart !== null && (window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS)) >= 1,
     // the rest of the drawing at once (the fold is starting)
