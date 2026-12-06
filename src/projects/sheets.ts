@@ -13,10 +13,9 @@ const DUR = 1000, REST1 = 166, REST2 = 156;
 
 export type Sheets = { set: (k: number, on: boolean) => void; dispose: () => void };
 
-/** `column` holds the sheets (`.gi`) and the bridges between them (`.gbr`). */
+/** `column` holds the sheets (`.gi`). */
 export function initSheets(column: HTMLElement): Sheets {
   const items = [...column.querySelectorAll<HTMLElement>(".gi")];
-  const brs = [...column.querySelectorAll<SVGElement>(".gbr")];
   const t = items.map(() => 0), to = items.map(() => 0);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -41,7 +40,6 @@ export function initSheets(column: HTMLElement): Sheets {
     it.querySelector<SVGElement>(".gpn > .gf .groad")!.style.opacity = o;
     it.querySelectorAll<HTMLElement>(".gedge").forEach((el) => (el.style.opacity = o));
     // the shore and the road continue across the table once the sheets on both sides are open
-    brs.forEach((b, i) => b.classList.toggle("on", t[i] === 1 && t[i + 1] === 1));
   };
 
   let raf = 0, last = 0;

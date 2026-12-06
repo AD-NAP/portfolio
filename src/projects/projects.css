@@ -74,9 +74,6 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 /* the column: each map folded to its cover; a click unfolds it in place */
 .projSec .lookG { width: 1152px; }
 .projSec .gbar { display: flex; justify-content: space-between; align-items: center; color: var(--mute); padding-bottom: 12px; margin-bottom: 30px; border-bottom: 1px solid var(--rule); }
-.projSec .gall { all: unset; cursor: pointer; font: 10px var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--rule); padding: 7px 12px; }
-.projSec .gall:hover { color: var(--red); }
-.projSec .gall:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 .projSec .gcol { position: relative; }
 .projSec .gi { position: relative; height: 720px; margin-bottom: 36px; }
 .projSec .gi:last-child { margin-bottom: 0; }
@@ -95,7 +92,7 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gf.gb { transform: rotateY(180deg); background: var(--sheetB); }
 .projSec .gf > :not(svg):not(b) { position: absolute; }
 .projSec .gmap, .projSec .gwear { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-.projSec .gmap path, .projSec .gmap circle, .projSec .gmap line, .projSec .gbr path { fill: none; stroke: var(--ink); }
+.projSec .gmap path, .projSec .gmap circle, .projSec .gmap line { fill: none; stroke: var(--ink); }
 .projSec .gtone { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 26px var(--tone); background:
   linear-gradient(90deg, var(--foldD) 0, transparent 3%, transparent 97%, var(--foldD) 100%); }
 .projSec .gsh2 { position: absolute; inset: 0; pointer-events: none; }
@@ -120,9 +117,6 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 /* on the folded cover the road stays hidden until the sheet opens */
 .projSec .gsheet > .gpn > .gf:first-child .groad { opacity: 0; }
 /* the table between two open sheets: the shore and the road carry on across it */
-.projSec .gbr { position: absolute; left: 0; top: 720px; width: 1152px; height: 36px; overflow: visible; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
-.projSec .gbr.on { opacity: 1; }
-.projSec .gbr .eb { stroke-opacity: .28; stroke-dasharray: 1 5; stroke-linecap: round; }
 .projSec .gs svg.gdg { width: 190px; height: 205px; }
 .projSec .gs .gdg text { font-size: 13px; }
 .projSec .gs .gdg .tm { font-size: 11.5px; }
@@ -130,4 +124,4 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gcov > svg { inset: auto; left: 0; top: 0; width: 320px; }
 .projSec .gs .cap { font-size: 14.5px; line-height: 1.45; }
 .projSec .gedge { font: 8px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); background: color-mix(in srgb, var(--sheet) 84%, transparent); padding: 1px 4px; white-space: nowrap; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .projSec .glift, .projSec .gbr { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .projSec .glift { transition: none; } }

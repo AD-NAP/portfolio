@@ -1,17 +1,16 @@
 // No. 03 / Projects: three project maps, each a sheet folded in three, in one column. A cover is a button that
-// unfolds its sheet rightward in place; several can be open, and with all three open the map joins into one.
+// unfolds its sheet rightward in place, one at a time. The map inside continues from sheet to sheet (an easter egg: the edges line up).
 // React renders the sheets once and owns which ones are open (and in what order, for Esc). The unfolding is an
 // imperative island (sheets.ts) that follows that state on its own clock.
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { EDGES, PROJECTS, type DiagramPart, type Project } from "./data";
-import { CARTOUCHE, bridge, bridgeBox, mapBox, mapPanel, wear } from "./map";
+import { CARTOUCHE, mapBox, mapPanel, wear } from "./map";
 import { fitProjects, initSheets, type Sheets } from "./sheets";
 import "./projects.css";
 
 /** Sheet numbers as printed: 01, 02, 03. */
 const no = (k: number) => `0${k + 1}`;
 /** Gap between two staggered unfolds when they all go at once, in ms. */
-const STAGGER = 180;
 
 /** The rubbed-corner gradient the wear uses. It lives inside the section so its colour follows the section's theme. */
 function Defs() {
@@ -107,9 +106,6 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
           </div>
         </div></div>
       </div>
-      {k < PROJECTS.length - 1 && (
-        <svg className="gbr" viewBox={bridgeBox(k)} preserveAspectRatio="none" aria-hidden="true" dangerouslySetInnerHTML={{ __html: bridge(k) }} />
-      )}
     </div>
   );
 }
@@ -120,20 +116,19 @@ export function Projects() {
   const column = useRef<HTMLDivElement>(null);
   const sheets = useRef<Sheets | null>(null);
   const toggles = useRef<(HTMLButtonElement | null)[]>([]);
-  // the open sheets, oldest first: Esc folds the last one. A ref mirrors it for the staggered timers.
+  // the open sheet: one at a time, so opening one folds the other. (A list, so "none open" is just empty.)
+  // A ref mirrors it for the key handler.
   const [order, setOrder] = useState<number[]>([]);
   const orderRef = useRef(order);
-  const timers = useRef<number[]>([]);
 
   const set = useCallback((k: number, on: boolean) => {
     const cur = orderRef.current;
     if (cur.includes(k) === on) return;
-    const next = on ? [...cur, k] : cur.filter((x) => x !== k);
+    const next = on ? [k] : cur.filter((x) => x !== k);
     orderRef.current = next;
     setOrder(next);
   }, []);
   const toggle = useCallback((k: number) => set(k, !orderRef.current.includes(k)), [set]);
-  const allOpen = order.length === PROJECTS.length;
 
   // the island: started once, told about every change of the open set
   useEffect(() => {
@@ -159,14 +154,7 @@ export function Projects() {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [set]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  // unfold all top to bottom, or fold all bottom to top, one after another
-  const all = () => {
-    const on = orderRef.current.length < PROJECTS.length, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timers.current.forEach(clearTimeout);
-    timers.current = PROJECTS.map((_, i) => window.setTimeout(() => set(on ? i : PROJECTS.length - 1 - i, on), still ? 0 : i * STAGGER));
-  };
 
   return (
     <section ref={section} className="projSec" id="projects">
@@ -184,7 +172,6 @@ export function Projects() {
         <div className="lookG">
           <div className="mono gbar">
             <span>Three projects, folded. Open one to read it. Esc folds it back.</span>
-            <button className="gall" type="button" onClick={all}>{allOpen ? "Fold all" : "Unfold all"}</button>
           </div>
           <div ref={column} className="gcol">
             {PROJECTS.map((p, k) => (
