@@ -7,15 +7,15 @@ const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/
   const b = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization"] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   await p.goto(process.argv[2]); await p.waitForTimeout(2000);
-  // the chart, complete, just before the fold
-  await p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 3.6); });
+  // the chart, complete, before the hold (3.65), so the copies made in the hold are timed too
+  await p.evaluate(() => { const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 3.5); });
   await p.waitForTimeout(1500);
   const cdp = await p.context().newCDPSession(p);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate });
   await p.waitForTimeout(1000);
   const r = await p.evaluate(async () => {
     const top = document.getElementById("experience").getBoundingClientRect().top + scrollY;
-    const start = top + innerHeight * 3.7, end = top + innerHeight * 5.4; // the whole fold (3.75 to 5.35 screens)
+    const start = top + innerHeight * 3.5, end = top + innerHeight * 5.4; // the hold, then the whole fold (3.75 to 5.35 screens)
     const times = [];
     let last = performance.now();
     for (let y = start; y <= end; y += 12) {
@@ -26,7 +26,7 @@ const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/
     const worstAt = times.indexOf(Math.max(...times)); // which step: the first fold frame builds the copies
     times.sort((a, b) => a - b);
     const avg = times.reduce((a, b) => a + b, 0) / times.length;
-    return { frames: times.length, avgMs: +avg.toFixed(1), p90Ms: +times[Math.floor(times.length * .9)].toFixed(1), worstMs: +times[times.length - 1].toFixed(1), worstAt, firstFoldStep: Math.ceil(innerHeight * .05 / 12), fold: window.__fold, quality: document.querySelector(".hero12").dataset.quality };
+    return { frames: times.length, avgMs: +avg.toFixed(1), p90Ms: +times[Math.floor(times.length * .9)].toFixed(1), worstMs: +times[times.length - 1].toFixed(1), worstAt, holdStep: Math.ceil(innerHeight * .15 / 12), firstFoldStep: Math.ceil(innerHeight * .25 / 12), fold: window.__fold, quality: document.querySelector(".hero12").dataset.quality };
   });
   console.log(`CPU ${rate}x`, r);
   await b.close();

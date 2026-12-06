@@ -59,6 +59,7 @@ html[data-theme="dark"] .chart .glint { filter: drop-shadow(0 0 2.5px rgba(236,2
    It takes .expSec for the chart's colours; these rules come after .expSec so they win. */
 .foldLayer { position: fixed; inset: 0; height: auto; z-index: 3; pointer-events: none; display: none; overflow: hidden; color: var(--ink); --shadow: rgba(40,30,20,.28); }
 html[data-theme="dark"] .foldLayer { --shadow: rgba(0,0,0,.55); }
+.foldLayer .fMargin { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
 .foldLayer .fTable { position: absolute; background: var(--paper); }
 .foldLayer .fShadow { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .foldLayer .fSheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; }

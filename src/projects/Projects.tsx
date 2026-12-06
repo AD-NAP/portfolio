@@ -1,11 +1,12 @@
-// No. 03 / Projects: three project maps, each a sheet folded in three, in one column. A cover is a button that
-// unfolds its sheet rightward in place, one at a time. The map inside continues from sheet to sheet (an easter egg: the edges line up).
-// React renders the sheets once and owns which one is open. The unfolding is an
-// imperative island (sheets.ts) that follows that state on its own clock.
-import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+// No. 03 / Projects (concept 03b): three project maps, each a sheet folded in three, side by side on the table.
+// A cover is a button: its sheet moves to the middle and unfolds, and the other two collect in a pile on the
+// right, still clickable. One open at a time. The map inside continues from sheet to sheet (an easter egg: the
+// edges line up). React renders the sheets once and holds which one is open; the moving is an imperative
+// island (sheets.ts) that plays the clicks in order and tells React when the open sheet changes.
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { EDGES, PROJECTS, type DiagramPart, type Project } from "./data";
 import { CARTOUCHE, mapBox, mapPanel, wear } from "./map";
-import { fitProjects, initSheets, type Sheets } from "./sheets";
+import { fitProjects, initRow, type Row } from "./sheets";
 import "./projects.css";
 
 /** Sheet numbers as printed: 01, 02, 03. */
@@ -68,8 +69,9 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
   // sheet 03's cover sits lower, under the gulf
   const off = k === 2 ? 150 : 0;
   return (
-    <div className={`gi${open ? " on" : ""}`} id={`projSheet${k}`}>
-      <div className="gs E" style={{ transform: "scale(1.2)" }}>
+    // sheets 02 and 03 drop onto the table once the Experience fold has landed on sheet 01 (dl, in turn by --i)
+    <div className={`gi${k ? " dl" : ""}${open ? " on" : ""}`} id={`projSheet${k}`} style={{ "--i": k - 1 } as CSSProperties}>
+      <div className="gs E">
         <b className="gsh" />
         <div className="glift"><div className="gsheet">
           <div className="gpn">
@@ -110,88 +112,67 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
   );
 }
 
+const CROSSES = [[40, 40], [1400, 40], [40, 860], [1400, 860]];
+
 /** `sectionRef` gets the section element, for the fold that lands on sheet 01's cover (src/experience/fold.ts). */
 export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null) => void }) {
   const section = useRef<HTMLElement | null>(null);
   const setSection = useCallback((el: HTMLElement | null) => { section.current = el; sectionRef?.(el); }, [sectionRef]);
-  const frame = useRef<HTMLDivElement>(null);
-  const column = useRef<HTMLDivElement>(null);
-  const sheets = useRef<Sheets | null>(null);
+  const row = useRef<Row | null>(null);
   const toggles = useRef<(HTMLButtonElement | null)[]>([]);
-  // the open sheet: one at a time, so opening one folds the other. (A list, so "none open" is just empty.)
-  // A ref mirrors it for the key handler.
-  const [order, setOrder] = useState<number[]>([]);
-  const orderRef = useRef(order);
+  // the open sheet (-1: none), as the island reports it; a ref mirrors it for the key and pointer handlers
+  const [open, setOpen] = useState(-1);
+  const openRef = useRef(open);
 
-  const set = useCallback((k: number, on: boolean) => {
-    const cur = orderRef.current;
-    if (cur.includes(k) === on) return;
-    const next = on ? [k] : cur.filter((x) => x !== k);
-    orderRef.current = next;
-    setOrder(next);
-  }, []);
-  const toggle = useCallback((k: number) => set(k, !orderRef.current.includes(k)), [set]);
-
-  // the island: started once, told about every change of the open set
   useEffect(() => {
-    if (!section.current || !frame.current || !column.current) return;
-    const stopFit = fitProjects(section.current, frame.current);
-    const s = initSheets(column.current);
-    sheets.current = s;
-    return () => { s.dispose(); sheets.current = null; stopFit(); };
-  }, []);
-  useEffect(() => { PROJECTS.forEach((_, k) => sheets.current?.set(k, order.includes(k))); }, [order]);
-
-  // Esc folds the most recently opened sheet and puts focus back on its cover
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const cur = orderRef.current;
-      if (e.key !== "Escape" || !cur.length) return;
-      const r = section.current?.getBoundingClientRect(); // only while Projects is on screen
-      if (!r || r.bottom < 0 || r.top > innerHeight) return;
-      const k = cur[cur.length - 1];
-      set(k, false);
-      toggles.current[k]?.focus();
-    };
-    // a click on the page outside the open sheet folds it back
-    const onDown = (e: PointerEvent) => {
-      const k = orderRef.current[0];
-      if (k == null) return;
-      const open = column.current?.children[k];
-      if (open && !open.contains(e.target as Node)) set(k, false);
-    };
-    // the Experience fold, scrolled back into, folds the open sheet
-    const onFoldBack = () => { const k = orderRef.current[0]; if (k != null) set(k, false); };
     const sec = section.current;
+    if (!sec) return;
+    const stopFit = fitProjects(sec);
+    const r = initRow(sec, (k) => { openRef.current = k; setOpen(k); });
+    row.current = r;
+    // the Experience fold, scrolled back into: everything folds back at once
+    const onFoldBack = () => r.reset();
+    // only while Projects is on screen
+    const shown = () => { const b = sec.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+    // Esc folds the open sheet and puts focus back on its cover
+    const onKey = (e: KeyboardEvent) => {
+      const k = openRef.current;
+      if (e.key !== "Escape" || k < 0 || !shown()) return;
+      r.toggle(k);
+      toggles.current[k]?.focus({ preventScroll: true });
+    };
+    // a click outside the open sheet folds it back (a click on another cover switches, through its own button)
+    const onDown = (e: PointerEvent) => {
+      const k = openRef.current, el = e.target as Element;
+      if (k < 0 || !shown() || el.closest?.(".gi.on") || el.closest?.(".gtg")) return;
+      r.toggle(k);
+    };
+    sec.addEventListener("foldback", onFoldBack);
     addEventListener("keydown", onKey);
     addEventListener("pointerdown", onDown);
-    sec?.addEventListener("foldback", onFoldBack);
-    return () => { removeEventListener("keydown", onKey); removeEventListener("pointerdown", onDown); sec?.removeEventListener("foldback", onFoldBack); };
-  }, [set]);
-
+    return () => {
+      sec.removeEventListener("foldback", onFoldBack);
+      removeEventListener("keydown", onKey);
+      removeEventListener("pointerdown", onDown);
+      r.dispose(); row.current = null; stopFit();
+    };
+  }, []);
+  const toggle = useCallback((k: number) => row.current?.toggle(k), []);
 
   return (
     <section ref={setSection} className="projSec" id="projects">
       <Defs />
-      <div ref={frame} className="projFrame">
+      <div className="projFrame">
+        {CROSSES.map(([x, y]) => <span key={`${x},${y}`} className="cross" style={{ left: x, top: y }} />)}
         <div className="mono projCorner">No. 03 / Projects</div>
-        <div className="projHead">
-          <div>
-            <div className="lead">Projects</div>
-            <h2 className="huge">FORETHOUGHT</h2>
-            <p className="tag">Prometheus: forethought. Plan it, then build it.</p>
-          </div>
-          <div className="plate"><span>Prometheus, forethought. Figure to come.</span></div>
-        </div>
-        <div className="lookG">
-          <div className="mono gbar">
-            <span>Three projects, folded. Open one to read it. Esc folds it back.</span>
-          </div>
-          <div ref={column} className="gcol">
-            {PROJECTS.map((p, k) => (
-              <Sheet key={p.name} k={k} p={p} open={order.includes(k)} onToggle={toggle} toggleRef={(el) => { toggles.current[k] = el; }} />
-            ))}
-          </div>
+        <div className="projHead"><div className="lead">Projects</div><h2 className="huge">FORETHOUGHT</h2></div>
+        <p className="tag">Prometheus: forethought. Plan it, then build it.</p>
+        <div className="plate"><span>Prometheus, forethought. Figure to come.</span></div>
+        <div className="mono hint">Three projects, folded.<br />Open one to read it.<br /><br />Esc folds it back.</div>
+        <div className="gcol">
+          {PROJECTS.map((p, k) => (
+            <Sheet key={p.name} k={k} p={p} open={open === k} onToggle={toggle} toggleRef={(el) => { toggles.current[k] = el; }} />
+          ))}
         </div>
       </div>
     </section>

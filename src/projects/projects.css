@@ -1,30 +1,34 @@
-/* Projects (concept 03b, look G): three folded map sheets in one column. Everything is scoped under .projSec. */
+/* Projects (concept 03b): three folded map sheets side by side on the table. Everything is scoped under .projSec. */
 /* the same paper and ink as the Experience chart above, plus the sheet's own paper, toning and wear */
 .projSec { --paper: #f1ece4; --ink: #10131c; --mute: #6b6458; --hair: rgba(16,19,28,.32); --rule: rgba(16,19,28,.25); --slab: #e6dfd2; --hatch: #d9d1c3;
   --shadow: rgba(40,30,20,.28); --mono: Consolas, "SF Mono", ui-monospace, monospace;
   --sheet: #fbf8f2; --sheetB: #ece6da; --tone: rgba(176,134,70,.18); --landE: rgba(176,140,80,.1); --waterE: rgba(80,96,112,.09);
   --scuff: rgba(255,255,255,.85); --corner: rgba(255,255,255,.6); --foldD: rgba(70,52,32,.1); --foldL: rgba(255,255,255,.7);
-  position: relative; background: var(--paper); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; overflow-x: clip;
-  /* about the frame's height (2869 px) at the fitted scale, until fitProjects sets the exact one, so a reloaded page
-     is already about as long as it will be when the browser restores its scroll */
-  height: min(calc(100vw * 2869 / 1440), calc(100vh * 2869 / 900)); }
+  position: relative; height: 100vh; background: var(--paper); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
+  overflow: clip; } /* clip, not hidden: focusing a cover in the pile must not scroll the section */
 html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a8479; --hair: rgba(236,230,220,.18); --rule: rgba(236,230,220,.18); --slab: #1c1f28; --hatch: #23262f;
   --shadow: rgba(0,0,0,.55);
   --sheet: #242731; --sheetB: #2a2d37; --tone: rgba(255,255,255,.035); --landE: rgba(255,255,255,.03); --waterE: rgba(0,0,0,.28);
   --scuff: rgba(255,255,255,.09); --corner: rgba(255,255,255,.07); --foldD: rgba(0,0,0,.3); --foldL: rgba(255,255,255,.05); }
 
-/* a 1440-wide design frame, scaled like Experience's (--pk, set by fitProjects), centred, from the top */
-.projFrame { position: absolute; left: 50%; top: 0; width: 1440px; padding: 96px 144px 140px; transform: translateX(-50%) scale(var(--pk, 1)); transform-origin: 50% 0; }
+/* one screen: a 1440 x 900 design frame, scaled like Experience's (--pk, set by fitProjects) and centred */
+.projFrame { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform: translate(-50%, -50%) scale(var(--pk, 1)); }
+.projFrame > * { position: absolute; }
 .projSec .mono { font: 11px/1.6 var(--mono); letter-spacing: .26em; text-transform: uppercase; }
-.projSec .projCorner { position: absolute; left: 144px; top: 50px; }
-.projHead { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+.projSec .cross { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.projSec .cross::before, .projSec .cross::after { content: ""; position: absolute; background: var(--ink); }
+.projSec .cross::before { left: 10px; top: 0; width: 1.2px; height: 22px; }
+.projSec .cross::after { top: 10px; left: 0; height: 1.2px; width: 22px; }
+.projSec .projCorner { left: 90px; top: 50px; }
+.projHead { left: 90px; top: 96px; }
 .projHead .lead { font: 700 13px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
 .projHead .huge { font: 400 132px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; }
-.projHead .tag { font: italic 20px Georgia, serif; color: var(--mute); margin: 18px 0 0; }
+.projSec .tag { left: 90px; top: 254px; font: italic 20px Georgia, serif; color: var(--mute); margin: 0; }
 /* a figure we haven't sourced yet: hatched plate with its caption */
-.projHead .plate { width: 230px; height: 300px; background: repeating-linear-gradient(135deg, var(--slab) 0 12px, var(--hatch) 12px 24px); outline: 1px solid var(--rule);
+.projSec .plate { left: 1150px; top: 96px; width: 230px; height: 300px; background: repeating-linear-gradient(135deg, var(--slab) 0 12px, var(--hatch) 12px 24px); outline: 1px solid var(--rule);
   display: grid; place-items: center; text-align: center; }
-.projHead .plate span { font: 11px/1.7 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); background: var(--paper); padding: 8px 12px; max-width: 80%; }
+.projSec .plate span { font: 11px/1.7 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); background: var(--paper); padding: 8px 12px; max-width: 80%; }
+.projSec .hint { left: 1150px; top: 432px; width: 230px; color: var(--mute); }
 
 /* shared print: small mono caps, svg text, the red marks, the wear's scuffs */
 .projSec .m { font: 10.5px/1.6 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--mute); }
@@ -74,18 +78,24 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .E .wave { stroke-opacity: .35; stroke-width: .8; }
 .projSec .E .atl { stroke-opacity: .5; stroke-dasharray: 1.5 3; stroke-width: 1; }
 
-/* the column: each map folded to its cover; a click unfolds it in place */
-.projSec .lookG { width: 1152px; }
-.projSec .gbar { display: flex; justify-content: space-between; align-items: center; color: var(--mute); padding-bottom: 12px; margin-bottom: 30px; border-bottom: 1px solid var(--rule); }
-.projSec .gcol { position: relative; }
-.projSec .gi { position: relative; height: 720px; margin-bottom: 36px; }
-.projSec .gi:last-child { margin-bottom: 0; }
-/* a sheet is drawn at 960 x 600 and shown at 1.2x */
-.projSec .gs { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0; }
+/* the table: three sheets in a row. The island (sheets.ts) places each one (translate, turn, scale); these are
+   the resting places, so the row is right before it runs */
+.projSec .gcol { left: 0; top: 0; width: 1440px; height: 900px; }
+.projSec .gi { position: absolute; left: 0; top: 0; width: 320px; height: 600px; transform-origin: 0 0; }
+.projSec .gi:nth-child(1) { transform: translate(90px, 304px) rotate(-1.6deg) scale(.9); }
+.projSec .gi:nth-child(2) { transform: translate(432px, 296px) rotate(1.1deg) scale(.9); }
+.projSec .gi:nth-child(3) { transform: translate(774px, 308px) rotate(-.9deg) scale(.9); }
+/* a sheet is drawn at 960 x 600 (three 320 panels) */
+.projSec .gs { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0;
+  transition: transform .75s cubic-bezier(.2,.9,.3,1.12), opacity .35s ease; transition-delay: calc(.05s + var(--i, 0) * .14s); }
+/* while the Experience fold plays, sheets 02 and 03 wait above the table (fold.ts sets data-wait on them until it
+   lands), all but invisible (not 0: so they are painted ahead and the landing frame doesn't have to). Only
+   non-inherited properties change here, so their maps are not restyled; sheets.ts ignores clicks on them. */
+.projSec .gi[data-wait] .gs { opacity: .004; transform: translateY(-190px) rotate(5deg); transition: none; }
 /* its shadow on the table; the island widens it as the panels swing out (the resting width is set here) */
 .projSec .gsh { position: absolute; left: 0; top: 0; width: 330.6px; height: 600px; border-radius: 4px; pointer-events: none; box-shadow: 0 22px 40px -22px var(--shadow); }
 .projSec .glift { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 400px 30%; transition: translate .35s ease; }
-.projSec .gi:not(.on) .glift:hover { translate: 0 -4px; }
+.projSec .gi:not(.on) .glift:hover { translate: 0 -8px; }
 .projSec .gsheet { position: absolute; left: 0; top: 0; width: 320px; height: 600px; transform-style: preserve-3d; }
 /* three panels, each hinged on the left edge of the one after the one before; folded behind the cover at rest */
 .projSec .gpn { position: absolute; top: 0; left: 0; width: 320px; height: 600px; transform-style: preserve-3d; transform-origin: 0 50%; }
@@ -119,7 +129,6 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gi.on .gtg span { position: static; display: block; padding: 4px 8px; border: 1px solid var(--rule); background: var(--sheet); }
 /* on the folded cover the road stays hidden until the sheet opens */
 .projSec .gsheet > .gpn > .gf:first-child .groad { opacity: 0; }
-/* the table between two open sheets: the shore and the road carry on across it */
 .projSec .gs svg.gdg { width: 190px; height: 205px; }
 .projSec .gs .gdg text { font-size: 13px; }
 .projSec .gs .gdg .tm { font-size: 11.5px; }
@@ -127,4 +136,4 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gcov > svg { inset: auto; left: 0; top: 0; width: 320px; }
 .projSec .gs .cap { font-size: 14.5px; line-height: 1.45; }
 .projSec .gedge { font: 8px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); background: color-mix(in srgb, var(--sheet) 84%, transparent); padding: 1px 4px; white-space: nowrap; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .projSec .glift { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .projSec .glift, .projSec .gs { transition: none; } }

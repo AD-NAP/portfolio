@@ -24,7 +24,7 @@ const cr = (pts: Pt[], n = 8): Pt[] => {
   return out;
 };
 
-/** Sheet height, the table between sheets, and the whole column, in sheet units. */
+/** Sheet height, the gap between sheets, and all three one above the other (how the land is drawn), in sheet units. */
 export const EH = 600, EG = 30, ETOT = 3 * EH + 2 * EG;
 /** The top of sheet k. */
 export const etop = (k: number) => k * (EH + EG);
