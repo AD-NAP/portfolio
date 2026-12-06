@@ -4,15 +4,20 @@
   --shadow: rgba(40,30,20,.28); --mono: Consolas, "SF Mono", ui-monospace, monospace;
   --sheet: #fbf8f2; --sheetB: #ece6da; --tone: rgba(176,134,70,.18); --landE: rgba(176,140,80,.1); --waterE: rgba(80,96,112,.09);
   --scuff: rgba(255,255,255,.85); --corner: rgba(255,255,255,.6); --foldD: rgba(70,52,32,.1); --foldL: rgba(255,255,255,.7);
-  position: relative; height: 100vh; background: var(--paper); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
-  overflow: clip; } /* clip, not hidden: focusing a cover in the pile must not scroll the section */
+  position: relative; color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
+  /* a screen that stays put for a short hold before the page moves on, like Experience's stage */
+  height: calc(100vh + var(--hold)); --hold: 60vh; }
 html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a8479; --hair: rgba(236,230,220,.18); --rule: rgba(236,230,220,.18); --slab: #1c1f28; --hatch: #23262f;
   --shadow: rgba(0,0,0,.55);
   --sheet: #242731; --sheetB: #2a2d37; --tone: rgba(255,255,255,.035); --landE: rgba(255,255,255,.03); --waterE: rgba(0,0,0,.28);
   --scuff: rgba(255,255,255,.09); --corner: rgba(255,255,255,.07); --foldD: rgba(0,0,0,.3); --foldL: rgba(255,255,255,.05); }
 
-/* one screen: a 1440 x 900 design frame, scaled like Experience's (--pk, set by fitProjects) and centred */
-.projFrame { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform: translate(-50%, -50%) scale(var(--pk, 1)); }
+/* the stage: pinned for the section's length, paper to every edge. Clip, not hidden: focusing a cover in the pile
+   must not scroll it */
+.projStage { position: sticky; top: 0; height: 100vh; overflow: clip; background: var(--paper); }
+/* the frame: at least 1440 x 900 units, stretched to the stage and scaled like Experience's (sheets.ts sets its size
+   and scale); the heading is pinned left, the plate column right */
+.projFrame { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
 .projFrame > * { position: absolute; }
 .projSec .mono { font: 11px/1.6 var(--mono); letter-spacing: .26em; text-transform: uppercase; }
 .projSec .cross { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
@@ -25,10 +30,10 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projHead .huge { font: 400 132px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; }
 .projSec .tag { left: 90px; top: 254px; font: italic 20px Georgia, serif; color: var(--mute); margin: 0; }
 /* a figure we haven't sourced yet: hatched plate with its caption */
-.projSec .plate { left: 1150px; top: 96px; width: 230px; height: 300px; background: repeating-linear-gradient(135deg, var(--slab) 0 12px, var(--hatch) 12px 24px); outline: 1px solid var(--rule);
+.projSec .plate { right: 60px; top: 96px; width: 230px; height: 300px; background: repeating-linear-gradient(135deg, var(--slab) 0 12px, var(--hatch) 12px 24px); outline: 1px solid var(--rule);
   display: grid; place-items: center; text-align: center; }
 .projSec .plate span { font: 11px/1.7 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); background: var(--paper); padding: 8px 12px; max-width: 80%; }
-.projSec .hint { left: 1150px; top: 432px; width: 230px; color: var(--mute); }
+.projSec .hint { right: 60px; top: 432px; width: 230px; color: var(--mute); }
 
 /* shared print: small mono caps, svg text, the red marks, the wear's scuffs */
 .projSec .m { font: 10.5px/1.6 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--mute); }
@@ -80,7 +85,7 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 
 /* the table: three sheets in a row. The island (sheets.ts) places each one (translate, turn, scale); these are
    the resting places, so the row is right before it runs */
-.projSec .gcol { left: 0; top: 0; width: 1440px; height: 900px; }
+.projSec .gcol { left: 0; top: 0; width: 100%; height: 100%; }
 .projSec .gi { position: absolute; left: 0; top: 0; width: 320px; height: 600px; transform-origin: 0 0; }
 .projSec .gi:nth-child(1) { transform: translate(90px, 304px) rotate(-1.6deg) scale(.9); }
 .projSec .gi:nth-child(2) { transform: translate(432px, 296px) rotate(1.1deg) scale(.9); }

@@ -161,7 +161,8 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
   const draw = () => {
     raf = 0;
     const g = geo ?? measure(), vh = g.vh, y = -sec.getBoundingClientRect().top;
-    const p = clamp((y - FOLD_AT * vh) / (FOLD_LEN * vh));
+    // within a pixel of the end counts as landed (scroll positions are whole pixels, the end may not be)
+    const p = END * vh - y < 1 ? 1 : clamp((y - FOLD_AT * vh) / (FOLD_LEN * vh));
     window.__fold = p;
     const on = p > 0 && p < 1, hold = y >= HOLD * vh && p < 1;
     if (p < 1 && landed) projects.dispatchEvent(new Event("foldback")); // back into the fold: an open sheet folds

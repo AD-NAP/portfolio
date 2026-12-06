@@ -1,8 +1,10 @@
 // The row of folded maps, as an imperative island. Each sheet has an open amount, 0 (folded in its slot) to 1
 // (open in the middle), played on its own clock. Opening one lifts it, moves it to the middle and unfolds it
-// panel by panel, while the other two shrink into a pile on the right. Clicks are queued, so the open sheet folds
-// back before the next one opens. Everything moving is set on the elements here; React only hears which sheet
-// is open (onOpen), for the labels, aria and inert.
+// panel by panel, while the other two shrink into a pile under the plate. Clicks are queued, so the open sheet
+// folds back before the next one opens. Everything moving is set on the elements here; React only hears which
+// sheet is open (onOpen), for the labels, aria and inert.
+// The frame fills the screen: it is 900 units tall (or 1440 wide on a narrow screen) and as wide as the screen
+// makes it, so the heading stays left, the plate column right, and the row and the open sheet use what is between.
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** The progress of p inside [a, b]. */
@@ -13,18 +15,42 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** The folded angles of panels II and III; open, they lie flat. */
 const REST1 = 166, REST2 = 156;
-/** Scale of a sheet in the row; the row on the table [x, y, turn]; where the open one goes; where the others wait. */
-export const RS = .9;
-export const SLOT = [[90, 304, -1.6], [432, 296, 1.1], [774, 308, -.9]];
-const CENTRE = [90, 296], PILE = [[985, 318, -3], [1005, 580, 2]];
+/** The design: at least 1440 x 900 units. The left edge of everything, the plate column (230 wide, 60 from the
+ *  right edge), the gap kept to it, the row's top, the open sheet's top (under FORETHOUGHT; the line under it fades
+ *  as a sheet opens) and the margin under it. */
+const MIN_W = 1440, MIN_H = 900, LEFT = 90, COL_W = 230, COL_R = 60, GUTTER = 40, ROW_TOP = 296, OPEN_TOP = 250, FOOT = 24;
+/** Each slot's small offset down and turn, as in 03b; the widest gap between two sheets in the row. */
+const LILT = [[8, -1.6], [0, 1.1], [12, -.9]], MAX_GAP = 260;
+
+/** Where everything goes for a frame of w x h units: the row [x, y, turn] and its scale, the open sheet's place and
+ *  scale, and the pile under the plate [x, y, turn] and its scale (two side by side, as wide as the plate). */
+function layout(w: number, h: number) {
+  const col = w - COL_R - COL_W, span = col - GUTTER - LEFT;
+  const rs = Math.min((h - ROW_TOP - 44) / 600, (span - 2 * 36) / 960), gap = Math.min(MAX_GAP, (span - 960 * rs) / 2);
+  const slot = LILT.map(([dy, r], k) => [LEFT + k * (320 * rs + gap), ROW_TOP + dy, r]);
+  const os = Math.min(span / 960, (h - OPEN_TOP - FOOT) / 600);
+  const ps = (COL_W - 14) / 640;
+  const pile = [[col, 424, -3], [col + 320 * ps + 14, 436, 2]];
+  return { rs, slot, open: [LEFT, OPEN_TOP, os], ps, pile };
+}
 /** How long an open and a fold take, in ms. */
 const OPEN_MS = 1250, CLOSE_MS = 900;
 
 export type Row = { toggle: (k: number) => void; reset: () => void; dispose: () => void };
 
-/** `root` holds the sheets (`.gi`) and the help note (`.hint`). */
+/** `root` holds the stage (`.projStage`), the frame (`.projFrame`), the sheets (`.gi`), and the line and note
+ *  that fade as one opens (`.tag`, `.hint`). */
 export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
-  const items = [...root.querySelectorAll<HTMLElement>(".gi")], hint = root.querySelector<HTMLElement>(".hint");
+  const items = [...root.querySelectorAll<HTMLElement>(".gi")], fades = [...root.querySelectorAll<HTMLElement>(".tag, .hint")];
+  const stage = root.querySelector<HTMLElement>(".projStage")!, frame = root.querySelector<HTMLElement>(".projFrame")!;
+  let L = layout(MIN_W, MIN_H);
+  // fit the frame to the stage, like Experience's (the same scale), but stretched to fill it
+  const fit = () => {
+    const sw = stage.clientWidth, sh = stage.clientHeight, k = Math.min(sw / MIN_W, sh / MIN_H), w = sw / k, h = sh / k;
+    frame.style.width = `${w}px`; frame.style.height = `${h}px`; frame.style.transform = `scale(${k})`;
+    L = layout(w, h);
+    draw();
+  };
   const t = items.map(() => 0);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -36,8 +62,8 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
   };
 
   const draw = () => {
-    const o = Math.max(...t), a = t.indexOf(o), pile = inOut(seg(o, 0, .4));
-    if (hint) hint.style.opacity = String(1 - seg(o, 0, .12));
+    const o = Math.max(...t), a = t.indexOf(o), pile = inOut(seg(o, 0, .4)), { rs, slot: SLOT, open, ps, pile: PILE } = L;
+    fades.forEach((el) => (el.style.opacity = String(1 - seg(o, 0, .12))));
     let slot = 0;
     items.forEach((it, k) => {
       const v = t[k], [sx, sy, sr] = SLOT[k];
@@ -45,10 +71,10 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
       if (k === a && o > 0) {
         // lift, move to the middle and grow a little on the way, then open panel by panel
         const m = inOut(seg(v, 0, .32)), lift = Math.sin(m * Math.PI);
-        x = lerp(sx, CENTRE[0], m); y = lerp(sy, CENTRE[1], m) - lift * 26; r = lerp(sr, 0, m); sc = RS * (1 + lift * .03);
+        x = lerp(sx, open[0], m); y = lerp(sy, open[1], m) - lift * 26; r = lerp(sr, 0, m); sc = lerp(rs, open[2], m) * (1 + lift * .03);
       } else {
         const [px, py, pr] = PILE[slot++] ?? PILE[0];
-        x = lerp(sx, px, pile); y = lerp(sy, py, pile); r = lerp(sr, pr, pile); sc = lerp(RS, .4, pile); op = lerp(1, .8, pile);
+        x = lerp(sx, px, pile); y = lerp(sy, py, pile); r = lerp(sr, pr, pile); sc = lerp(rs, ps, pile); op = lerp(1, .85, pile);
       }
       it.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
       it.style.opacity = String(op);
@@ -90,7 +116,8 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
   const open = async (k: number) => { cur = k; onOpen(k); await play(k, 1, OPEN_MS); };
   const close = async (k: number) => { onOpen(-1); await play(k, 0, CLOSE_MS); cur = -1; };
 
-  draw();
+  fit();
+  addEventListener("resize", fit);
   return {
     toggle(k) {
       if (items[k].hasAttribute("data-wait")) return; // still waiting to drop in (the Experience fold, fold.ts)
@@ -104,14 +131,6 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
     },
     // everything folded back at once (the Experience fold, scrolled back into)
     reset() { gen++; queue = Promise.resolve(); cur = -1; t.fill(0); onOpen(-1); draw(); },
-    dispose() { gen++; cancelAnimationFrame(raf); },
+    dispose() { gen++; cancelAnimationFrame(raf); removeEventListener("resize", fit); frame.style.width = frame.style.height = frame.style.transform = ""; },
   };
-}
-
-/** Scales the 1440 x 900 design to the window the way Experience does. */
-export function fitProjects(section: HTMLElement) {
-  const fit = () => section.style.setProperty("--pk", String(Math.min(innerWidth / 1440, innerHeight / 900)));
-  fit();
-  addEventListener("resize", fit);
-  return () => { removeEventListener("resize", fit); section.style.removeProperty("--pk"); };
 }

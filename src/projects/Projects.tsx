@@ -6,7 +6,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { EDGES, PROJECTS, type DiagramPart, type Project } from "./data";
 import { CARTOUCHE, mapBox, mapPanel, wear } from "./map";
-import { fitProjects, initRow, type Row } from "./sheets";
+import { initRow, type Row } from "./sheets";
 import "./projects.css";
 
 /** Sheet numbers as printed: 01, 02, 03. */
@@ -112,7 +112,8 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
   );
 }
 
-const CROSSES = [[40, 40], [1400, 40], [40, 860], [1400, 860]];
+/** The four corner marks, 40 units in from the frame's edges (the frame stretches with the screen). */
+const CROSSES: CSSProperties[] = [{ left: 40, top: 40 }, { right: 29, top: 40 }, { left: 40, bottom: 29 }, { right: 29, bottom: 29 }]; // right and bottom: the mark is 22 wide, pulled 11 up and left
 
 /** `sectionRef` gets the section element, for the fold that lands on sheet 01's cover (src/experience/fold.ts). */
 export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null) => void }) {
@@ -127,7 +128,6 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
   useEffect(() => {
     const sec = section.current;
     if (!sec) return;
-    const stopFit = fitProjects(sec);
     const r = initRow(sec, (k) => { openRef.current = k; setOpen(k); });
     row.current = r;
     // the Experience fold, scrolled back into: everything folds back at once
@@ -154,7 +154,7 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
       sec.removeEventListener("foldback", onFoldBack);
       removeEventListener("keydown", onKey);
       removeEventListener("pointerdown", onDown);
-      r.dispose(); row.current = null; stopFit();
+      r.dispose(); row.current = null;
     };
   }, []);
   const toggle = useCallback((k: number) => row.current?.toggle(k), []);
@@ -162,8 +162,8 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
   return (
     <section ref={setSection} className="projSec" id="projects">
       <Defs />
-      <div className="projFrame">
-        {CROSSES.map(([x, y]) => <span key={`${x},${y}`} className="cross" style={{ left: x, top: y }} />)}
+      <div className="projStage"><div className="projFrame">
+        {CROSSES.map((at, i) => <span key={i} className="cross" style={at} />)}
         <div className="mono projCorner">No. 03 / Projects</div>
         <div className="projHead"><div className="lead">Projects</div><h2 className="huge">FORETHOUGHT</h2></div>
         <p className="tag">Prometheus: forethought. Plan it, then build it.</p>
@@ -174,7 +174,7 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
             <Sheet key={p.name} k={k} p={p} open={open === k} onToggle={toggle} toggleRef={(el) => { toggles.current[k] = el; }} />
           ))}
         </div>
-      </div>
+      </div></div>
     </section>
   );
 }
