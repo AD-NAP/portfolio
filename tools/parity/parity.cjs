@@ -1,5 +1,6 @@
 // Parity shots: the same moments of the page, so the port can be compared with the vanilla prototype.
 // node tools/parity/parity.cjs <page url> <out dir>
+// WAIT=ms waits longer after loading (the perf lab's fix 3 makes its shadow pictures after load, slowly in a software browser).
 // Freezes everything that moves on its own: the 3D clocks (__kurzT, __starsT), the hero ring (__ringFrozen, __ringDraw),
 // and every looping CSS animation. The snap glide is skipped (it animates on its own clock).
 const path = require("path");
@@ -26,7 +27,7 @@ const high = (u) => u + (u.includes("?") ? "&" : "?") + "quality=high";
     const p = await b.newPage({ viewport: { width: w, height: h } });
     const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     await p.addInitScript((t) => { localStorage.setItem("theme", t); window.__kurzT = 3; window.__starsT = 1; }, theme);
-    await p.goto(high(url)); await p.waitForTimeout(800);
+    await p.goto(high(url)); await p.waitForTimeout(+(process.env.WAIT || 800));
     for (const [name, go] of STATES) {
       await go(p); await p.waitForTimeout(500);
       await p.evaluate(() => { window.__kurzT = 3; window.__starsT = 1; document.getAnimations().forEach((a) => { if (a.effect && a.effect.getTiming().iterations === Infinity) { a.pause(); a.currentTime = 600; } }); window.__ringFrozen = 1; if (window.__ringDraw) window.__ringDraw(5); });

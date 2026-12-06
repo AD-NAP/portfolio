@@ -13,6 +13,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
 import type { Quality } from "../quality/quality";
+import { busy } from "../quality/pageWatch";
 
 /** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
 export type HeroState = { p: number; splits: number[]; quality: Quality };
@@ -46,6 +47,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     const p = clamp01(y / SUNSET_SCROLL), q = clamp01((y - SUNSET_SCROLL) / innerHeight);
     if (p === lastP && q === lastQ) return; // past the landing, every value below stays the same: skip the work
     lastP = p; lastQ = q;
+    busy(); // lab fix 4: the page-wide watcher times the sunset and the split
     state.p = p;
     haze.style.opacity = String(1 - p);
     // the windows switch on in the second part of the sunset, one step at a time

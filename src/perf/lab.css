@@ -1,0 +1,46 @@
+/* The perf lab's CSS (public/lab.html). Every rule waits for a class only a ?fix= flag sets, so without the
+   flag nothing here applies. */
+
+/* Lab fix 4: the chart's sparkles stop while the chart can't be seen (handover.ts sets .rest), and the skyline's
+   flickering windows stop once About covers the hero. */
+.chart.rest .glint { animation-play-state: paused; }
+html.fx4 .hero12.covered .flk { animation-play-state: paused; }
+
+/* Lab fix 3 (html.fx3): the strips' and tails' shadows are pictures laid under them (perf/shadows.ts), once
+   they are made, instead of live drop-shadow filters. */
+.bakedShadow { pointer-events: none; }
+html.fx3 .hero12.baked .strip, html.fx3 .hero12.baked .cream { filter: none; }
+/* as before: no strip shadows on low, and the tails drop theirs once they have landed (scroll.ts sets filter: none) */
+html.fx3 .hero12[data-quality="0"] .strip > .bakedShadow { display: none; }
+html.fx3 .hero12 .cream[style*="filter: none"] > .bakedShadow { display: none; }
+/* the planet's soft shadow on dark paper (a live blur under a canvas that redraws every frame) goes: it is ink
+   on ink, and leaving it out changes 0.3% of the About screen by more than 8 levels out of 255 */
+html.fx3[data-theme="dark"] .angel.kurz { filter: none; }
+
+/* Lab fix 3 with ?bakepunch (html.fx3p): no colour filter over the hero either. The punch is baked into the colours
+   (perf/punch.ts). The colours below are the ones written into the stylesheets, punched by the same sum:
+   #ff3b2a -> #f51b00, #f1ece4 -> #f5f5ec, #10131c -> #00000b, #05070b -> #000000, #8a93a6 -> #8391b0,
+   #5d574c -> #554c3a, (255,217,140) -> (245,226,102). */
+html.fx3p .punch { filter: none; }
+
+/* the photos keep their own small filters, with the punch added at the end */
+html.fx3p .hero .figure { filter: contrast(1.2) saturate(1.4) brightness(.96); }
+html.fx3p[data-theme="light"] .huge.eyes { filter: grayscale(1) contrast(1.45) brightness(.95) contrast(1.2) saturate(1.4) brightness(.96); }
+html.fx3p[data-theme="dark"] .huge.eyes { filter: url(#liftInk) contrast(1.2) saturate(1.4) brightness(.96); }
+html.fx3p[data-theme="light"] .huge.bolt { filter: url(#redInk) contrast(1.2) saturate(1.4) brightness(.96); }
+html.fx3p[data-theme="dark"] .huge.bolt { filter: url(#redInkDark) contrast(1.2) saturate(1.4) brightness(.96); }
+
+/* About's fixed colours */
+html.fx3p .hero12 .word .lead, html.fx3p .hero12 .aboutNote b, html.fx3p .hero12 .stack b, html.fx3p .hero12 .plates b { color: #f51b00; }
+html.fx3p .hero12 .plates .sunStamp { background: #f51b00; }
+html.fx3p .hero12 .aboutLinks a:hover { background: #f51b00; }
+html.fx3p .hero12 .aboutLinks a.lit { box-shadow: 0 0 28px 8px rgba(245,226,102,.65); }
+html.fx3p .hero12 .sheet12 .slab { box-shadow: 0 1px 0 var(--slabHi) inset, 0 4px 10px rgba(0,0,11,.12); }
+
+/* the labels pinned to the window's edges */
+html.fx3p[data-theme="dark"] .pinLayer .tag { background: #f5f5ec; color: #000000; }
+html.fx3p[data-theme="light"] .pinLayer .tag { background: #00000b; color: #f5f5ec; }
+html.fx3p[data-theme="dark"] .pinLayer .label { color: #8391b0; }
+html.fx3p[data-theme="light"] .pinLayer .label { color: #554c3a; }
+html.fx3p[data-theme="dark"] .pinLayer .hair { background: rgba(245,245,236,.35); }
+html.fx3p[data-theme="light"] .pinLayer .hair { background: rgba(0,0,11,.4); }

@@ -7,8 +7,16 @@
 // How much work each frame does follows the quality dial (quality.ts).
 // An imperative island: startRing(canvas, options) returns dispose().
 import { rng } from "../lib/rng";
-import { frameWatcher, MAX_PIXEL_RATIO as MAX_K } from "../quality/quality";
+import { frameWatcher, maxPixelRatio } from "../quality/quality";
+import { busy, napper } from "../quality/pageWatch";
+import { BAKE_PUNCH, fix } from "../perf/flags";
+import { punch } from "../perf/punch";
 import { W, H, RING, CUT_SLOPE, SUNSET_DROP } from "./geometry";
+
+// Lab fix 3 with ?bakepunch: the hero's colour punch is baked into each colour here instead of filtering the whole frame (perf/punch.ts)
+const tint = BAKE_PUNCH ? punch : (c) => c;
+/** "r,g,b" of a colour after the punch, for colours drawn with a changing alpha. */
+const rgbOf = (c) => tint(c).match(/\d+/g).slice(0, 3).join(",");
 
 // The band, laid flat: two copies of [name, ticks, small text, dot] around the full circumference.
 function ringTexture(TS) {
@@ -18,7 +26,7 @@ function ringTexture(TS) {
   const g = c.getContext("2d");
   g.scale(TS, TS);
   const light = document.documentElement.dataset.theme === "light";
-  const ink = light ? "#10131c" : "#f1ece4", nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, monospace';
+  const ink = tint(light ? "#10131c" : "#f1ece4"), nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, monospace';
   g.font = nameFont; g.letterSpacing = "-1px";
   const nameW = g.measureText("SHAFIK ADAM").width;
   g.font = mono; g.letterSpacing = "2.6px";
@@ -33,12 +41,12 @@ function ringTexture(TS) {
     g.fillText("SHAFIK ADAM", x, mid + 4); x += nameW + gapW;
     for (let t = 0; t < ticksW; t += 7) g.fillRect(x + t, mid - 26, 2, 52);
     x += ticksW + gapW;
-    g.font = mono; g.letterSpacing = "2.6px"; g.fillStyle = light ? "#4a4f5c" : "#c9ced8";
+    g.font = mono; g.letterSpacing = "2.6px"; g.fillStyle = tint(light ? "#4a4f5c" : "#c9ced8");
     monoLines.forEach((t, j) => g.fillText(t, x, mid - 19 + j * 19));
     x += monoW + gapW;
-    g.fillStyle = "#ff3b2a"; g.beginPath(); g.arc(x + dotW / 2, mid, dotW / 2, 0, 7); g.fill();
+    g.fillStyle = tint("#ff3b2a"); g.beginPath(); g.arc(x + dotW / 2, mid, dotW / 2, 0, 7); g.fill();
   }
-  g.fillStyle = light ? "rgba(16,19,28,.3)" : "rgba(241,236,228,.3)"; // hairlines along both edges of the band
+  g.fillStyle = tint(light ? "rgba(16,19,28,.3)" : "rgba(241,236,228,.3)"); // hairlines along both edges of the band
   g.fillRect(0, 0, L, 1); g.fillRect(0, BAND - 1, L, 1);
   return c;
 }
@@ -61,7 +69,7 @@ export function startRing(canvas, { cuts, state, onSlow }) {
     const hero = canvas.closest(".hero");
     const m = new DOMMatrix(getComputedStyle(hero).transform);
     sizedFor = state.quality;
-    k = Math.min(MAX_K[sizedFor], (m.a || 1) * devicePixelRatio); // at most 2x: at 3x a phone made this canvas 25 MB
+    k = Math.min(maxPixelRatio(sizedFor), (m.a || 1) * devicePixelRatio); // at most 2x: at 3x a phone made this canvas 25 MB
     for (const c of [canvas, off]) { c.width = Math.round(W * k); c.height = Math.round(H * k); }
   }
   // Same transform the CSS version used: rotateZ(tiltZ) rotateX(tiltX), then perspective.
@@ -132,6 +140,19 @@ export function startRing(canvas, { cuts, state, onSlow }) {
     x: sr() * W, y: sr() * H * .7, r: .5 + sr() * sr() * 1.5, a: .35 + sr() * .65,
     tw: sr() < .3 ? sr() * 6.28 : null, // about a third of them twinkle
   }));
+  const WARM = rgbOf("rgb(255,70,40)"), GLOW = rgbOf("rgb(255,86,48)");
+  // lab fix 3: the sun and its soft glow drawn once at the canvas's scale; each frame only places the picture
+  const SUN_BOX = 290; // scene px from the sun's centre to the picture's edge: the glow fades out well inside it
+  let sun = null, sunK = -1;
+  function bakeSun() {
+    sunK = k;
+    sun = document.createElement("canvas");
+    sun.width = sun.height = Math.ceil(2 * SUN_BOX * k);
+    const s = sun.getContext("2d");
+    s.setTransform(k, 0, 0, k, 0, 0);
+    s.shadowColor = tint("rgba(255,86,48,.55)"); s.shadowBlur = 40 * k;
+    s.fillStyle = tint("#ff3b2a"); s.beginPath(); s.arc(SUN_BOX, SUN_BOX, 200, 0, 7); s.fill();
+  }
   function draw(t) {
     const p = state.p;
     sink = SUNSET_DROP * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2); // ease in and out
@@ -139,7 +160,7 @@ export function startRing(canvas, { cuts, state, onSlow }) {
     o.setTransform(k, 0, 0, k, 0, 0);
     const night = Math.min(1, Math.max(0, (p - .3) / .55)); // stars come out after the sun dips
     if (night > 0 && document.documentElement.dataset.theme !== "light") {
-      o.fillStyle = "#f1ece4";
+      o.fillStyle = tint("#f1ece4");
       for (const st of stars) {
         const tw = st.tw == null || state.quality < 2 ? 1 : .55 + .45 * Math.sin(t * 1.6 + st.tw); // twinkling only on high
         o.globalAlpha = night * st.a * tw;
@@ -150,20 +171,25 @@ export function startRing(canvas, { cuts, state, onSlow }) {
     const warmth = 1 - p; // the sky's warm glow fades as the sun goes down
     if (warmth > 0) {
       const g = o.createRadialGradient(cx, cy + sink, 0, cx, cy + sink, 700);
-      g.addColorStop(0, `rgba(255,70,40,${.22 * warmth})`); g.addColorStop(1, "rgba(255,70,40,0)");
+      g.addColorStop(0, `rgba(${WARM},${.22 * warmth})`); g.addColorStop(1, `rgba(${WARM},0)`);
       o.fillStyle = g; o.fillRect(0, 0, W, H);
     }
     advance(t);
     drawSlices(t, false);
     o.setTransform(k, 0, 0, k, 0, 0);
-    if (state.quality > 0) { // the soft glow: a blurred shadow, redrawn every frame (the costliest thing here)
-      o.save(); o.shadowColor = "rgba(255,86,48,.55)"; o.shadowBlur = 40 * k;
-      o.fillStyle = "#ff3b2a"; o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill(); o.restore();
+    if (state.quality > 0 && fix(3)) { // lab fix 3: the same glow, blurred once into a picture that only moves
+      if (sunK !== k) bakeSun();
+      o.setTransform(1, 0, 0, 1, 0, 0);
+      o.drawImage(sun, (cx - SUN_BOX) * k, (cy + sink - SUN_BOX) * k);
+      o.setTransform(k, 0, 0, k, 0, 0);
+    } else if (state.quality > 0) { // the soft glow: a blurred shadow, redrawn every frame (the costliest thing here)
+      o.save(); o.shadowColor = tint("rgba(255,86,48,.55)"); o.shadowBlur = 40 * k;
+      o.fillStyle = tint("#ff3b2a"); o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill(); o.restore();
     } else { // low: the same glow as a plain gradient ring round the sun, much cheaper to draw
       const g = o.createRadialGradient(cx, cy + sink, 198, cx, cy + sink, 232);
-      g.addColorStop(0, "rgba(255,86,48,.32)"); g.addColorStop(1, "rgba(255,86,48,0)");
+      g.addColorStop(0, `rgba(${GLOW},.32)`); g.addColorStop(1, `rgba(${GLOW},0)`);
       o.fillStyle = g; o.beginPath(); o.arc(cx, cy + sink, 232, 0, 7); o.fill();
-      o.fillStyle = "#ff3b2a"; o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill();
+      o.fillStyle = tint("#ff3b2a"); o.beginPath(); o.arc(cx, cy + sink, 200, 0, 7); o.fill();
     }
     drawSlices(t, true);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -183,31 +209,45 @@ export function startRing(canvas, { cuts, state, onSlow }) {
   window.__ringSpeed = () => speed; // for checking the spin from tests
   // the ring's own clock: it only runs while the ring spins, so a paused ring picks up where it stopped
   let clock = 0, lastNow = performance.now();
-  let raf = 0, drewAway = false, drawnFor = "";
+  let raf = 0, drewAway = false, drawnFor = "", capKey = "", capAt = 0;
   const watch = frameWatcher(() => onSlow?.());
-  (function loop(now) {
+  // lab fix 4: while resting, stop asking for frames; a scroll (or a look every 100 ms) starts the loop again
+  const nap = napper(() => { if (!raf) raf = requestAnimationFrame(loop); });
+  const rest = () => { watch.reset(); if (nap) { cancelAnimationFrame(raf); raf = 0; nap.rest(); } };
+  function loop(now) {
     raf = requestAnimationFrame(loop);
     if (window.__ringFrozen != null) return;
     // once every strip has slid a whole screen away, none of the ring shows: draw that once, then rest
     const away = state.splits.length > 0 && state.splits.every((v) => v >= H - .5);
-    if (away && drewAway) { watch.reset(); return; }
+    if (away && drewAway) { rest(); return; }
     drewAway = away;
     const t = performance.now(), held = state.quality === 0 && state.p > 0; // low, and the scroll has started
     if (!held) clock += Math.min(.1, (t - lastNow) / 1000);
     lastNow = t;
     if (held) { // frozen: redraw only when the scroll has moved the sun or the strips
       const key = state.p + "|" + state.splits.join();
-      if (key === drawnFor && state.quality === sizedFor) { watch.reset(); return; }
+      if (key === drawnFor && state.quality === sizedFor) { rest(); return; }
       drawnFor = key;
     } else drawnFor = "";
-    if (state.quality !== sizedFor) size();
+    // lab fix 4: the page-wide watcher (pageWatch.ts) times this frame instead of the ring's own
+    if (fix(4)) busy(); else if (now) watch.frame(now);
+    const resized = state.quality !== sizedFor;
+    if (resized) size();
+    // lab fix 5: below high, the spin alone redraws at most 30 times a second. A scroll that moved the scene
+    // (or a resize, which clears the canvas) draws at once.
+    if (fix(5) && state.quality < 2 && !held && !resized) {
+      const key = state.p + "|" + state.splits.join();
+      if (key === capKey && t - capAt < 30) return;
+      capKey = key; capAt = t;
+    }
     draw(clock);
-    if (now) watch.frame(now);
-  })();
+  }
+  loop();
 
   return () => {
     stop.abort();
     cancelAnimationFrame(raf);
+    nap?.stop();
     document.body.style.cursor = "";
   };
 }

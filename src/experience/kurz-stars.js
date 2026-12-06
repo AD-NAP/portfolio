@@ -7,7 +7,9 @@
 // An imperative island: startStars(section, canvas, quality) starts it and returns { dispose, pause, snapshot }. `quality`
 // returns the dial's level; on low the canvas renders at 1x instead of up to 2x (a quarter of the pixels).
 import { THREE, renderer as makeRenderer, fitPixels, body, tone, glow, loop, theme } from "./kurz-kit.js";
-import { MAX_PIXEL_RATIO } from "../quality/quality";
+import { maxPixelRatio } from "../quality/quality";
+import { busy, wake } from "../quality/pageWatch";
+import { fix } from "../perf/flags";
 
 const W = 1440, H = 900;
 const PAL = {
@@ -18,7 +20,7 @@ const RED = "#ff3b2a";
 
 export function startStars(sec, canvas, quality = () => 2) {
   const stop = new AbortController(); // one switch for every listener and the draw loop
-  const maxK = () => MAX_PIXEL_RATIO[quality()];
+  const maxK = () => maxPixelRatio(quality());
   let sizedK = maxK();
   const renderer = makeRenderer(canvas, W, H, stop.signal, maxK);
   const scene = new THREE.Scene();
@@ -75,8 +77,9 @@ export function startStars(sec, canvas, quality = () => 2) {
 
   const scaleOf = (el) => { const m = /scale\(([^)]+)\)/.exec(el.style.transform); return m ? +m[1] : 1; };
   // place every body where its SVG element is, at its fade and scale; returns how many show
-  const update = (t) => {
+  const update = (t0) => {
     const dark = theme() === "dark";
+    const t = fix(5) ? Math.floor(t0 * 30) / 30 : t0; // lab fix 5: the breath moves in 30ths of a second, so it alone draws 30 times a second
     let shown = 0;
     for (const it of items) {
       const op = it.follow.style.opacity === "" ? 1 : +it.follow.style.opacity;
@@ -96,22 +99,38 @@ export function startStars(sec, canvas, quality = () => 2) {
   window.__starsT = null; // test helper
   let drewEmpty = false; // nothing showing: the canvas was cleared once and can rest
   let paused = false, lastT = 0; // paused: something else shows the chart (the fold), so the loop rests
+  // Lab fix 5: draw only when what is drawn changes (a star's place, size or fade, the sun's breath), and below
+  // high at most 30 times a second. A resize clears the canvas and a theme change recolours it, so both draw again.
+  let drawn = "", dirty = true, drawnAt = -1;
+  const redo = () => { dirty = true; wake(); }; // wake: lab fix 4's resting loop draws at once
+  addEventListener("resize", redo, { signal: stop.signal });
+  addEventListener("themechange", redo, { signal: stop.signal });
+  const looks = () => items.map((it) => it.g.visible
+    ? `${it.g.position.x},${it.g.position.y},${it.g.scale.x},${it.g.children[0].material.opacity},${it.g.userData.glow?.material.uniforms.k.value ?? ""}` : "").join("|");
+  // returns false when it drew nothing and has nothing to draw (lab fix 4 then lets the loop rest)
   loop(canvas, (t0) => {
-    if (paused) return;
+    if (paused) return false;
     const t = (lastT = window.__starsT ?? t0);
-    if (maxK() !== sizedK) { sizedK = maxK(); fitPixels(renderer, canvas, W, H, sizedK); drewEmpty = false; } // the dial moved: resize, then draw again
+    if (maxK() !== sizedK) { sizedK = maxK(); fitPixels(renderer, canvas, W, H, sizedK); drewEmpty = false; dirty = true; } // the dial moved: resize, then draw again
+    if (fix(5) && !dirty && quality() < 2 && t0 - drawnAt < 1 / 30 - .002) return; // below high: 30 a second at most
     const shown = update(t);
-    if (!shown && drewEmpty) return;
+    if (!shown && drewEmpty) return false;
     drewEmpty = !shown;
+    if (fix(5)) {
+      const now = looks();
+      if (now === drawn && !dirty) return false; // nothing changed: the canvas already shows it
+      drawn = now; dirty = false; drawnAt = t0;
+    }
     renderer.render(scene, camera);
+    busy(); // lab fix 4: the page-wide watcher times this frame
   }, stop.signal);
 
   const api = {
     /** Rest the loop (true) or start it again (false). */
-    pause(on) { paused = on; drewEmpty = false; },
+    pause(on) { paused = on; drewEmpty = false; dirty = true; if (!on) wake(); },
     /** Draw the stars now and hand the canvas to `copy` in the same task: a WebGL canvas without
      *  preserveDrawingBuffer reads back blank once the frame is done. */
-    snapshot(copy) { update(window.__starsT ?? lastT); renderer.render(scene, camera); copy(canvas); },
+    snapshot(copy) { update(window.__starsT ?? lastT); renderer.render(scene, camera); copy(canvas); dirty = true; },
     dispose() {
       stop.abort();
       sec.classList.remove("kurzStars");

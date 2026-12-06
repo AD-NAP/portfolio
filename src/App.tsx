@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fix } from "./perf/flags";
+import { onPageSlow } from "./quality/pageWatch";
 import { DEFS } from "./styles/defs";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { Placeholders } from "./components/Placeholders";
@@ -16,6 +18,8 @@ export function App() {
   const [projects, setProjects] = useState<HTMLElement | null>(null);
   // the quality dial (src/quality): one level for the whole page, turned down when the hero's frames are slow
   const quality = useQuality();
+  // lab fix 4: the page-wide frame watcher turns the same dial down, from any scene (quality/pageWatch.ts)
+  useEffect(() => (fix(4) ? onPageSlow(quality.slower) : undefined), [quality.slower]);
 
   return (
     <>

@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import { playIntro } from "./intro";
 import { startPlanet } from "./kurz-planet.js";
 import { TEAR } from "./tear";
+import type { Quality } from "../quality/quality";
 import "./about.css";
 
 const CHIN = 180; // the person's head rises over the paper above this line; the shoulders stay in the hole
@@ -33,13 +34,15 @@ function Figure({ shown }: { shown: boolean }) {
 
 /** The planet sticker and the links: the planet's beam swings onto a hovered link, so they start together. */
 /** `paused` holds the planet still (the page has scrolled on toward Experience). */
-function StickerAndLinks({ paused }: { paused: boolean }) {
+function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Quality }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const nav = useRef<HTMLElement>(null);
-  // the loop asks for it every frame, so a change doesn't restart the planet
+  // the loop asks for these every frame, so a change doesn't restart the planet
   const hold = useRef(paused);
   useEffect(() => { hold.current = paused; }, [paused]);
-  useEffect(() => startPlanet(canvas.current!, [...nav.current!.querySelectorAll("a")], () => hold.current), []);
+  const level = useRef(quality);
+  useEffect(() => { level.current = quality; }, [quality]);
+  useEffect(() => startPlanet(canvas.current!, [...nav.current!.querySelectorAll("a")], () => hold.current, () => level.current), []);
   return (
     <>
       <div className="sticker angel kurz"><canvas ref={canvas} aria-label="A small paper planet with a lighthouse, a ring and a red moon" /></div>
@@ -49,8 +52,8 @@ function StickerAndLinks({ paused }: { paused: boolean }) {
 }
 
 /** The cards on top of the sheet: the person in the tear, the planet sticker and the links. */
-export function AboutCards({ figureShown, paused }: { figureShown: boolean; paused: boolean }) {
-  return <><Figure shown={figureShown} /><StickerAndLinks paused={paused} /></>;
+export function AboutCards({ figureShown, paused, quality }: { figureShown: boolean; paused: boolean; quality: Quality }) {
+  return <><Figure shown={figureShown} /><StickerAndLinks paused={paused} quality={quality} /></>;
 }
 
 /** The duotone filters that print the paintings inside VISION and RESULTS. */

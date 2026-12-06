@@ -10,6 +10,7 @@
 // layer and every listener, and undoes every style it set.
 import { FOLD_AT, FOLD_LEN } from "./data";
 import type { ChartPlay } from "./handover";
+import { busy } from "../quality/pageWatch";
 
 /** Where the pinned track ends, in screens: the strip lands there. From HOLD, once the drawing is complete, the
  *  copies are made, in slices while the browser is idle, so the fold's first frame doesn't have to. */
@@ -196,6 +197,7 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
     sheet.style.opacity = on && !late ? "0.004" : "";
     target.style.opacity = late ? "0" : ""; // opacity, not visibility: that would restyle the whole map inside
     if (!hold) return; // in the hold too, so the layer is already in place when the fold starts
+    busy(); // lab fix 4: the page-wide watcher times the fold
 
     // fold: right third over the middle, then the middle over the left; then travel, ending flat on the cover
     const f2 = inOut(seg(p, 0, 0.28)), f1 = inOut(seg(p, 0.24, 0.52)), tr = inOut(seg(p, 0.52, 1));

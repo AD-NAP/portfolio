@@ -5,8 +5,10 @@
 // finish }. dispose removes every listener and node it added and undoes every style it set outside the section;
 // complete and finish are for the fold, which needs the finished chart.
 // `quality` returns the dial's current level (src/quality); on low the bending lines use fewer points.
-import { DRAW_AT, FOLD_AT, PLAY_MS, POLE } from "./data";
+import { DRAW_AT, FOLD_AT, FOLD_LEN, PLAY_MS, POLE } from "./data";
 import type { Quality } from "../quality/quality";
+import { busy, wake } from "../quality/pageWatch";
+import { fix } from "../perf/flags";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -151,6 +153,13 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     const cr = seg(d, 0.88, 0.97);
     path.style.strokeDasharray = cr < 1 ? `${cr} 1` : ".004 .008";
     path.style.opacity = cr > 0 ? String(show) : "0";
+    if (fix(4)) {
+      // lab fix 4: the page-wide watcher times the hand-over and the drawing, and the sparkles rest while the chart
+      // can't be seen (not drawn yet, or folded away: the stage goes at 0.15 of the fold)
+      if (live || (drawStart !== null && d < 1)) busy();
+      if (drawStart !== null && d < 1) wake(); // the stars follow the drawing: no napping while it plays
+      chart.classList.toggle("rest", !(a > 0.6 && d > 0 && y < (FOLD_AT + 0.15 * FOLD_LEN) * vh));
+    }
   };
   const onResize = () => { geo = null; fitExp(); draw(); };
 
@@ -165,6 +174,7 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
       removeEventListener("scroll", draw);
       removeEventListener("resize", onResize);
       veil.remove();
+      chart.classList.remove("rest");
       aboutFrame.style.transform = "";
       aboutFrame.style.opacity = "";
       if (starCanvas) starCanvas.style.opacity = "";

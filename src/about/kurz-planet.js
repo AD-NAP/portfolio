@@ -5,15 +5,22 @@
 // An imperative island: startPlanet(canvas, links) starts it and returns dispose(). The beam swings onto
 // whichever of `links` is hovered. While `paused()` is true it holds still, and it carries on from there.
 import * as THREE from "three";
+import { maxPixelRatio } from "../quality/quality";
+import { busy, napper } from "../quality/pageWatch";
+import { BAKE_PUNCH, fix } from "../perf/flags";
+import { punch } from "../perf/punch";
 
-export function startPlanet(canvas, links, paused = () => false) {
+export function startPlanet(canvas, links, paused = () => false, quality = () => 2) {
   THREE.ColorManagement.enabled = false; // hex in, same hex out: no colour conversion anywhere
   const stop = new AbortController(), { signal } = stop; // one switch for every listener and the loop
   {
     const W = 480, H = 590; // tall: the top 90px is room for the beam to reach the links
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); // premultiplied alpha (the default), so soft edges over the page don't go dark
-    // render at the pixels the canvas really covers on screen, at most 2x (see fitPixels in kurz-kit.js)
-    const fitPx = () => { const shown = canvas.getBoundingClientRect().width / W || 1; renderer.setPixelRatio(Math.max(.5, Math.min(2, devicePixelRatio * shown * 1.15))); renderer.setSize(W, H, false); };
+    // render at the pixels the canvas really covers on screen, at most 2x (see fitPixels in kurz-kit.js).
+    // Lab fix 2: at most the dial's cap instead (1.5x on 2x screens), so the planet follows the dial too.
+    let sizedFor = quality();
+    const maxK = () => (fix(2) ? maxPixelRatio(sizedFor) : 2);
+    const fitPx = () => { const shown = canvas.getBoundingClientRect().width / W || 1; renderer.setPixelRatio(Math.max(.5, Math.min(maxK(), devicePixelRatio * shown * 1.15))); renderer.setSize(W, H, false); };
     fitPx(); addEventListener("resize", fitPx, { signal });
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
@@ -229,18 +236,21 @@ export function startPlanet(canvas, links, paused = () => false) {
       poolMat.uniforms.k.value = poolK * poolBase;
     };
 
+    // lab fix 3 with ?bakepunch: the hero's colour punch is baked into the palette, not filtered over the whole frame (perf/punch.ts)
+    const c = BAKE_PUNCH ? punch : (x) => x;
     const applyTheme = () => {
       const P = PAL[theme()];
-      tone(planetMat, P.planet, P.pShade, P.pRim, P.patch);
-      tone(towerMat, P.tower, P.tShade); tone(bandMat, RED, RED_SHADE); tone(inkMat, INK, "#000000");
-      tone(moonMat, RED, RED_SHADE, "#ffd9a0");
-      paperShadow.visible = theme() === "light";
-      pGlow.material.uniforms.col.value.set(P.pGlow); pGlow.material.uniforms.k.value = P.pGlowK;
-      moonGlow.material.uniforms.col.value.set(RED); moonGlow.material.uniforms.k.value = P.moonGlowK;
-      lampGlow.material.uniforms.col.value.set("#fff3da");
-      beamMat.uniforms.col.value.set(P.beam); beamMat.uniforms.k.value = P.beamK; poolMat.uniforms.col.value.set(P.beam); beamMat.uniforms.sharp.value = P.beamSharp; poolBase = P.poolK;
+      tone(planetMat, c(P.planet), c(P.pShade), c(P.pRim), c(P.patch));
+      tone(towerMat, c(P.tower), c(P.tShade)); tone(bandMat, c(RED), c(RED_SHADE)); tone(inkMat, c(INK), "#000000");
+      tone(moonMat, c(RED), c(RED_SHADE), c("#ffd9a0"));
+      paperShadow.visible = theme() === "light"; paperShadow.material.color.set(c("#10131c"));
+      lamp.material.color.set(c("#fff3da"));
+      pGlow.material.uniforms.col.value.set(c(P.pGlow)); pGlow.material.uniforms.k.value = P.pGlowK;
+      moonGlow.material.uniforms.col.value.set(c(RED)); moonGlow.material.uniforms.k.value = P.moonGlowK;
+      lampGlow.material.uniforms.col.value.set(c("#fff3da"));
+      beamMat.uniforms.col.value.set(c(P.beam)); beamMat.uniforms.k.value = P.beamK; poolMat.uniforms.col.value.set(c(P.beam)); beamMat.uniforms.sharp.value = P.beamSharp; poolBase = P.poolK;
       lampGlow.material.uniforms.k.value = P.lampGlowK;
-      ringMat.color.set(P.ring); starMat.color.set(P.stars);
+      ringMat.color.set(c(P.ring)); starMat.color.set(c(P.stars));
     };
     applyTheme();
     addEventListener("themechange", applyTheme, { signal });
@@ -251,17 +261,28 @@ export function startPlanet(canvas, links, paused = () => false) {
 
     const q = new THREE.Quaternion(), SHADOW_OFF = new THREE.Vector3(.13, -.17, -2.2); // down-right and well behind
     let visible = true, frame = 0;
-    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    // lab fix 4: while resting, stop asking for frames; a scroll, coming on screen, or a look every 100 ms starts it again
+    const nap = napper(() => { if (!frame) frame = requestAnimationFrame(loop); });
+    const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && nap && !frame) frame = requestAnimationFrame(loop); });
     seen.observe(canvas);
     // the planet's own clock: it only runs while the planet is drawn, so after a pause it carries on where it stopped
-    let clock = 0, lastNow = null, lastT = null;
+    let clock = 0, lastNow = null, lastT = null, drawnAt = -1;
     window.__kurzT = null; // test helper: a fixed time in seconds
-    (function loop() {
+    function loop() {
       frame = requestAnimationFrame(loop);
       // rest while off screen, while paused, or while on screen but hidden (About faded out under the
       // hand-over, or before its intro; checkVisibility looks up through the parents for opacity 0 and visibility: hidden)
-      if (!visible || paused() || (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) { lastNow = null; return; }
+      if (!visible || paused() || (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) {
+        lastNow = null;
+        if (nap) { cancelAnimationFrame(frame); frame = 0; if (visible) nap.rest(); } // off screen: the observer wakes it
+        return;
+      }
       const now = performance.now();
+      if (fix(2) && quality() !== sizedFor) { sizedFor = quality(); fitPx(); drawnAt = -1; } // the dial moved: resize (which clears), then draw
+      // lab fix 5: below high, at most 30 frames a second (the planet always moves, so there is nothing to skip at high)
+      if (fix(5) && quality() < 2 && drawnAt >= 0 && now - drawnAt < 1000 / 30 - 2) return;
+      drawnAt = now;
+      busy(); // lab fix 4: the page-wide watcher times this frame
       clock += lastNow == null ? 0 : Math.min(.1, (now - lastNow) / 1000); lastNow = now;
       const t = window.__kurzT ?? clock;
       const dt = window.__kurzT != null ? 1 : Math.min(.1, t - (lastT ?? t)); lastT = t;
@@ -276,11 +297,13 @@ export function startPlanet(canvas, links, paused = () => false) {
       scene.updateMatrixWorld(); updateBeam(t, dt);
       planet.getWorldPosition(paperShadow.position); paperShadow.position.add(SHADOW_OFF);
       renderer.render(scene, camera);
-    })();
+    }
+    loop();
 
     return () => {
       stop.abort();
       cancelAnimationFrame(frame);
+      nap?.stop();
       seen.disconnect();
       links.forEach((a) => a.classList.remove("lit"));
       // free every geometry and material on the GPU (shared ones are freed more than once, which is harmless)

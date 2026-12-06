@@ -6,10 +6,22 @@
 // frames while the hero animates and turns the dial down if they are too slow. It never turns it back
 // up, so the page can't flicker between levels. ?quality=high|medium|low pins a level (for tests).
 
+import { fix } from "../perf/flags";
+
 export type Quality = 0 | 1 | 2;
 
 /** Canvas pixels per on-screen CSS pixel, at most, per level (a phone screen is 3x; 2x already looks sharp). */
 export const MAX_PIXEL_RATIO = [1, 1.5, 2] as const;
+
+/** Lab fix 2: on a 2x (or denser) screen no canvas renders above this, at any level. The page's own CSS and
+ *  text stay sharp; only the canvases are drawn a little softer, then scaled up. */
+const DENSE_CAP = 1.5;
+
+/** The most canvas pixels per CSS pixel at this level (the dial's cap, and fix 2's cap on dense screens). */
+export function maxPixelRatio(level: Quality): number {
+  const k = MAX_PIXEL_RATIO[level];
+  return fix(2) && devicePixelRatio >= 2 ? Math.min(k, DENSE_CAP) : k;
+}
 
 const PINNED: Record<string, Quality> = { low: 0, medium: 1, high: 2 };
 
@@ -19,9 +31,58 @@ export function startingQuality(): { level: Quality; pinned: boolean } {
   if (pin && pin in PINNED) return { level: PINNED[pin], pinned: true };
   const nav = navigator as Navigator & { deviceMemory?: number };
   const memory = nav.deviceMemory ?? 8, cores = navigator.hardwareConcurrency ?? 8; // unknown: assume capable, the watcher catches it
-  if (memory <= 2 || cores <= 2) return { level: 0, pinned: false };
-  if (memory <= 4 || cores <= 4) return { level: 1, pinned: false };
-  return { level: 2, pinned: false };
+  let level: Quality = 2;
+  if (memory <= 2 || cores <= 2) level = 0;
+  else if (memory <= 4 || cores <= 4) level = 1;
+  if (fix(1)) { // lab fix 1: the GPU and the screen can only lower the guess, never raise it
+    const gpu = gpuInfo();
+    const byGpu = levelForGpu(gpu.kind, gpu.pixels);
+    if (byGpu < level) level = byGpu;
+  }
+  return { level, pinned: false };
+}
+
+// ---------- lab fix 1: the GPU and the screen's pixel load
+
+export type GpuKind = "software" | "integrated" | "discrete" | "unknown";
+
+/** Sorts a WebGL renderer name. Integrated GPUs share memory and power with the CPU (Apple M chips, Intel,
+ *  AMD's APUs, phones); discrete ones have their own (NVIDIA, Radeon RX and Pro, Intel Arc). */
+export function gpuKind(name: string): GpuKind {
+  const s = name.toLowerCase();
+  if (!s) return "unknown";
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/.test(s)) return "software";
+  if (/nvidia|geforce|quadro|rtx|gtx|radeon rx|radeon pro|radeon r9|firepro|arc\(tm\) a|arc a\d/.test(s)) return "discrete";
+  if (/apple|intel|iris|uhd|hd graphics|radeon\(tm\) graphics|radeon graphics|vega \d|radeon \d{3}m|mali|adreno|powervr/.test(s)) return "integrated";
+  return "unknown";
+}
+
+/** The level an integrated GPU can carry for this many device pixels per frame (CSS width x height x ratio^2).
+ *  A 14-inch MacBook window is about 1440 x 900 at 2x: 5.2 million pixels, four times a 1x screen. */
+export function levelForGpu(kind: GpuKind, pixels: number): Quality {
+  if (kind === "software") return 0;
+  if (kind !== "integrated") return 2;
+  if (pixels >= 8e6) return 0;
+  if (pixels >= 3e6) return 1;
+  return 2;
+}
+
+/** The renderer's name (from a throwaway WebGL context, released at once) and the screen's pixel load.
+ *  `window.__gpuName` stands in for the name in tests, so the Apple branch can be checked on a PC. */
+export function gpuInfo(): { name: string; kind: GpuKind; pixels: number } {
+  const pixels = Math.round(innerWidth * innerHeight * devicePixelRatio ** 2);
+  let name = (window as Window & { __gpuName?: string }).__gpuName ?? "";
+  if (!name) {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      if (gl) {
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
+    } catch { /* no WebGL: unknown */ }
+  }
+  return { name, kind: gpuKind(name), pixels };
 }
 
 /** Frames slower than this on average (about 45 per second) count as struggling. */

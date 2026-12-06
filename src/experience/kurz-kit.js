@@ -2,6 +2,7 @@
 // flat fill, no outline, no lit material; round bodies get a dark crescent, a hot rim on the dark
 // limb and a glow in their own hue. Hex in, same hex out.
 import * as THREE from "three";
+import { napper } from "../quality/pageWatch";
 export { THREE };
 
 THREE.ColorManagement.enabled = false;
@@ -83,14 +84,22 @@ export function faceCamera(objs, camera) {
   for (const g of objs) { g.quaternion.copy(camera.quaternion); g.parent.getWorldQuaternion(q).invert(); g.quaternion.premultiply(q); }
 }
 
-/** Run a draw loop only while the canvas is on screen. fn(t seconds). It stops for good when `signal` aborts. */
+/** Run a draw loop only while the canvas is on screen. fn(t seconds). It stops for good when `signal` aborts.
+ *  Lab fix 4: when fn returns false (nothing to draw) or the canvas is off screen, the loop stops asking for frames;
+ *  a scroll, wake() (quality/pageWatch.ts), coming on screen, or a look every 100 ms starts it again. */
 export function loop(canvas, fn, signal) {
   let visible = true, frame = 0;
-  const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+  const nap = napper(() => { if (!frame) frame = requestAnimationFrame(tick); });
+  const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && nap && !frame) frame = requestAnimationFrame(tick); });
   seen.observe(canvas);
   const t0 = performance.now();
-  (function tick() { frame = requestAnimationFrame(tick); if (visible) fn((performance.now() - t0) / 1000); })();
-  signal?.addEventListener("abort", () => { cancelAnimationFrame(frame); seen.disconnect(); });
+  function tick() {
+    frame = requestAnimationFrame(tick);
+    const did = visible ? fn((performance.now() - t0) / 1000) : false;
+    if (nap && did === false) { cancelAnimationFrame(frame); frame = 0; if (visible) nap.rest(); } // off screen: the observer wakes it
+  }
+  tick();
+  signal?.addEventListener("abort", () => { cancelAnimationFrame(frame); nap?.stop(); seen.disconnect(); });
 }
 
 /** The whole piece leans a little toward the cursor. Returns a function giving the eased lean [x, y]. */
