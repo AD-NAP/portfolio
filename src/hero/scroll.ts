@@ -24,6 +24,8 @@ export type HeroHooks = {
   onFigure(shown: boolean): void;
   /** true once the scroll has moved on past the landing (About's animation pauses before the hand-over) */
   onPast(past: boolean): void;
+  /** Lab fix 6: how many of the WIN_STEPS steps of windows are lit, instead of the .onN classes */
+  onLights?(n: number): void;
 };
 
 gsap.registerPlugin(ScrollTrigger);
@@ -52,7 +54,8 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     haze.style.opacity = String(1 - p);
     // the windows switch on in the second part of the sunset, one step at a time
     const lights = Math.max(0, (p - 0.3) / 0.7);
-    for (let b = 0; b < WIN_STEPS; b++) hero12.classList.toggle(`on${b}`, lights > (b + 0.5) / WIN_STEPS);
+    if (hooks.onLights) hooks.onLights(Math.max(0, Math.min(WIN_STEPS, Math.ceil(lights * WIN_STEPS - 0.5))));
+    else for (let b = 0; b < WIN_STEPS; b++) hero12.classList.toggle(`on${b}`, lights > (b + 0.5) / WIN_STEPS);
 
     // the split: strips slide up along their own slant (parallel to the cut lines), so they part exactly at the cuts
     const qs = Math.min(1, q / LAND);

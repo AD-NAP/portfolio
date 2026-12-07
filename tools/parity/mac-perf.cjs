@@ -67,7 +67,7 @@ const freeze = () => {
   window.__ringFrozen = 1; if (window.__ringDraw) window.__ringDraw(5);
 };
 
-const SC = ["sunset", "intro", "handover", "chart", "fold"];
+const SC = ["sunset", "lights", "split", "intro", "handover", "chart", "fold"];
 const LV = ["L", "M", "H"]; // the dial's level, low medium high
 
 // one run of the five scenes on a fresh page
@@ -85,6 +85,10 @@ async function measure(b, v) {
   const expTop = await p.evaluate(() => document.getElementById("experience").getBoundingClientRect().top + scrollY);
   // 1. the sunset: the sun sinks behind the skyline, the ring spins, the windows light up
   await scene("sunset", () => p.evaluate(scrollScene, [0, 1600, STEP]));
+  // 1b. the windows lighting up (the second part of the sunset), scrolled again from the start of the lights
+  await scene("lights", () => p.evaluate(scrollScene, [480, 1600, STEP]));
+  // 1c. the split: the strips slide away and About's tails land (one screen)
+  await scene("split", () => p.evaluate(scrollScene, [1600, 1600 + 900, STEP]));
   // 2. About's intro: land on About and watch it play (the planet flies in and keeps turning)
   await scene("intro", async () => { await p.evaluate(() => scrollTo(0, 1600 + innerHeight)); return p.evaluate(watchScene, 3500); });
   // 3. the hand-over: About lifts off, its cut lines bend into the chart's arcs (stops short of the drawing)

@@ -59,11 +59,12 @@
   <p>Each button opens the site with one fix switched on and a frame meter in the bottom left corner: frames per second now, the average frame time over the last two seconds, the dial's level, and the fixes that are on. Scroll the same way each time and compare. The fixes can be combined, like <code>?fix=1,2,5</code>.</p>
   <div class="links">
     <a class="alt" href="./?hud">Current live</a>
-    <a href="./?fix=all&amp;hud">Recommended: all five</a>
+    <a class="alt" href="./?fix=all&amp;hud">All five</a>
+    <a href="./?fix=all,6&amp;hud">Recommended: all five + fix 6</a>
   </div>
   <p class="note">The meter itself runs a small loop, so with <code>?hud</code> the page never fully rests. The dial can be pinned for a fair look at one level: add <code>&amp;quality=high</code>, <code>medium</code> or <code>low</code>.</p>
 
-  <h2>The five fixes</h2>
+  <h2>The six fixes</h2>
   <div class="fixes">
     <div class="fix"><span class="n">1</span><h3>Smarter start</h3>
       <p>Reads the graphics chip's name and the screen's pixel count before the page starts. A shared chip (Apple, Intel, AMD's laptop chips) on a big 2x screen starts on medium. Over 8 million pixels per frame, or software drawing, it starts on low.</p>
@@ -90,6 +91,11 @@
       <dl><dt>Visual cost</dt><dd>On medium and low, the planet turns and the ring spins at 30 frames a second instead of 60. On high, nearly nothing.</dd>
       <dt>Expected gain</dt><dd>The chart's 3D layer rests once drawn. Half the 3D work below high.</dd></dl>
       <div class="links"><a href="./?fix=5&amp;hud">Open fix 5</a></div></div>
+    <div class="fix"><span class="n">6</span><h3>Skyline as pictures</h3>
+      <p>Added after the first Mac test, which still dropped to near 0 fps while the windows lit up, and below 30 while the strips slid to About. The cause: the skyline was nine live SVG copies (one per strip) with a blur filter on every lit window, so each step of lights, and each frame of the slide, redid nine blurs. Now each strip has a canvas of its own slice: the skyline is drawn once per row of blocks, each window's glow is blurred once, and a strip redraws only when a step of lights changes (24 times over the whole sunset). The flickering windows sit on a second canvas that keeps the CSS flicker. Turns on fix 3 too.</p>
+      <dl><dt>Visual cost</dt><dd>None seen. Dark theme matches within 22 levels out of 255; on light, building edges soften by a pixel (0.2% of the frame).</dd>
+      <dt>Expected gain</dt><dd>Real GPU, uncapped, all five vs all five + 6: the lights 5.4 to 1.2 ms a frame (worst 33 to 2), the sunset 3.3 to 1.2, the slide 1.1 to 0.5. That is the same as with the skyline removed entirely. GPU layers for the moving strips were tried on top and gained nothing, so they are left out (they also cost memory, which crashed phones before).</dd></dl>
+      <div class="links"><a href="./?fix=6&amp;hud">Open fix 6</a><a class="alt" href="./?fix=all,6&amp;hud">All five + 6</a></div></div>
   </div>
 
   <h2>Results</h2>

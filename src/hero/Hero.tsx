@@ -17,6 +17,7 @@ import type { Quality } from "../quality/quality";
 import { BAKE_PUNCH, fix } from "../perf/flags";
 import { punchAll, punchTree, punchVars } from "../perf/punch";
 import { bakeStripShadows, freeStripShadows, type Baked, type StripShadows } from "../perf/shadows";
+import { SKY_BOX, initSkyCanvas } from "../perf/skyCanvas";
 import "./hero.css";
 
 const fill: CSSProperties = { position: "absolute", inset: 0 };
@@ -55,6 +56,12 @@ const SKY_SHOWN = BAKE_PUNCH ? punchAll(SKY) : SKY;
 /** The colour variables the hero and About draw with, punched by lab fix 3 with ?bakepunch. */
 const HERO_VARS = ["--sky", "--bld1", "--bld2", "--base", "--stripShadow", "--paper", "--ink", "--slab", "--slabHi", "--mute", "--hair", "--rule",
   "--knock", "--knockText", "--knock2", "--knock2Text", "--btn", "--btnText", "--tearEdge", "--tearEdge2", "--curl0", "--curl1", "--curl2"];
+
+/** Lab fix 6: a strip's slice of the skyline as canvases (perf/skyCanvas.ts): the lit windows, and the flickering ones. */
+function SkySlice({ i }: { i: number }) {
+  const b = SKY_BOX[i], at: CSSProperties = { position: "absolute", left: b.x, top: b.y, width: b.w, height: b.h };
+  return <><canvas className="skyMain" style={at} /><canvas className="skyFlk flk" style={at} /></>;
+}
 
 /** The labels on the window's edges (fitHero scales them less than the scene). */
 function Pins({ pinsRef }: { pinsRef: Ref<HTMLDivElement> }) {
@@ -131,7 +138,17 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
 
   // fit first, before paint: the ring sizes its canvas from the scale, and Experience measures the cut lines
   useLayoutEffect(() => fitHero(frame.current!, hero.current!, pins.current!), []);
-  useEffect(() => initHeroScroll(hero12.current!, pins.current!, state.current, { onLand: setLanded, onFigure: setFigureShown, onPast: setPast }), []);
+  // Lab fix 6: the skyline's canvases, drawn before the scroll first reports how many windows are lit
+  const sky = useRef<ReturnType<typeof initSkyCanvas> | null>(null);
+  useEffect(() => {
+    if (!fix(6)) return;
+    sky.current = initSkyCanvas(hero12.current!, frame.current!);
+    return () => { sky.current?.dispose(); sky.current = null; };
+  }, []);
+  useEffect(() => initHeroScroll(hero12.current!, pins.current!, state.current, {
+    onLand: setLanded, onFigure: setFigureShown, onPast: setPast,
+    onLights: fix(6) ? (n) => sky.current?.set(n) : undefined,
+  }), []);
   useEffect(() => startRing(ring.current!, { cuts: CUTS, state: state.current, onSlow }), []);
 
   // the frame is needed here and by App (for Experience), so both refs get it
@@ -159,7 +176,8 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
                 <div key={c.order} className="split" data-dir={c.dir} data-order={c.order}>
                   <Strip cut={c} shadow={shadows?.front[i]}>
                     <div className="scene12 front">
-                      <svg viewBox={`0 0 ${W} ${H}`} style={fill} dangerouslySetInnerHTML={{ __html: SKY_SHOWN }} />
+                      {fix(6) ? <SkySlice i={i} />
+                        : <svg viewBox={`0 0 ${W} ${H}`} style={fill} dangerouslySetInnerHTML={{ __html: SKY_SHOWN }} />}
                     </div>
                   </Strip>
                   <Tail cut={c} shadow={shadows?.tail[i]} />

@@ -8,13 +8,16 @@
 //   3 no live blur filters: the strip shadows, the sun's glow and the grain are drawn once as pictures
 //   4 one frame watcher for the whole page, and loops that rest when off screen (watch.ts)
 //   5 the 3D draws on demand, and at 30 fps below high
+//   6 the skyline drawn into canvases, its window glow blurred once (skyCanvas.ts). Turns on fix 3 too.
+//     ?fix=all,6 is everything.
 
 const params = new URLSearchParams(location.search);
 const raw = params.get("fix") ?? "";
 
 /** The fixes switched on by ?fix=. */
 export const FIXES: ReadonlySet<number> = new Set(
-  raw === "all" ? [1, 2, 3, 4, 5] : raw.split(",").map(Number).filter((n) => n >= 1 && n <= 5),
+  raw.split(",").flatMap((t) => (t === "all" ? [1, 2, 3, 4, 5] : [Number(t)])).filter((n) => n >= 1 && n <= 6)
+    .flatMap((n) => (n === 6 ? [3, 6] : [n])), // fix 6 builds on fix 3: without it the strips keep their live shadows
 );
 
 /** Is fix n on? */
