@@ -245,8 +245,8 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
   if (scrollY >= top() - 2) { complete(); state = "there"; }
   // the steps: Projects, at rest (its stage pinned over the hold), reached by the fold; and Contact, by this move
   const stops = [
-    addStop({ order: 3, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1600 }),
-    addStop({ order: 4, lo: top, ms: 0, arrive: play, leave: playBack }),
+    addStop({ order: 5, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1600 }),
+    addStop({ order: 6, lo: top, ms: 0, arrive: play, leave: playBack }),
   ];
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onResize);

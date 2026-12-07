@@ -8,9 +8,13 @@ import { EXP_LEN, FOLD_AT } from "./data";
 import { initExperience } from "./handover";
 import { startStars } from "./kurz-stars.js";
 import { initFold } from "./fold";
-import { addStop } from "../scroll/steps";
+import { addStop, addZone } from "../scroll/steps";
+import { ABOUT_SCROLL } from "../hero/geometry";
 import type { Quality } from "../quality/quality";
 import "./experience.css";
+
+/** How much farther than the wheel About's lift scrubs: about four notches. */
+const LIFT_GAIN = 2.5;
 
 const CROSSES = [[40, 40], [1400, 40], [40, 860], [1400, 860]];
 
@@ -49,11 +53,16 @@ export function Experience({ about, projects, quality }: { about: HTMLElement | 
     const play = initExperience(section.current, about, () => level.current);
     const stars = startStars(section.current, canvas.current, () => level.current);
     const stopFold = projects ? initFold(section.current, projects, stars, play) : () => {};
-    // the step: the chart, at rest, drawn. Just short of the fold, in its hold, so the fold's copies are made while
-    // the finished chart waits. A step down while it still draws finishes it; the next one folds.
+    // the steps. About lifting off the chart is scrubbed, at LIFT_GAIN times the wheel (about four notches), and
+    // carries straight on to the chart at rest, drawn: just short of the fold, in its hold, so the fold's copies are
+    // made while the finished chart waits. A step down while it still draws finishes it; the next one folds.
     const sec = section.current, top = () => sec.getBoundingClientRect().top + scrollY;
-    const stop = addStop({ order: 2, lo: () => top() + (FOLD_AT - 0.05) * innerHeight, ms: 1500, playing: () => !play.complete(), finish: play.finish });
-    return () => { stop(); stopFold(); stars.dispose(); play.dispose(); };
+    const stops = [
+      addZone({ lo: () => top() - ABOUT_SCROLL, hi: () => top() + innerHeight, gain: LIFT_GAIN, next: true }),
+      addStop({ order: 3, lo: () => top() + innerHeight, ms: 2400 }),
+      addStop({ order: 4, lo: () => top() + (FOLD_AT - 0.05) * innerHeight, ms: 900, playing: () => !play.complete(), finish: play.finish }),
+    ];
+    return () => { stops.forEach((s) => s()); stopFold(); stars.dispose(); play.dispose(); };
   }, [about, projects]);
 
   return (

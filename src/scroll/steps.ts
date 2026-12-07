@@ -8,6 +8,10 @@
 //     momentum tail can't start the next one.
 //   - A glide never moves against the page: if something still scrolls it the same way, it carries on from there.
 //   - Reduced motion: a step jumps straight to the next stop.
+// Some stretches stay scrubbed, because the move is worth watching at the visitor's own pace (the sunset, About
+// lifting off the chart): a zone. In a zone the wheel still scrubs, but each notch goes `gain` times as far, eased.
+// Reaching a zone's end ends the gesture there: the next move waits for a new one (or, with `next`, it follows
+// at once).
 import { busy } from "../quality/pageWatch";
 
 export type Stop = {
@@ -32,11 +36,49 @@ const QUIET = 180;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
+/** A scrubbed stretch, in page px. `next`: reaching the bottom carries on to the next stop at once. */
+export type Zone = { lo: () => number; hi: () => number; gain: number; next?: boolean };
+
 const stops: Stop[] = [];
+const zones: Zone[] = [];
 let moving = false, settled = true, lastWheel = 0;
 
 /** true while a step moves the page (other scroll listeners stand aside) */
-export const stepping = () => moving;
+export const stepping = () => moving || !!scrubRaf;
+
+/** Adds a scrubbed zone; returns its removal. */
+export function addZone(z: Zone): () => void {
+  zones.push(z);
+  return () => { zones.splice(zones.indexOf(z), 1); };
+}
+
+// the scrub: the page eases toward `target`, a little of the way each frame
+let target = 0, scrubRaf = 0, scrubZone: Zone | null = null;
+function scrub(z: Zone, dy: number) {
+  if (scrubZone !== z || !scrubRaf) target = scrollY;
+  scrubZone = z;
+  const lo = z.lo(), hi = z.hi();
+  target = Math.max(lo, Math.min(hi, target + dy * z.gain));
+  if (scrubRaf) return;
+  const step = () => {
+    const y = scrollY, d = target - y;
+    if (Math.abs(d) < 1.5) {
+      scrollTo(0, target); scrubRaf = 0;
+      // at an end: this gesture stops here; at the bottom of a `next` zone, on to the next stop
+      if (target >= hi - 1 || target <= lo + 1) {
+        settled = false;
+        if (z.next && target >= hi - 1) go(1);
+      }
+      return;
+    }
+    scrollTo(0, y + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16)); // at least a pixel: scroll positions round
+    busy();
+    scrubRaf = requestAnimationFrame(step);
+  };
+  scrubRaf = requestAnimationFrame(step);
+}
+/** The zone the page would scrub through from `y` going `dir`, if any. */
+const zoneAt = (y: number, dir: number) => zones.find((z) => (dir > 0 ? y >= z.lo() - 2 && y < z.hi() - 1 : y > z.lo() + 1 && y <= z.hi() + 2));
 
 /** Adds a stop; returns its removal. The first one starts the listeners. */
 export function addStop(s: Stop): () => void {
@@ -120,7 +162,10 @@ const onWheel = (e: WheelEvent) => {
   if (!settled && gap < QUIET) { e.preventDefault(); return; }
   settled = true;
   e.preventDefault();
-  go(e.deltaY > 0 ? 1 : -1);
+  const dir = e.deltaY > 0 ? 1 : -1;
+  const z = zoneAt(scrubRaf ? target : scrollY, dir);
+  if (z && !still()) scrub(z, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1));
+  else if (!scrubRaf) go(dir);
 };
 
 const DOWN = new Set(["ArrowDown", "PageDown", " "]), UP = new Set(["ArrowUp", "PageUp"]);
@@ -133,7 +178,7 @@ const onKey = (e: KeyboardEvent) => {
   const dir = e.key === " " ? (e.shiftKey ? -1 : 1) : DOWN.has(e.key) ? 1 : UP.has(e.key) ? -1 : 0;
   if (!dir) return;
   e.preventDefault();
-  if (moving || e.repeat) return;
+  if (moving || scrubRaf || e.repeat) return;
   settled = true;
   go(dir as 1 | -1);
 };

@@ -3,9 +3,9 @@
 //   2. one screen more: the strips slide up along their slant and About's tails rise into their place,
 //      then the gaps snap shut and the page lands on one whole sheet;
 //   3. ABOUT_SCROLL more (one wheel step), still pinned: About's animation pauses, then Experience takes over.
-// One step down from the top plays the sunset and the split to About on their own clock (scroll/steps.ts); one
-// step up plays them back. Scrolled some other way (the scrollbar, touch), a small scroll past the sunset glides
-// the rest of the way to About, and a small scroll up from About glides back to the night skyline.
+// The sunset is scrubbed, at SUNSET_GAIN times the wheel (scroll/steps.ts: about five notches). One step past it
+// plays the split to About; one step up from About glides back to the night skyline. Scrolled some other way (the
+// scrollbar, touch), a small scroll past the sunset glides the rest of the way, the same.
 // GSAP's ScrollTrigger reports the scroll position; the maths below turns it into the scene. (No GSAP
 // pinning: the frame is pinned by CSS position: sticky, which Experience's overlap relies on.)
 // initHeroScroll(hero12, pins, state, hooks) starts it and returns dispose().
@@ -15,7 +15,7 @@ import { ABOUT_SCROLL, CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
 import type { Quality } from "../quality/quality";
 import { busy } from "../quality/pageWatch";
-import { addStop, stepping } from "../scroll/steps";
+import { addStop, addZone, stepping } from "../scroll/steps";
 
 /** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
 export type HeroState = { p: number; splits: number[]; quality: Quality };
@@ -38,6 +38,8 @@ const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 
 const LAND = 0.85;
 /** Every other strip leaves a little later, so neighbours pull apart at the cuts though they all move the same way. */
 const LAG = 0.15;
+/** How much farther than the wheel the sunset scrubs: about five notches. */
+const SUNSET_GAIN = 3.2;
 
 export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: HeroState, hooks: HeroHooks): () => void {
   const splits = [...hero12.querySelectorAll<HTMLElement>(".split")];
@@ -107,10 +109,12 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   // over the whole page, so every scroll position reaches render(), always the live one
   const trigger = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => render(self.scroll()) });
   addEventListener("scroll", onSnap, { passive: true });
-  // the steps: the top, and About (pinned for ABOUT_SCROLL), reached through the night skyline
+  // the steps: the top, the night skyline (the sunset scrubbed between them), and About (pinned for ABOUT_SCROLL)
   const stops = [
     addStop({ order: 0, lo: () => 0, ms: 0 }),
-    addStop({ order: 1, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, via: () => [SUNSET_SCROLL], ms: [1700, 1100] }),
+    addStop({ order: 1, lo: () => SUNSET_SCROLL, ms: 1700 }),
+    addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: 1100 }),
+    addZone({ lo: () => 0, hi: () => SUNSET_SCROLL, gain: SUNSET_GAIN }),
   ];
   render(scrollY);
 

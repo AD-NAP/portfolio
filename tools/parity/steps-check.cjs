@@ -1,5 +1,7 @@
-// The page's steps (src/scroll/steps.ts), with real wheel input: one mouse notch per move, top to Contact and back;
-// then one long trackpad-like gesture (a stream of small deltas with a decaying tail) must make exactly one move.
+// The page's steps (src/scroll/steps.ts), with real wheel input: one mouse notch at a time, top to Contact and back
+// (the sunset and About's lift scrub, faster than the wheel; the rest are timed moves); then one long trackpad-like
+// gesture (a stream of small deltas with a decaying tail) from the top must stop at the night skyline (1600), the
+// end of the sunset's zone, and go no further.
 // Checks each move is monotonic and lands on a stop, and counts the notches.
 //   node tools/parity/steps-check.cjs <page url> [WxH]
 const { chromium } = require("module").createRequire(process.env.PW_PATH || "C:/Users/Admin/Documents/Workspace/projects/portfolio-lab/package.json")("playwright");
@@ -30,10 +32,10 @@ const high = (u) => u + (u.includes("?") ? "&" : "?") + "quality=high";
   const up = [path[path.length - 1]];
   for (let i = 0; i < 20 && up[up.length - 1] > 0; i++) { const r = await move(-100); if (r.back > 0.5) { bad++; console.log("moved back", r); } up.push(r.y); }
   console.log(`up: ${up.length - 1} notches`, up.join(" > "));
-  // one trackpad gesture from the top: 90 events over 1.5 s, decaying; exactly one move
+  // one trackpad gesture from the top: 90 events over 1.5 s, decaying; it ends at the night skyline
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(800);
   for (let i = 0; i < 90; i++) { await p.mouse.wheel(0, Math.max(1, 60 * Math.pow(0.95, i))); await p.waitForTimeout(16); }
-  const g = await settle(), stop1 = path[1];
+  const g = await settle(), stop1 = 1600;
   const one = Math.abs(g - stop1) < 2; if (!one) bad++;
   console.log(`one gesture: ${one ? "ok" : "FAIL"}`, { landed: g, expected: stop1 });
   if (errs.length) { bad++; console.log(errs); }
