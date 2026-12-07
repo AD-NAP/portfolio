@@ -53,14 +53,15 @@ export function Experience({ about, projects, quality }: { about: HTMLElement | 
     const play = initExperience(section.current, about, () => level.current);
     const stars = startStars(section.current, canvas.current, () => level.current);
     const stopFold = projects ? initFold(section.current, projects, stars, play) : () => {};
-    // the steps. About lifting off the chart is scrubbed, at LIFT_GAIN times the wheel (about four notches), and
-    // carries straight on to the chart at rest, drawn: just short of the fold, in its hold, so the fold's copies are
-    // made while the finished chart waits. A step down while it still draws finishes it; the next one folds.
+    // the steps. About lifting off the chart is scrubbed, at LIFT_GAIN times the wheel (about four notches). The
+    // chart then rests, drawn, just short of the fold, in its hold, so the fold's copies are made while the finished
+    // chart waits; the pinned stretch between looks the same, so the page jumps across it. A step down while the
+    // chart still draws finishes it and folds.
     const sec = section.current, top = () => sec.getBoundingClientRect().top + scrollY;
+    const chartAt = () => top() + (FOLD_AT - 0.05) * innerHeight;
     const stops = [
-      addZone({ lo: () => top() - ABOUT_SCROLL, hi: () => top() + innerHeight, gain: LIFT_GAIN, next: true }),
-      addStop({ order: 3, lo: () => top() + innerHeight, ms: 2400 }),
-      addStop({ order: 4, lo: () => top() + (FOLD_AT - 0.05) * innerHeight, ms: 900, playing: () => !play.complete(), finish: play.finish }),
+      addZone({ lo: () => top() - ABOUT_SCROLL, hi: () => top() + innerHeight, gain: LIFT_GAIN, rest: chartAt }),
+      addStop({ order: 4, lo: chartAt, ms: 2400, playing: () => !play.complete(), finish: play.finish }),
     ];
     return () => { stops.forEach((s) => s()); stopFold(); stars.dispose(); play.dispose(); };
   }, [about, projects]);

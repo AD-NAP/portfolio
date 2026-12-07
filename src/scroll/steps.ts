@@ -10,8 +10,9 @@
 //   - Reduced motion: a step jumps straight to the next stop.
 // Some stretches stay scrubbed, because the move is worth watching at the visitor's own pace (the sunset, About
 // lifting off the chart): a zone. In a zone the wheel still scrubs, but each notch goes `gain` times as far, eased.
-// Reaching a zone's end ends the gesture there: the next move waits for a new one (or, with `next`, it follows
-// at once).
+// Reaching a zone's end ends the gesture there: the next move waits for a new one. A zone may end short of where
+// the page rests (`rest`) when nothing on screen changes between the two (the chart, pinned): the page jumps
+// across that stretch both ways, so no notch is spent on a still screen.
 import { busy } from "../quality/pageWatch";
 
 export type Stop = {
@@ -24,7 +25,7 @@ export type Stop = {
   ms: number | number[];
   /** points the glide from the stop above eases through on the way (the night skyline) */
   via?: () => number[];
-  /** something still plays here: a step down finishes it (`finish`) instead of moving on */
+  /** something still plays here: a step down finishes it (`finish`) a moment before moving on */
   playing?: () => boolean;
   finish?: () => void;
   /** this stop's own move in from the stop above, and out to it (resolve when the page has arrived) */
@@ -36,8 +37,8 @@ const QUIET = 180;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-/** A scrubbed stretch, in page px. `next`: reaching the bottom carries on to the next stop at once. */
-export type Zone = { lo: () => number; hi: () => number; gain: number; next?: boolean };
+/** A scrubbed stretch, in page px. `rest`: where the page rests below it, looking the same as at `hi`. */
+export type Zone = { lo: () => number; hi: () => number; gain: number; rest?: () => number };
 
 const stops: Stop[] = [];
 const zones: Zone[] = [];
@@ -55,7 +56,9 @@ export function addZone(z: Zone): () => void {
 // the scrub: the page eases toward `target`, a little of the way each frame
 let target = 0, scrubRaf = 0, scrubZone: Zone | null = null;
 function scrub(z: Zone, dy: number) {
-  if (scrubZone !== z || !scrubRaf) target = scrollY;
+  // up from where the zone's end rests: across the still stretch at once, then scrub
+  if (!scrubRaf && z.rest && scrollY > z.hi() + 1) scrollTo(0, z.hi());
+  if (scrubZone !== z || !scrubRaf) target = Math.min(scrollY, z.hi());
   scrubZone = z;
   const lo = z.lo(), hi = z.hi();
   target = Math.max(lo, Math.min(hi, target + dy * z.gain));
@@ -64,10 +67,10 @@ function scrub(z: Zone, dy: number) {
     const y = scrollY, d = target - y;
     if (Math.abs(d) < 1.5) {
       scrollTo(0, target); scrubRaf = 0;
-      // at an end: this gesture stops here; at the bottom of a `next` zone, on to the next stop
+      // at an end: this gesture stops here (at the bottom, across to where the page rests)
       if (target >= hi - 1 || target <= lo + 1) {
         settled = false;
-        if (z.next && target >= hi - 1) go(1);
+        if (z.rest && target >= hi - 1) scrollTo(0, z.rest());
       }
       return;
     }
@@ -78,7 +81,8 @@ function scrub(z: Zone, dy: number) {
   scrubRaf = requestAnimationFrame(step);
 }
 /** The zone the page would scrub through from `y` going `dir`, if any. */
-const zoneAt = (y: number, dir: number) => zones.find((z) => (dir > 0 ? y >= z.lo() - 2 && y < z.hi() - 1 : y > z.lo() + 1 && y <= z.hi() + 2));
+const zoneAt = (y: number, dir: number) =>
+  zones.find((z) => (dir > 0 ? y >= z.lo() - 2 && y < z.hi() - 1 : y > z.lo() + 1 && y <= (z.rest?.() ?? z.hi()) + 2));
 
 /** Adds a stop; returns its removal. The first one starts the listeners. */
 export function addStop(s: Stop): () => void {
@@ -134,12 +138,13 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 async function go(dir: 1 | -1) {
   const at = where(scrollY);
   const here = Number.isInteger(at) ? stops[at] : null;
-  if (dir > 0 && here?.playing?.()) { here.finish?.(); return; }
   const i = Number.isInteger(at) ? at + dir : dir > 0 ? Math.ceil(at) : Math.floor(at);
   if (i < 0 || i >= stops.length) return;
   const to = stops[i], from = stops[i - dir];
   moving = true; settled = false;
   try {
+    // still playing here (the chart drawing in): finish it, and let the next scene get ready, then move on
+    if (dir > 0 && here?.playing?.()) { here.finish?.(); await new Promise((r) => setTimeout(r, 300)); }
     if (still()) { scrollTo(0, dir > 0 ? to.lo() : to.hi?.() ?? to.lo()); return; }
     if (dir > 0 && to.arrive) return await to.arrive();
     if (dir < 0 && from?.leave) return await from.leave();
