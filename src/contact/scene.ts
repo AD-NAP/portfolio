@@ -14,7 +14,8 @@ export function sea(): string {
       d += `L${x} ${(y + Math.sin(((x + ph) / len) * Math.PI * 2) * amp + Math.sin((x + ph * 2) / (len * 0.37)) * amp * 0.3).toFixed(1)}`;
     }
     d += `L${W + 40} ${H + 20}Z`;
-    s += `<path d="${d}" fill="var(--seaShadow)" transform="translate(0 -5)"/><path d="${d}" fill="var(--sea${i})"/>`;
+    // the back strip casts no shadow: it would sit on the sky as a dark line along the horizon
+    s += `${i ? `<path d="${d}" fill="var(--seaShadow)" transform="translate(0 -5)"/>` : ""}<path d="${d}" fill="var(--sea${i})"/>`;
   }
   return s;
 }

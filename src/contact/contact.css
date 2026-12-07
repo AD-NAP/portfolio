@@ -14,10 +14,12 @@ html[data-theme="dark"] .contactSec { --paper: #16181f; --ink: #ece6dc; --mute: 
   --sea0: #20263a; --sea1: #1b2132; --sea2: #171c2b; --sea3: #131724; --seaShadow: rgba(0,0,0,.45); }
 
 .cStage { position: relative; height: 100vh; overflow: clip; background: var(--paper); }
-.cSky { position: absolute; left: 0; right: 0; top: 0; height: var(--horizon); }
+/* the sky runs a little under the sea, so the back strip's troughs show sky, not a dark band */
+.cSky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--horizon) + 24px * var(--ck, 1)); }
 .cSky.night { background: linear-gradient(var(--night0), var(--night1)); }
 .cSky.dawn { background: linear-gradient(var(--dawn0), var(--dawn1)); opacity: 0; }
-.cSea { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 6px); bottom: 0; background: var(--sea3); }
+.cSea { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 6px); bottom: 0;
+  background: linear-gradient(transparent calc(190px * var(--ck, 1)), var(--sea3) 0); } /* the front colour only below the strips */
 .cSea svg { display: block; width: 100%; height: calc(200px * var(--ck, 1)); }
 
 .cFrame { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform: translate(-50%, -50%) scale(var(--ck, 1)); }
