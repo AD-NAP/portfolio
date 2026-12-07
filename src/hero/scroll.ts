@@ -16,6 +16,7 @@ import { WIN_STEPS } from "./skyline.js";
 import type { Quality } from "../quality/quality";
 import { busy } from "../quality/pageWatch";
 import { addStop, addZone, stepping } from "../scroll/steps";
+import { intro } from "../about/About";
 
 /** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
 export type HeroState = { p: number; splits: number[]; quality: Quality };
@@ -113,7 +114,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   const stops = [
     addStop({ order: 0, lo: () => 0, ms: 0 }),
     addStop({ order: 1, lo: () => SUNSET_SCROLL, ms: 1700 }),
-    addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: 1100 }),
+    addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: 1100, playing: intro.playing, hurry: intro.hurry }),
     addZone({ lo: () => 0, hi: () => SUNSET_SCROLL, gain: SUNSET_GAIN }),
   ];
   render(scrollY);

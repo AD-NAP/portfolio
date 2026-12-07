@@ -79,6 +79,19 @@ export function InkFilters() {
   );
 }
 
+// The intro now playing, for the page's steps (scroll/steps.ts): a step down waits while it plays, so it can't be
+// skipped by accident; extra steps play it faster, in tiers, as the chart's drawing does: up to 2, as is; 3 to 5,
+// 1.75x; 6 or more, 2.5x.
+let live: Animation[] = [], hurried = 0;
+export const intro = {
+  playing: () => live.some((a) => a.playState === "running"),
+  hurry() {
+    hurried++;
+    const rate = hurried >= 6 ? 2.5 : hurried >= 3 ? 1.75 : 1;
+    live.forEach((a) => a.updatePlaybackRate(rate));
+  },
+};
+
 /** The intro: plays while `landed` is true, and its cleanup cancels it when you scroll back up (or on
  *  unmount). Returns the two refs it needs: put `cards` on the cards' container and `sheet` on the whole sheet. */
 export function useIntro(landed: boolean) {
@@ -87,7 +100,8 @@ export function useIntro(landed: boolean) {
   useEffect(() => {
     if (!landed || !cards.current || !sheet.current) return;
     const anims = playIntro(cards.current, sheet.current);
-    return () => anims.forEach((a) => a.cancel());
+    live = anims; hurried = 0;
+    return () => { anims.forEach((a) => a.cancel()); if (live === anims) live = []; };
   }, [landed]);
   return { cards, sheet };
 }

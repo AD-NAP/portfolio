@@ -23,14 +23,14 @@ const high = (u) => u + (u.includes("?") ? "&" : "?") + "quality=high";
   };
   const max = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight);
   let bad = 0, n = 0, path = [0];
-  for (; n < 20 && path[path.length - 1] < max - 1; n++) {
+  for (; n < 30 && path[path.length - 1] < max - 1; n++) {
     const r = await move(100); if (r.back > 0.5) { bad++; console.log("moved back", r); }
     if (r.y === path[path.length - 1]) { path.push(r.y); continue; } // a step that finished something in place
     path.push(r.y);
   }
   console.log(`down: ${n} notches`, path.join(" > "));
   const up = [path[path.length - 1]];
-  for (let i = 0; i < 20 && up[up.length - 1] > 0; i++) { const r = await move(-100); if (r.back > 0.5) { bad++; console.log("moved back", r); } up.push(r.y); }
+  for (let i = 0; i < 30 && up[up.length - 1] > 0; i++) { const r = await move(-100); if (r.back > 0.5) { bad++; console.log("moved back", r); } up.push(r.y); }
   console.log(`up: ${up.length - 1} notches`, up.join(" > "));
   // one trackpad gesture from the top: 90 events over 1.5 s, decaying; it ends at the night skyline
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(800);

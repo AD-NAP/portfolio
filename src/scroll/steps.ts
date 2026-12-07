@@ -145,17 +145,22 @@ function glide(start: number, pts: number[], ms: number[]): Promise<void> {
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Something still plays at the stop the page rests on (About's intro, the chart drawing in): a step down can't
+ *  skip it, only hurry it along. Counted at most every 150 ms: a trackpad swipe sends dozens of wheel events, and
+ *  should count as about one. True when the step is held. */
+function held(): boolean {
+  const at = where(scrollY), here = Number.isInteger(at) ? stops[at] : null;
+  if (!here?.playing?.()) return false;
+  const now = performance.now();
+  if (now - lastHurry >= 150) { lastHurry = now; here.hurry?.(); }
+  return true;
+}
+
 /** One step down (+1) or up (-1). */
 async function go(dir: 1 | -1) {
   const at = where(scrollY);
   const here = Number.isInteger(at) ? stops[at] : null;
-  // something still plays here (the chart drawing in): a step down can't skip it, only hurry it along
-  // (counted at most every 150 ms: a trackpad swipe sends dozens of wheel events, and should count as about one)
-  if (dir > 0 && here?.playing?.()) {
-    const now = performance.now();
-    if (now - lastHurry >= 150) { lastHurry = now; here.hurry?.(); }
-    return;
-  }
+  if (dir > 0 && held()) return;
   const i = Number.isInteger(at) ? at + dir : dir > 0 ? Math.ceil(at) : Math.floor(at);
   if (i < 0 || i >= stops.length) return;
   const to = stops[i], from = stops[i - dir];
@@ -184,6 +189,7 @@ const onWheel = (e: WheelEvent) => {
   settled = true;
   e.preventDefault();
   const dir = e.deltaY > 0 ? 1 : -1;
+  if (dir > 0 && !scrubRaf && held()) return;
   const z = zoneAt(scrubRaf ? target : scrollY, dir);
   if (z && !still()) scrub(z, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1));
   else if (!scrubRaf) go(dir);
