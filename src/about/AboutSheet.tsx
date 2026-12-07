@@ -5,7 +5,7 @@
 import { useId } from "react";
 import { TEAR } from "./tear";
 
-/** The torn hole with the night sky behind it. Every copy needs its own ids for its clip, gradients
+/** The broken hole with the night sky behind it. Every copy needs its own ids for its clip, gradients
  *  and filter (ids must be unique on the page), so they come from useId. */
 function Tear() {
   const p = useId().replace(/[^a-zA-Z0-9_-]/g, "") + "_";
@@ -15,19 +15,23 @@ function Tear() {
       <defs>
         <clipPath id={`${p}hole`}><path d={TEAR.hole} /></clipPath>
         <linearGradient id={`${p}sky`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0b0f1a" /><stop offset="1" stopColor="#1c1f30" /></linearGradient>
-        <filter id={`${p}lift`} x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="3" dy="8" stdDeviation="6" floodOpacity=".35" /></filter>
-        <linearGradient id={`${p}curl`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style={{ stopColor: "var(--curl0)" }} /><stop offset=".55" style={{ stopColor: "var(--curl1)" }} /><stop offset="1" style={{ stopColor: "var(--curl2)" }} />
-        </linearGradient>
       </defs>
       <g clipPath={url("hole")}>
         <rect width="520" height="400" fill={url("sky")} />
         {TEAR.stars.map((s, i) => <circle key={i} {...s} fill="#f1ece4" />)}
         {TEAR.city.map((c, i) => <rect key={i} {...c} />)}
       </g>
-      <path d={TEAR.hole} fill="none" style={{ stroke: "var(--tearEdge)" }} strokeWidth="5" strokeLinejoin="round" />
-      <path d={TEAR.hole} fill="none" style={{ stroke: "var(--tearEdge2)" }} strokeWidth="1.2" transform="translate(1.5 2)" />
-      {TEAR.flaps.map(([a, b, c1, c2]) => <path key={a} d={`M${a} C ${c1} ${c2} ${b} Z`} fill={url("curl")} filter={url("lift")} />)}
+      {/* the wall's broken thickness, just inside the edge, and its shadow falling into the hole */}
+      <g clipPath={url("hole")}>
+        <path d={TEAR.hole} fill="none" style={{ stroke: "var(--wallShade)" }} strokeWidth="34" strokeLinejoin="miter" />
+        <path d={TEAR.hole} fill="none" style={{ stroke: "var(--wall)" }} strokeWidth="16" strokeLinejoin="miter" />
+      </g>
+      {/* the chipped rim, and the cracks out across the sheet: a dark line with a light lip beside it */}
+      <path d={TEAR.hole} fill="none" style={{ stroke: "var(--rim)" }} strokeWidth="2.2" strokeLinejoin="miter" />
+      <g strokeLinecap="round">
+        {TEAR.cracks.map((c, i) => <line key={`h${i}`} x1={+c.x1 + 0.9} y1={+c.y1 + 0.9} x2={+c.x2 + 0.9} y2={+c.y2 + 0.9} strokeWidth={+c.w * 0.7} style={{ stroke: "var(--crackHi)" }} />)}
+        {TEAR.cracks.map((c, i) => <line key={i} x1={c.x1} y1={c.y1} x2={c.x2} y2={c.y2} strokeWidth={c.w} style={{ stroke: "var(--crack)" }} />)}
+      </g>
     </svg>
   );
 }

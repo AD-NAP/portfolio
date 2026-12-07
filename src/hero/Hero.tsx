@@ -55,7 +55,7 @@ function Tail({ cut, shadow }: { cut: Cut; shadow?: Baked }) {
 const SKY_SHOWN = BAKE_PUNCH ? punchAll(SKY) : SKY;
 /** The colour variables the hero and About draw with, punched by lab fix 3 with ?bakepunch. */
 const HERO_VARS = ["--sky", "--bld1", "--bld2", "--base", "--stripShadow", "--paper", "--ink", "--slab", "--slabHi", "--mute", "--hair", "--rule",
-  "--knock", "--knockText", "--knock2", "--knock2Text", "--btn", "--btnText", "--tearEdge", "--tearEdge2", "--curl0", "--curl1", "--curl2"];
+  "--knock", "--knockText", "--knock2", "--knock2Text", "--btn", "--btnText", "--wall", "--wallShade", "--rim", "--crack", "--crackHi"];
 
 /** Lab fix 6: a strip's slice of the skyline as canvases (perf/skyCanvas.ts): the lit windows, and the flickering ones. */
 function SkySlice({ i }: { i: number }) {
