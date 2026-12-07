@@ -39,8 +39,8 @@ const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 
 const LAND = 0.85;
 /** Every other strip leaves a little later, so neighbours pull apart at the cuts though they all move the same way. */
 const LAG = 0.15;
-/** How long the sunset plays: one step from the top runs all of it, to the night skyline (no scrubbing). */
-const SUNSET_MS = 2200;
+/** How long one step from the top takes: the sunset, then straight on into the strips sliding to About. */
+const HERO_MS = 3300;
 
 export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: HeroState, hooks: HeroHooks): () => void {
   const splits = [...hero12.querySelectorAll<HTMLElement>(".split")];
@@ -114,11 +114,11 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   // over the whole page, so every scroll position reaches render(), always the live one
   const trigger = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => render(self.scroll()) });
   addEventListener("scroll", onSnap, { passive: true });
-  // the steps: the top, the night skyline (one step plays the whole sunset, SUNSET_MS), and About (pinned for ABOUT_SCROLL)
+  // the steps: the top, and About (pinned for ABOUT_SCROLL). One step plays the sunset and the strips sliding to
+  // About as one move (HERO_MS), with no pause at the night skyline
   const stops = [
     addStop({ order: 0, lo: () => 0, ms: 0 }),
-    addStop({ order: 1, lo: () => SUNSET_SCROLL, ms: SUNSET_MS }),
-    addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: 1100, playing: intro.playing, hurry: intro.hurry }),
+    addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: HERO_MS, playing: intro.playing, hurry: intro.hurry }),
   ];
   render(scrollY);
 
