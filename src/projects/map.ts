@@ -73,7 +73,7 @@ const GM = (() => {
   const [lx, ly] = [566, 612], lake = blob(lx, ly, 156, 96, 1);
   const inW = (x: number, y: number) => ((x - lx) / 168) ** 2 + ((y - ly) / 106) ** 2 < 1 || gulfIn(x + 12, y);
   // the open ground on each sheet, clear of the printed text, where trees and hills may go
-  const open = [0, 1, 2].flatMap((k) => [[26, etop(k) + (k === 2 ? 10 : 452), 294, etop(k) + (k === 2 ? 150 : 590)], [440, etop(k) + 410, 630, etop(k) + 590], [666, etop(k) + 300, 934, etop(k) + 548]]);
+  const open = [0, 1, 2].flatMap((k) => [[26, etop(k) + 452, 294, etop(k) + 590], [440, etop(k) + 410, 630, etop(k) + 590], [666, etop(k) + 300, 934, etop(k) + 548]]);
   const inOpen = (x: number, y: number) => open.some(([a, b, c, d]) => x > a && x < c && y > b && y < d);
   // the road: 01, a wide sweep from Woodlands over the hills, above the lake, over the bridge and down the lake's west side;
   // 02, a long diagonal, then a loop east by The Forge and Ashwell and back by the Mill; 03, a gentle arc, then a long run east to the lighthouse
@@ -108,7 +108,9 @@ const GM = (() => {
     longs.push(g);
   }
   const sn: Pt[] = [];
-  const sound = (x: number, y: number) => { if (sn.some(([a, b]) => Math.abs(a - x) < 24 && Math.abs(b - y) < 14)) return; sn.push([x, y]); add(x, y, `<text class="snd" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${Math.round(4 + r() * 16)}</text>`); };
+  // Atlantis, sunk in the south-east sea off the Lighthouse (sheet 03's third panel); the soundings keep clear of it
+  const [ax, ay] = [905, 1786];
+  const sound = (x: number, y: number) => { if (Math.abs(x - ax) < 46 && y > ay - 30 && y < ay + 44) return; if (sn.some(([a, b]) => Math.abs(a - x) < 24 && Math.abs(b - y) < 14)) return; sn.push([x, y]); add(x, y, `<text class="snd" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${Math.round(4 + r() * 16)}</text>`); };
   for (let i = 0; i < 500 && sn.length < 20; i++) { const n = r() < .5, x = n ? r() * 340 : 700 + r() * 260, y = n ? r() * 320 : 1450 + r() * 410; if ((n ? seaN(x, y) : seaS(x, y)) && !inGap(y) && x > 6 && x < 950) sound(x, y); }
   ([[30, 1092], [92, 1118], [40, 1160], [140, 1150], [200, 1182], [60, 1206], [214, 1290], [150, 1336], [40, 1356], [94, 1380], [24, 1300]] as Pt[]).forEach(([x, y]) => { if (!inGap(y)) sound(x, y); });
   // a couple of wave marks on the open water
@@ -125,10 +127,9 @@ const GM = (() => {
     longs.push(g);
   }
   T(lx + 10, 562, "Lake of Forethought"); T(96, 1098, "Western Gulf");
-  // the boat on the gulf, with its wake; Atlantis, sunk further in
+  // the boat on the gulf, with its wake
   const [sx, sy] = [150, 1190];
   add(sx, sy, `<path class="sym" d="M${sx - 13} ${sy}h26l-5 6h-16ZM${sx} ${sy}v-24M${sx} ${sy - 23}l11 18h-11M${sx - 1} ${sy - 21}l-9 15h9"/><path class="ray" d="M${sx + 16} ${sy + 4}q14 4 28 0q12 -4 22 2"/>`);
-  const [ax, ay] = [118, 1318];
   add(ax, ay, `<circle class="atl" cx="${ax}" cy="${ay}" r="15"/><path class="sym" d="M${ax - 8} ${ay + 6}v-9l2 -2M${ax - 3} ${ay + 6}v-13M${ax + 2} ${ay + 6}v-6l1 -1M${ax + 7} ${ay + 6}v-11M${ax - 11} ${ay + 6}h22"/><text class="pl" x="${ax}" y="${ay + 30}" text-anchor="middle">Atlantis?</text>`);
   // the compass rose, once, in the foot of sheet 01's first panel
   const [rx, ry] = [84, 524];

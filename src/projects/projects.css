@@ -106,6 +106,10 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gsh { position: absolute; left: 0; top: 0; width: 330.6px; height: 600px; border-radius: 4px; pointer-events: none; box-shadow: 0 22px 40px -22px var(--shadow); }
 .projSec .glift { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 400px 30%; transition: translate .35s ease; }
 .projSec .gi:not(.on) .glift:hover { translate: 0 -8px; }
+/* the folded cover's outline on hover (and on keyboard focus), over the lift */
+.projSec .gsheet > .gpn > .gf:first-child { transition: outline-color .25s ease; outline: 2px solid transparent; outline-offset: 4px; }
+.projSec .gi:not(.on) .glift:hover .gsheet > .gpn > .gf:first-child,
+.projSec .gi:not(.on) .glift:has(.gtg:focus-visible) .gsheet > .gpn > .gf:first-child { outline-color: #fff; }
 .projSec .gsheet { position: absolute; left: 0; top: 0; width: 320px; height: 600px; transform-style: preserve-3d; }
 /* three panels, each hinged on the left edge of the one after the one before; folded behind the cover at rest */
 .projSec .gpn { position: absolute; top: 0; left: 0; width: 320px; height: 600px; transform-style: preserve-3d; transform-origin: 0 50%; }
@@ -129,7 +133,8 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gcells div + div { border-left: 1px solid var(--hair); padding-left: 12px; }
 .projSec .gcells span { color: var(--ink); }
 .projSec .gprob { left: 26px; right: 26px; top: 320px; opacity: 0; }
-.projSec .gtg { all: unset; position: absolute; left: 0; top: 0; width: 320px; height: 300px; cursor: pointer; z-index: 3; }
+/* folded, the whole cover is the button; open, only its label */
+.projSec .gtg { all: unset; position: absolute; left: 0; top: 0; width: 320px; height: 600px; cursor: pointer; z-index: 3; }
 .projSec .gtg span { position: absolute; left: 26px; top: 268px; font: 10.5px var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 3px;
   background: color-mix(in srgb, var(--sheet) 84%, transparent); box-shadow: 0 0 8px 5px color-mix(in srgb, var(--sheet) 84%, transparent); }
 .projSec .gtg:hover span { color: var(--red); }

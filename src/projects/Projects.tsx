@@ -66,8 +66,6 @@ type SheetProps = { k: number; p: Project; open: boolean; onToggle: (k: number) 
 
 /** One folded sheet: the cover (panel I) and panels II and III folded behind it, each hinged on the one before. */
 function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
-  // sheet 03's cover sits lower, under the gulf
-  const off = k === 2 ? 150 : 0;
   return (
     // sheets 02 and 03 drop onto the table once the Experience fold has landed on sheet 01 (dl, in turn by --i)
     <div className={`gi${k ? " dl" : ""}${open ? " on" : ""}`} id={`projSheet${k}`} style={{ "--i": k - 1 } as CSSProperties}>
@@ -76,15 +74,15 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
         <div className="glift"><div className="gsheet">
           <div className="gpn">
             <Face k={k} i={0}>
-              <div className="gcov" style={{ left: 0, top: off, width: 320, height: 600 - off }}>
-                <svg className="gmap" viewBox={`0 0 320 ${600 - off}`} style={{ height: 600 - off }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: CARTOUCHE }} />
+              <div className="gcov" style={{ left: 0, top: 0, width: 320, height: 600 }}>
+                <svg className="gmap" viewBox="0 0 320 600" style={{ height: 600 }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: CARTOUCHE }} />
                 <div className="gcart"><span className="m">Sheet {no(k)} of 03</span><i>{p.name}</i><span className="m">Projects series</span></div>
                 <p className="gsum w">{p.line}</p>
                 <div className="gcells m w"><div>Stack<br /><span>{p.stack}</span></div><div>{p.cell[0]}<br /><span>{p.cell[1]}</span></div></div>
                 <div className="gprob w"><div className="m lab">I. The problem</div><p className="q">{p.problem}</p></div>
                 <button ref={toggleRef} className="gtg" type="button" aria-expanded={open} aria-controls={`projSheet${k}`}
-                  aria-label={`${open ? "Fold back" : "Unfold"} sheet ${no(k)}, ${p.name}`} onClick={() => onToggle(k)}>
-                  <span>{open ? "Fold back ×" : "Unfold the sheet ↗"}</span>
+                  aria-label={`${open ? "Fold back" : "Unfold"} map ${no(k)}, ${p.name}`} onClick={() => onToggle(k)}>
+                  <span>{open ? "Fold back ×" : "Unfold this map ↗"}</span>
                 </button>
               </div>
             </Face>
