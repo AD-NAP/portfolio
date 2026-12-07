@@ -35,9 +35,9 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projHead .huge { font: 400 132px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; }
 .projSec .tag { left: 80px; top: 262px; font: italic 20px Georgia, serif; color: var(--mute); margin: 0; }
 /* a figure we haven't sourced yet: hatched plate with its caption */
-.projSec .plate { right: 60px; top: 96px; width: 230px; height: 300px; background: repeating-linear-gradient(135deg, var(--slab) 0 12px, var(--hatch) 12px 24px); outline: 1px solid var(--rule);
-  display: grid; place-items: center; text-align: center; }
-.projSec .plate span { font: 11px/1.7 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--mute); background: var(--paper); padding: 8px 12px; max-width: 80%; }
+/* the figure: a marble thinker at a laptop, a sticker cut-out like About's (its soft shadow is in the picture) */
+.projSec .plate { right: 60px; top: 96px; width: 230px; height: 300px; margin: 0; display: grid; place-items: end center; transform: rotate(2deg); }
+.projSec .plate img { width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
 .projSec .hint { right: 60px; top: 432px; width: 230px; color: var(--mute); }
 
 /* shared print: small mono caps, svg text, the red marks, the wear's scuffs */
