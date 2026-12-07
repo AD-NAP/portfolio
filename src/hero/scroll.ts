@@ -47,6 +47,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   const creams = [...hero12.querySelectorAll<HTMLElement>(".cream")];
   const whole = hero12.querySelector<HTMLElement>(".wholeSheet")!;
   const haze = hero12.querySelector<HTMLElement>(".sunHaze")!;
+  const cards = hero12.querySelector<HTMLElement>(".aboutCards");
 
   let lastP = -1, lastQ = -1;
   const render = (y: number) => {
@@ -78,6 +79,8 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
       c.style.filter = sn >= 1 ? "none" : "";
     }
     whole.style.opacity = sn >= 0.9 ? "1" : "0";
+    // until About shows, its sheet and cards (the links: Email, GitHub, LinkedIn) can't be clicked or tabbed to
+    if (whole.inert !== sn < 0.9) { whole.inert = sn < 0.9; if (cards) cards.inert = sn < 0.9; }
     // the whole sheet is opaque now and covers the strips, the ring and the haze: stop painting them
     hero12.classList.toggle("covered", sn >= 0.9);
     hooks.onFigure(sn >= 0.9);
