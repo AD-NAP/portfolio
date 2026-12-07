@@ -178,7 +178,7 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
     const g = ++gen;
     // wait for the maps to settle (a sheet still unfolding has no final road yet)
     const w0 = performance.now();
-    while (projects.dataset.mapOpen === "moving" && performance.now() - w0 < 1500) await frame();
+    while (projects.dataset.mapOpen === "moving" && performance.now() - w0 < 5000) await frame(); // a switch takes about 2.2 s
     if (g !== gen) { glided(); return arrived; }
     route();
     const to = top(), t0 = performance.now();

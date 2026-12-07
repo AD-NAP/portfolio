@@ -55,8 +55,9 @@ const run = (x: number, y: number, a: number, len: number, w: number) => {
     x = nx; y = ny; t += step;
   }
 };
-// [which edge point, how far it runs]: longer to the sides, where there is room on the sheet
-([[2, 120], [7, 80], [12, 70], [17, 130], [22, 90], [26, 150], [31, 110], [36, 70], [40, 95], [45, 140], [48, 60]] as const)
+// [which edge point, how far it runs]: longer to the sides, where there is room on the sheet; none off the top,
+// where the head rises (short ones there read as stray marks)
+([[2, 120], [7, 80], [12, 70], [17, 130], [22, 90], [26, 150], [31, 110], [45, 140], [48, 60]] as const)
   .forEach(([i, len]) => { const [x, y] = edge[i]; run(x, y, Math.atan2((y - cy) * 1.38, x - cx), len, 2.1); });
 
 export const TEAR = {

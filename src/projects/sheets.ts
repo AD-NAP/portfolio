@@ -122,13 +122,14 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
     };
     raf = requestAnimationFrame(step);
   });
-  let cur = -1, queue = Promise.resolve();
-  // which sheet is open once the row has settled (data-map-open: "-1" for none, "moving" while one opens or
-  // closes), for Contact's trail, which picks up where the open sheet's road leaves it
+  let cur = -1, queue = Promise.resolve(), pending = 0;
+  // which sheet is open once the row has settled (data-map-open: "-1" for none, "moving" from a click until every
+  // queued fold and unfold is done: a switch folds one and opens the next, and is "moving" all the way through), for
+  // Contact's trail, which picks up where the open sheet's road leaves it
   const settled = (v: string) => (root.dataset.mapOpen = v);
   settled("-1");
-  const open = async (k: number) => { cur = k; onOpen(k); settled("moving"); await play(k, 1, OPEN_MS); if (cur === k) settled(String(k)); };
-  const close = async (k: number) => { onOpen(-1); settled("moving"); await play(k, 0, CLOSE_MS); cur = -1; settled("-1"); };
+  const open = async (k: number) => { cur = k; onOpen(k); await play(k, 1, OPEN_MS); };
+  const close = async (k: number) => { onOpen(-1); await play(k, 0, CLOSE_MS); cur = -1; };
 
   fit();
   addEventListener("resize", fit);
@@ -136,15 +137,16 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
     toggle(k) {
       if (items[k].hasAttribute("data-wait")) return; // still waiting to drop in (the Experience fold, fold.ts)
       const g = gen;
+      pending++; settled("moving");
       queue = queue.then(async () => {
         if (g !== gen) return;
         if (cur === k) return close(k);
         if (cur >= 0) await close(cur);
         if (g === gen) return open(k);
-      });
+      }).finally(() => { if (--pending === 0 && g === gen) settled(String(cur)); });
     },
     // everything folded back at once (the Experience fold, scrolled back into)
-    reset() { gen++; queue = Promise.resolve(); cur = -1; t.fill(0); onOpen(-1); settled("-1"); draw(); },
+    reset() { gen++; queue = Promise.resolve(); pending = 0; cur = -1; t.fill(0); onOpen(-1); settled("-1"); draw(); },
     dispose() { gen++; cancelAnimationFrame(raf); removeEventListener("resize", fit); stage.style.removeProperty("--pk"); },
   };
 }
