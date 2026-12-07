@@ -1,6 +1,6 @@
 // Scroll for Experience: About's frame lifts off (it is sticky; the page carries it up). The next scroll step
-// past it plays the drawing on its own clock: the stars come out one by one, the lines join them, and the red
-// course runs last. It plays once per page load and then stays, whichever way the page scrolls.
+// past it plays the drawing on its own clock: the stars come out a few at a time, then every line joins them at
+// once, and the red course runs last. It plays once per page load and then stays, whichever way the page scrolls.
 // An imperative island: initExperience(section, aboutFrame, quality) starts it and returns { dispose, complete,
 // finish }. dispose removes every listener and node it added and undoes every style it set outside the section;
 // complete and finish are for the fold, which needs the finished chart.
@@ -19,8 +19,9 @@ const acos = (v: number) => Math.acos(Math.max(-1, Math.min(1, v)));
 const asin = (v: number) => Math.asin(Math.max(-1, Math.min(1, v)));
 const pt = (m: DOMMatrix, x: number, y: number) => new DOMPoint(x, y).matrixTransform(m);
 
-/** Each role's share of the drawing phase. */
-const WIN = [[0, 0.28], [0.3, 0.58], [0.6, 0.88]];
+/** The drawing, in three beats (shares of PLAY_MS): the stars come out a few at a time (STARS, BATCH at once,
+ *  role by role), then every white line draws at the same time with the names (LINES), then the red course (COURSE). */
+const STARS = [0, 0.5], BATCH = 3, LINES = [0.52, 0.76], COURSE = [0.8, 0.97];
 /** Points per bending line, by quality level (low, medium, high). */
 const POINTS = [32, 48, 48];
 
@@ -49,6 +50,8 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     nm: [...c.querySelectorAll<SVGTextElement>(".name, .meta")],
   }));
   cons.forEach((c) => c.st.forEach((el) => { el.style.transformBox = "fill-box"; el.style.transformOrigin = "center"; }));
+  // every star in order, role by role, and how many batches they come out in
+  const stars = cons.flatMap((c) => c.st), batches = Math.ceil(stars.length / BATCH);
   const fitExp = () => stage.style.setProperty("--ek", String(Math.min(innerWidth / 1440, innerHeight / 900)));
 
   // The hand-over: About stays put while a sheet of blank paper fades over its print, and its ten
@@ -143,14 +146,20 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     key.style.opacity = String(show);
     if (starCanvas) starCanvas.style.opacity = showOp;
     key.style.transform = `translateY(${(1 - out(seg(a, 0.72, 1))) * 24}px)`;
-    cons.forEach((c, k) => {
-      const t = seg(d, WIN[k][0], WIN[k][1]), n = c.st.length;
+    const lines = inOut(seg(d, LINES[0], LINES[1]));
+    cons.forEach((c) => {
       c.el.style.opacity = showOp;
-      c.st.forEach((el, i) => { const v = back(seg(t, (i / n) * 0.5, (i / n) * 0.5 + 0.14)); el.style.opacity = String(Math.min(1, v)); el.style.transform = `scale(${v})`; });
-      c.ln.forEach((ln, i) => { ln.style.strokeDasharray = `${seg(t, 0.45 + (i / c.ln.length) * 0.4, 0.45 + ((i + 1) / c.ln.length) * 0.4)} 1`; });
-      c.nm.forEach((el) => (el.style.opacity = String(seg(t, 0.8, 1))));
+      c.ln.forEach((ln) => { ln.style.strokeDasharray = `${lines} 1`; });
+      c.nm.forEach((el) => (el.style.opacity = String(seg(d, LINES[0] + 0.1, LINES[1]))));
     });
-    const cr = seg(d, 0.88, 0.97);
+    // batch b of the stars pops in over its slot; the stars in a batch only a beat apart
+    const slot = (STARS[1] - STARS[0]) / batches;
+    stars.forEach((el, i) => {
+      const b = Math.floor(i / BATCH), at = STARS[0] + b * slot + (i % BATCH) * slot * 0.15;
+      const v = back(seg(d, at, at + slot * 0.9));
+      el.style.opacity = String(Math.min(1, v)); el.style.transform = `scale(${v})`;
+    });
+    const cr = seg(d, COURSE[0], COURSE[1]);
     path.style.strokeDasharray = cr < 1 ? `${cr} 1` : ".004 .008";
     path.style.opacity = cr > 0 ? String(show) : "0";
     if (fix(4)) {
