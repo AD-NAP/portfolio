@@ -12,7 +12,12 @@ import { TEAR } from "./tear";
 import type { Quality } from "../quality/quality";
 import "./about.css";
 
-const CHIN = 130; // the person's head rises over the paper above this line (the ears overlap VISION a little); the shoulders stay in the hole
+const CHIN = 165; // the person's head rises over the paper above this line (the ears overlap VISION a little); the shoulders stay in the hole
+/** Breaking the fourth wall: the arm on the left reaches out past the hole's edge, over the paper, everywhere left
+ *  of ARM_X between the chin and RESULTS' top (ARM_Y, in the figure's units), so it passes behind that word. */
+const ARM_X = 250, ARM_Y = 334;
+/** The cut-out, as large as fills the hole: its place in the figure's units. */
+const FIG = { x: 56, y: -78, w: 388, h: 1100 };
 
 /** The person behind the sheet, pushing out through the tear. Clipped to the hole plus everything
  *  above the chin, with a soft shadow round the inside of the hole below it. */
@@ -20,13 +25,13 @@ function Figure({ shown }: { shown: boolean }) {
   return (
     <svg className="figure" viewBox="0 0 520 400" style={{ opacity: shown ? 1 : 0 }} role="img" aria-label="Me in a grey suit and a panda mascot head, climbing out of a tear in the page">
       <defs>
-        <clipPath id="figClip"><path d={TEAR.hole} /><rect x="-200" y="-500" width="920" height={500 + CHIN} /></clipPath>
+        <clipPath id="figClip"><path d={TEAR.hole} /><rect x="-200" y="-500" width="920" height={500 + CHIN} /><rect x="-200" y={CHIN} width={200 + ARM_X} height={ARM_Y - CHIN} /></clipPath>
         <clipPath id="holeOnly"><path d={TEAR.hole} /></clipPath>
         <clipPath id="belowChin"><rect x="-200" y={CHIN} width="920" height="600" /></clipPath>
         <filter id="figShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="12" stdDeviation="10" floodColor="#10131c" floodOpacity=".45" /></filter>
         <filter id="figSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10" /></filter>
       </defs>
-      <g clipPath="url(#figClip)"><g className="climb" filter="url(#figShadow)"><image href="img/panda.webp" x="95" y="-70" width="323" height="916" /></g></g>
+      <g clipPath="url(#figClip)"><g className="climb" filter="url(#figShadow)"><image href="img/panda.webp" x={FIG.x} y={FIG.y} width={FIG.w} height={FIG.h} /></g></g>
       <g clipPath="url(#belowChin)"><g clipPath="url(#holeOnly)"><path d={TEAR.hole} fill="none" stroke="#000" strokeWidth="38" opacity=".7" filter="url(#figSoft)" /></g></g>
     </svg>
   );
