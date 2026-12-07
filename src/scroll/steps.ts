@@ -23,6 +23,9 @@ export type Stop = {
   hi?: () => number;
   /** how long the glide from the stop above takes; with `via`, one duration per leg */
   ms: number | number[];
+  /** the glide's pace (default: eased in and out). The Experience fold eases each of its own parts, so its glide is
+   *  even: eased as a whole, its middle (the second fold) would rush by three times as fast. */
+  curve?: (t: number) => number;
   /** points the glide from the stop above eases through on the way (the night skyline) */
   via?: () => number[];
   /** something still plays here: a step down doesn't move on until it is over; it calls `hurry` instead */
@@ -120,7 +123,7 @@ function where(y: number): number {
 
 /** Glides from here along the path `start` > `pts` (page px), each leg eased on its own clock. A leg the page is
  *  already partly past (it was scrolled some other way) takes only its share of the time. */
-function glide(start: number, pts: number[], ms: number[]): Promise<void> {
+function glide(start: number, pts: number[], ms: number[], curve = ease): Promise<void> {
   return new Promise((done) => {
     const y0 = scrollY, down = pts[pts.length - 1] > y0;
     const legs: { a: number; b: number; ms: number }[] = [];
@@ -134,7 +137,7 @@ function glide(start: number, pts: number[], ms: number[]): Promise<void> {
     if (!legs.length) return done();
     let leg = 0, t0 = performance.now();
     const step = (now: number) => {
-      const l = legs[leg], k = clamp((now - t0) / l.ms), y = l.a + (l.b - l.a) * ease(k);
+      const l = legs[leg], k = clamp((now - t0) / l.ms), y = l.a + (l.b - l.a) * curve(k);
       scrollTo(0, down ? Math.max(scrollY, y) : Math.min(scrollY, y));
       busy();
       if (k >= 1) { leg++; t0 = now; }
@@ -176,7 +179,7 @@ async function go(dir: 1 | -1) {
     const lower = dir > 0 ? to : from!, ms = Array.isArray(lower.ms) ? lower.ms : [lower.ms];
     const via = lower.via?.() ?? [], end = dir > 0 ? to.lo() : to.hi?.() ?? to.lo();
     const start = dir > 0 ? from?.hi?.() ?? from?.lo() ?? 0 : from!.lo();
-    await glide(start, dir > 0 ? [...via, end] : [...via.reverse(), end], dir > 0 ? ms : [...ms].reverse());
+    await glide(start, dir > 0 ? [...via, end] : [...via.reverse(), end], dir > 0 ? ms : [...ms].reverse(), lower.curve);
   } finally {
     moving = false; quietBar(false);
   }

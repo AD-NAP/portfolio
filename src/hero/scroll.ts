@@ -15,7 +15,7 @@ import { ABOUT_SCROLL, CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
 import type { Quality } from "../quality/quality";
 import { busy } from "../quality/pageWatch";
-import { addStop, addZone, stepping } from "../scroll/steps";
+import { addStop, stepping } from "../scroll/steps";
 import { intro } from "../about/About";
 
 /** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
@@ -39,8 +39,8 @@ const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 
 const LAND = 0.85;
 /** Every other strip leaves a little later, so neighbours pull apart at the cuts though they all move the same way. */
 const LAG = 0.15;
-/** How much farther than the wheel the sunset scrubs (about eight notches), and how softly each notch eases (lower is softer). */
-const SUNSET_GAIN = 2, SUNSET_EASE = .09;
+/** How long the sunset plays: one step from the top runs all of it, to the night skyline (no scrubbing). */
+const SUNSET_MS = 2200;
 
 export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: HeroState, hooks: HeroHooks): () => void {
   const splits = [...hero12.querySelectorAll<HTMLElement>(".split")];
@@ -114,12 +114,11 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   // over the whole page, so every scroll position reaches render(), always the live one
   const trigger = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => render(self.scroll()) });
   addEventListener("scroll", onSnap, { passive: true });
-  // the steps: the top, the night skyline (the sunset scrubbed between them), and About (pinned for ABOUT_SCROLL)
+  // the steps: the top, the night skyline (one step plays the whole sunset, SUNSET_MS), and About (pinned for ABOUT_SCROLL)
   const stops = [
     addStop({ order: 0, lo: () => 0, ms: 0 }),
-    addStop({ order: 1, lo: () => SUNSET_SCROLL, ms: 1700 }),
+    addStop({ order: 1, lo: () => SUNSET_SCROLL, ms: SUNSET_MS }),
     addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: 1100, playing: intro.playing, hurry: intro.hurry }),
-    addZone({ lo: () => 0, hi: () => SUNSET_SCROLL, gain: SUNSET_GAIN, ease: SUNSET_EASE }),
   ];
   render(scrollY);
 

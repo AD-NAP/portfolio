@@ -256,7 +256,7 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
   };
   // the steps: Projects, at rest (its stage pinned over the hold), reached by the fold; and Contact, by this move
   const stops = [
-    addStop({ order: 5, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1600, beforeUp: foldMap }),
+    addStop({ order: 5, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1700, curve: (t) => t, beforeUp: foldMap }),
     addStop({ order: 6, lo: top, ms: 0, arrive: play, leave: playBack }),
   ];
   addEventListener("scroll", onScroll, { passive: true });

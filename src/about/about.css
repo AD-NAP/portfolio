@@ -33,6 +33,13 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
   clip-path: inset(-30px calc(100% + 30px) -30px -30px); transition: clip-path .45s cubic-bezier(.65,0,.35,1); }
 .w2 .knock { color: var(--knock2Text); background: var(--knock2); box-shadow: 0 0 0 22px var(--knock2); }
 .wholeSheet .word:hover .knock { clip-path: inset(-30px -30px -30px -30px); }
+/* RESULTS' block again, in the cards over the tear, so on hover it covers the person climbing out (the hover is the
+   sheet's word: this copy lets the pointer through) */
+.aboutCards > .wFront { top: 546px; pointer-events: none; }
+.wFront .lead, .wFront .huge:not(.knock) { visibility: hidden; } .wFront .lead { margin-bottom: 34px; }
+.wFront .huge { font-size: 214px; }
+.wFront .knock { color: var(--knock2Text); background: var(--knock2); box-shadow: 0 0 0 22px var(--knock2); }
+.wholeSheet:has(.w2:hover) ~ .aboutCards .wFront .knock { clip-path: inset(-30px -30px -30px -30px); }
 .w1 { top: 6px; } .w1 .lead { margin-bottom: 34px; }
 .w2 { top: 546px; } .w2 .lead { margin-bottom: 34px; }
 .hero .tear { position: absolute; inset: auto; left: 460px; top: 280px; width: 520px; height: 400px; overflow: visible; }

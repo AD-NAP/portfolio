@@ -59,7 +59,14 @@ function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Qualit
 
 /** The cards on top of the sheet: the person in the tear, the planet sticker and the links. */
 export function AboutCards({ figureShown, paused, quality }: { figureShown: boolean; paused: boolean; quality: Quality }) {
-  return <><Figure shown={figureShown} /><StickerAndLinks paused={paused} quality={quality} /></>;
+  return (
+    <>
+      <Figure shown={figureShown} />
+      {/* RESULTS' ink block, over the person in the tear: shown while the sheet's RESULTS is hovered (about.css) */}
+      <div className="word wFront" aria-hidden="true"><div className="lead">To</div><div className="hw"><div className="huge">RESULTS</div><div className="huge knock">RESULTS</div></div></div>
+      <StickerAndLinks paused={paused} quality={quality} />
+    </>
+  );
 }
 
 /** The duotone filters that print the paintings inside VISION and RESULTS. */
