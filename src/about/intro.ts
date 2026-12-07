@@ -35,6 +35,7 @@ export function playIntro(cards: Element, sheet: Element): Animation[] {
   add(".corner", up(-12), 600, 100, 120);
   add(".stack .reveal", up(), 650, 300, 70);
   add(".aboutNote", up(), 800, 650);
+  add(".aboutMore", up(), 800, 850);
   add(".sunStamp", [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], 600, 1000, 0, "cubic-bezier(.34,1.6,.64,1)");
   add(".plates b, .plates p", up(16), 600, 1150, 110);
   add(".year, .bc", up(12), 600, 1500, 100);

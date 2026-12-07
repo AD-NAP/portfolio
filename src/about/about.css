@@ -43,6 +43,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .aboutNote { left: 80px; top: 96px; width: 300px; font: 700 28px/1.15 Bahnschrift, "Arial Narrow", sans-serif; letter-spacing: .01em; }
 .stack span { display: block; }
 .wholeSheet .reveal { opacity: 0; }
+.aboutMore { position: absolute; left: 80px; top: 300px; width: 290px; margin: 0; font: 15.5px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
 .stack { left: 1080px; top: 72px; width: 320px; font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.01em; }
 /* bottom left: a museum-style key to the figures, under the hero's sun as a printed stamp */
 .plates { position: absolute; left: 80px; top: 600px; width: 300px; color: var(--ink); }

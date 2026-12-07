@@ -69,6 +69,7 @@ function Words() {
       <div className="mono corner reveal" style={{ left: 80 }}>No. 01 / About</div>
       <div className="mono corner reveal" style={{ left: 1080 }}>SG / 2026</div>
       <div className="aboutNote reveal"><h2>About me</h2>Shafik Adam.<br />Software engineer<br />at Azbil, Singapore.<br />I build cloud backends<br />and AI tools.</div>
+      <p className="aboutMore reveal">Outside work, I build to learn: an AWS study agent that cites its sources, a controller that plans a building&apos;s energy a day ahead, and explainer videos made in code. Each one starts as a written plan, and ends with notes on what I&apos;d do differently.</p>
       <div className="stack"><b className="reveal">Stack</b>{STACK.map((t) => <span key={t} className="reveal">{t}</span>)}</div>
       <div className="plates">
         <span className="sunStamp reveal" /><b className="reveal">Plates</b>
