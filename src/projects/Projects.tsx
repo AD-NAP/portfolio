@@ -169,7 +169,7 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
           <img src="img/thinker-laptop.webp" width={690} height={853} decoding="async"
             alt="A sticker of a Greek marble philosopher on an office chair, chin on hand, reading a laptop that rests on a column" />
         </figure>
-        <div className="mono hint">Three maps.<br />Worth exploring.</div>
+        <p className="hint poem">Three maps, folded small,<br />each road planned before the walk.<br />Unfold, and explore.</p>
         <div className="gcol">
           {PROJECTS.map((p, k) => (
             <Sheet key={p.name} k={k} p={p} open={open === k} onToggle={toggle} toggleRef={(el) => { toggles.current[k] = el; }} />
