@@ -27,3 +27,7 @@ body.solo .frame { width: 100vw; height: 100vh; aspect-ratio: auto; border-radiu
 .skip { position: fixed; left: 16px; top: -60px; z-index: 60; padding: 8px 14px; border-radius: 999px; background: #f1ece4; color: #10131c;
   font: 600 13px "Segoe UI", system-ui, sans-serif; text-decoration: none; transition: top .2s ease; }
 .skip:focus-visible { top: 16px; outline: 2px solid #ff3b2a; outline-offset: 2px; }
+/* the scrollbar: a quiet thumb, hidden while the page steps or scrubs (scroll/steps.ts), so its jumps don't show */
+html { scrollbar-color: rgba(150,156,170,.45) transparent; }
+html[data-theme="light"] { scrollbar-color: rgba(16,19,28,.3) transparent; }
+html.stepping { scrollbar-color: transparent transparent; }

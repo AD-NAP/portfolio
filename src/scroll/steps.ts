@@ -44,6 +44,16 @@ const stops: Stop[] = [];
 const zones: Zone[] = [];
 let moving = false, settled = true, lastWheel = 0;
 
+// The scrollbar's thumb hides while the page steps or scrubs: the steps move it in jumps (across the chart's still
+// stretch, for one), which reads as a glitch. A class on <html>, a moment after the last move (page.css); the bar
+// keeps its width, so nothing reflows.
+let barTimer = 0;
+function quietBar(on: boolean) {
+  clearTimeout(barTimer);
+  if (on) document.documentElement.classList.add("stepping");
+  else barTimer = window.setTimeout(() => document.documentElement.classList.remove("stepping"), 600);
+}
+
 /** true while a step moves the page (other scroll listeners stand aside) */
 export const stepping = () => moving || !!scrubRaf;
 
@@ -63,10 +73,11 @@ function scrub(z: Zone, dy: number) {
   const lo = z.lo(), hi = z.hi();
   target = Math.max(lo, Math.min(hi, target + dy * z.gain));
   if (scrubRaf) return;
+  quietBar(true);
   const step = () => {
     const y = scrollY, d = target - y;
     if (Math.abs(d) < 1.5) {
-      scrollTo(0, target); scrubRaf = 0;
+      scrollTo(0, target); scrubRaf = 0; quietBar(false);
       // at an end: this gesture stops here (at the bottom, across to where the page rests)
       if (target >= hi - 1 || target <= lo + 1) {
         settled = false;
@@ -143,7 +154,7 @@ async function go(dir: 1 | -1) {
   const i = Number.isInteger(at) ? at + dir : dir > 0 ? Math.ceil(at) : Math.floor(at);
   if (i < 0 || i >= stops.length) return;
   const to = stops[i], from = stops[i - dir];
-  moving = true; settled = false;
+  moving = true; settled = false; quietBar(true);
   try {
     if (still()) { scrollTo(0, dir > 0 ? to.lo() : to.hi?.() ?? to.lo()); return; }
     if (dir > 0 && to.arrive) return await to.arrive();
@@ -154,7 +165,7 @@ async function go(dir: 1 | -1) {
     const start = dir > 0 ? from?.hi?.() ?? from?.lo() ?? 0 : from!.lo();
     await glide(start, dir > 0 ? [...via, end] : [...via.reverse(), end], dir > 0 ? ms : [...ms].reverse());
   } finally {
-    moving = false;
+    moving = false; quietBar(false);
   }
 }
 
