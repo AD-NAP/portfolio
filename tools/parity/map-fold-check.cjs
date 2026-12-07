@@ -14,7 +14,7 @@ const out = process.argv[2];
     await p.mouse.click(r.x, r.y); await p.waitForTimeout(2600); await p.mouse.move(720, 450);
     await p.mouse.wheel(0, -100);
     const seen = [];
-    for (let i = 0; i < 14; i++) { await p.waitForTimeout(250); seen.push(await p.evaluate(() => [document.querySelector(".projSec").dataset.mapOpen, (window.__fold ?? -1).toFixed(2), document.querySelector(".fCover .gcart i")?.textContent])); if (i === 7) await p.screenshot({ path: `${out}/back${k}-up.png` }); }
+    for (let i = 0; i < 14; i++) { await p.waitForTimeout(250); seen.push(await p.evaluate(() => [document.querySelector(".projSec").dataset.mapOpen, (window.__fold ?? -1).toFixed(2), document.querySelector(".fCover .gcart i")?.textContent])); if ([1,3,5,7].includes(i)) await p.screenshot({ path: `${out}/back${k}-up${i}.png` }); }
     await p.waitForTimeout(1500);
     // and down again: it lands on sheet k
     await p.mouse.wheel(0, 100);

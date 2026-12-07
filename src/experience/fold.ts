@@ -2,7 +2,8 @@
 // (the right third over the middle, then the middle over the left), so the back of the middle panel, which
 // is the cover of the map last opened (sheet 01 until one is: data-last-map on Projects), ends up on top. The folded
 // strip then shrinks evenly and travels onto that sheet's real cover, and the real sheet takes over in one frame;
-// the other two drop in. Scrolled back up, it plays backwards from the same sheet.
+// the other two drop in. Scrolled back up, it plays backwards from the same sheet: an open one first folds where
+// it is (parked, sheets.ts), so the strip grows from there and unfolds into the chart.
 // It plays at the end of Experience's pinned track, on one fixed layer in screen pixels (like the About
 // hand-over), with copies of the finished chart, made while the finished chart holds still just before. Projects
 // is pulled up one screen under the track, so the whole row is on screen, at rest, when the strip lands in slot 1;
@@ -174,7 +175,7 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
     idle = idleCall(() => { idle = 0; if (!step(g)) buildIdle(g); });
   };
 
-  let landed = false, shown = false, raf = 0;
+  let landed = false, shown = false, raf = 0, lastP = 0;
   const draw = () => {
     raf = 0;
     const g = geo ?? measure(), vh = g.vh, y = -sec.getBoundingClientRect().top;
@@ -182,7 +183,12 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
     const p = END * vh - y < 1 ? 1 : clamp((y - FOLD_AT * vh) / (FOLD_LEN * vh));
     window.__fold = p;
     const on = p > 0 && p < 1, hold = y >= HOLD * vh && p < 1;
-    if (p < 1 && landed) projects.dispatchEvent(new Event("foldback")); // back into the fold: an open sheet folds
+    // back into the fold: the open sheet folds where it is (parked, as large as open) and the strip takes it from
+    // there; landed again, a parked sheet folds back into its slot; back on the chart, it goes home at once
+    if (p < 1 && landed) projects.dispatchEvent(new Event("foldback"));
+    if (p >= 1 && !landed) projects.dispatchEvent(new Event("foldland"));
+    if (p <= 0 && lastP > 0) projects.dispatchEvent(new Event("foldhome"));
+    lastP = p;
     // the sheet to fold from or land on: the last one opened, chosen while the fold isn't playing (or on its first
     // frame back, once the open sheet has folded); a new cover copy means the layer's copies are laid out again
     if (!on || (p < 1 && landed)) { const k = lastMap(); if (k !== T) aim(k); }

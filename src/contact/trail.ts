@@ -245,12 +245,12 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
   fit();
   reset();
   if (scrollY >= top() - 2) { complete(); state = "there"; }
-  /** Going back up to Experience with a map open: it folds back into its slot first (through its own button, so
-   *  the row and React agree), then the Experience fold plays backwards from it. */
+  /** Going back up to Experience with a map open: it folds where it is, as large as open (sheets.ts, park), then the
+   *  Experience fold grows it from there and unfolds it into the chart. */
   const foldMap = async () => {
     const k = projects.dataset.mapOpen;
     if (k === undefined || k === "-1") return;
-    if (k !== "moving") projects.querySelector<HTMLButtonElement>(`#projSheet${k} .gtg`)?.click();
+    projects.dispatchEvent(new Event("foldpark"));
     const t0 = performance.now();
     while (projects.dataset.mapOpen !== "-1" && performance.now() - t0 < 4000) await frame();
   };

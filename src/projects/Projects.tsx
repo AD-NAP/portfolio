@@ -134,8 +134,9 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
     if (!sec) return;
     const r = initRow(sec, (k) => { openRef.current = k; setOpen(k); });
     row.current = r;
-    // the Experience fold, scrolled back into: everything folds back at once
-    const onFoldBack = () => r.reset();
+    // the Experience fold: scrolled back into, everything folds at once (an open sheet where it is); going up, the open
+    // sheet folds where it is first (park); back on the chart, it goes home; landed on again, it folds into its slot
+    const onFoldBack = () => r.reset(), onPark = () => r.park(), onHome = () => r.home(), onLand = () => r.land();
     // only while Projects is on screen
     const shown = () => { const b = sec.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
     // Esc folds the open sheet and puts focus back on its cover
@@ -152,10 +153,16 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
       r.toggle(k);
     };
     sec.addEventListener("foldback", onFoldBack);
+    sec.addEventListener("foldpark", onPark);
+    sec.addEventListener("foldhome", onHome);
+    sec.addEventListener("foldland", onLand);
     addEventListener("keydown", onKey);
     addEventListener("pointerdown", onDown);
     return () => {
       sec.removeEventListener("foldback", onFoldBack);
+      sec.removeEventListener("foldpark", onPark);
+      sec.removeEventListener("foldhome", onHome);
+      sec.removeEventListener("foldland", onLand);
       removeEventListener("keydown", onKey);
       removeEventListener("pointerdown", onDown);
       r.dispose(); row.current = null;

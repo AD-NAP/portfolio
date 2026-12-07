@@ -45,8 +45,11 @@ function layout(w: number, h: number, ex = 0) {
 }
 /** How long an open and a fold take, in ms. */
 const OPEN_MS = 1250, CLOSE_MS = 900;
+/** The open amount where a sheet is folded but still in the middle, as large as open: going back up to Experience,
+ *  the open sheet folds only this far (park), and the Experience fold plays back from it there. */
+const PARK = .32;
 
-export type Row = { toggle: (k: number) => void; reset: () => void; dispose: () => void };
+export type Row = { toggle: (k: number) => void; park: () => void; reset: () => void; home: () => void; land: () => void; dispose: () => void };
 
 /** `root` holds the stage (`.projStage`), the sheets (`.gi`), and the line and note
  *  that fade as one opens (`.tag`, `.hint`). */
@@ -122,7 +125,7 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
     };
     raf = requestAnimationFrame(step);
   });
-  let cur = -1, queue = Promise.resolve(), pending = 0;
+  let cur = -1, queue = Promise.resolve(), pending = 0, parked = -1;
   // which sheet is open once the row has settled (data-map-open: "-1" for none, "moving" from a click until every
   // queued fold and unfold is done: a switch folds one and opens the next, and is "moving" all the way through), for
   // Contact's trail, which picks up where the open sheet's road leaves it
@@ -131,23 +134,52 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
   // data-last-map: the sheet opened last, which the Experience fold lands on and folds back from (fold.ts)
   const open = async (k: number) => { cur = k; root.dataset.lastMap = String(k); onOpen(k); await play(k, 1, OPEN_MS); };
   const close = async (k: number) => { onOpen(-1); await play(k, 0, CLOSE_MS); cur = -1; };
+  // runs fn after everything queued; "moving" until the queue is empty. A reset (gen) drops what was queued, and
+  // its count: only this generation's moves count down.
+  const enqueue = (fn: (g: number) => Promise<void> | void) => {
+    const g = gen;
+    pending++; settled("moving");
+    queue = queue.then(() => (g === gen ? fn(g) : undefined)).finally(() => { if (g === gen && --pending === 0) settled(String(cur)); });
+  };
 
   fit();
   addEventListener("resize", fit);
   return {
     toggle(k) {
       if (items[k].hasAttribute("data-wait")) return; // still waiting to drop in (the Experience fold, fold.ts)
-      const g = gen;
-      pending++; settled("moving");
-      queue = queue.then(async () => {
-        if (g !== gen) return;
+      enqueue(async (g) => {
         if (cur === k) return close(k);
         if (cur >= 0) await close(cur);
         if (g === gen) return open(k);
-      }).finally(() => { if (--pending === 0 && g === gen) settled(String(cur)); });
+      });
     },
-    // everything folded back at once (the Experience fold, scrolled back into)
-    reset() { gen++; queue = Promise.resolve(); pending = 0; cur = -1; t.fill(0); onOpen(-1); settled("-1"); draw(); },
+    // going back up to Experience: the open sheet folds where it is, as large as open, and stays there for the
+    // Experience fold to take it back up (with reduced motion there is no fold: it folds back into its slot)
+    park() {
+      enqueue(async (g) => {
+        const k = cur;
+        if (k < 0) return;
+        onOpen(-1);
+        await play(k, still ? 0 : PARK, CLOSE_MS);
+        if (g === gen) { cur = -1; if (!still) parked = k; }
+      });
+    },
+    // the Experience fold, scrolled back into: everything folds at once, the open sheet (if it is that far) parked
+    reset() {
+      const k = cur >= 0 ? cur : parked, far = k >= 0 && t[k] >= PARK - 1e-6; // still opening, short of PARK: into its slot
+      gen++; queue = Promise.resolve(); pending = 0; cur = -1; parked = -1; t.fill(0);
+      if (far && !still) { t[k] = PARK; parked = k; }
+      onOpen(-1); settled("-1"); draw();
+    },
+    // the fold is back on the chart, the row off screen: the parked sheet goes back to its slot
+    home() { if (parked < 0) return; t[parked] = 0; parked = -1; draw(); },
+    // the fold landed on the parked sheet (scrolled back down before it got home): it folds back into its slot
+    land() {
+      if (parked < 0) return;
+      const k = parked;
+      parked = -1;
+      enqueue(() => play(k, 0, CLOSE_MS));
+    },
     dispose() { gen++; cancelAnimationFrame(raf); removeEventListener("resize", fit); stage.style.removeProperty("--pk"); },
   };
 }
