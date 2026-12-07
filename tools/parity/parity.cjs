@@ -17,6 +17,8 @@ const STATES = [
   // the drawing plays on its own clock once the page is a little past the lift (1.02 screens); __expT holds it
   ["chart-mid", async (p) => p.evaluate(() => { window.__expT = .5; const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 1.1); })],
   ["chart", async (p) => p.evaluate(() => { window.__expT = 1; const e = document.getElementById("experience"); scrollTo(0, e.getBoundingClientRect().top + scrollY + innerHeight * 1.2); })],
+  // Contact, landed on directly: shown complete, with no road (the road only plays from the end of Projects)
+  ["contact", async (p) => { await p.evaluate(() => { const c = document.getElementById("contact"); scrollTo(0, c.getBoundingClientRect().top + scrollY); }); await p.waitForTimeout(300); }],
 ];
 // pin the quality dial to high: a test browser's slow software rendering would otherwise turn it down
 const high = (u) => u + (u.includes("?") ? "&" : "?") + "quality=high";

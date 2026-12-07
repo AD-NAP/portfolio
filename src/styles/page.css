@@ -18,24 +18,8 @@ body { background: #05070b; color: var(--ink); font-family: "Inter", "Segoe UI",
 @keyframes flk { 0%, 91%, 95%, 100% { opacity: 1; } 92%, 94% { opacity: .15; } }
 body.still * { animation: none !important; }
 body.solo { overflow-x: hidden; }
-/* Placeholder sections after Experience. Plain for now: each one gets its scroll
-   technique later, one at a time. */
+/* Everything after the hero: Experience, Projects and Contact. */
 #after { background: linear-gradient(#05070e, #0b0f1a 30%, #0b0f1a); position: relative; z-index: 1; }
-.ph-sec { min-height: 100vh; padding: 140px 8vw 120px; position: relative; display: flex; flex-direction: column; justify-content: center; }
-.ph-tag { display: flex; gap: 14px; align-items: center; margin-bottom: 36px; }
-.ph-tag .label { color: var(--red); }
-.ph-tag i { font-style: normal; font-family: Consolas, monospace; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #8a93a6; border: 1px dashed rgba(138,147,166,.5); padding: 3px 8px; }
-.ph-sec h2 { font-weight: 800; letter-spacing: -.03em; font-size: clamp(44px, 5vw, 84px); line-height: .95; margin-bottom: 40px; }
-.paper { background: #f1ece4; color: #10131c; padding: 28px; box-shadow: 0 10px 24px rgba(0,0,0,.55); }
-.paper h3 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 14px; }
-.lines i { display: block; height: 8px; background: rgba(16,19,28,.14); margin: 10px 0; }
-.lines i.short { width: 60%; }
-.img { background: repeating-linear-gradient(135deg, rgba(16,19,28,.08) 0 10px, rgba(16,19,28,.14) 10px 20px); aspect-ratio: 4 / 3; display: grid; place-items: center; font-family: Consolas, monospace; font-size: 11px; letter-spacing: .2em; color: #6b6458; }
-.r1 { transform: rotate(-.8deg); } .r2 { transform: rotate(.6deg); } .r3 { transform: rotate(-.4deg); } .r4 { transform: rotate(.9deg); }
-.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-.contact-row { display: flex; gap: 16px; margin-top: 8px; }
-.contact-row b { font-family: Consolas, monospace; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; padding: 14px 22px; background: #10131c; color: #f1ece4; font-weight: 400; }
-.end-sun { position: absolute; right: 10vw; bottom: 12vh; width: 120px; height: 120px; border-radius: 50%; background: var(--red); box-shadow: 0 0 40px rgba(255,86,48,.5); }
 body.solo.scrub .frame { position: sticky; top: 0; z-index: 2; background: none; }
 body.solo .gallery { padding: 0; gap: 0; }
 body.solo .frame { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: #020305; }

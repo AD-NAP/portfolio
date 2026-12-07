@@ -53,3 +53,19 @@ Superseded by 0002: the page is now built in this repo. The vault folder stays a
 - The owner can compare the fixes on the Mac itself before any of them ships. The flags and the lab are for that comparison; the chosen fixes then move into the dial without flags, and the rest go.
 - None of the fixes changes the design. Fix 3 changes a few pixels (within the parity limit); fixes 1, 2 and 5 change canvas sharpness or frame rate, on lower levels or on 2x screens.
 - Update (07-12-2026): the first Mac test still dropped to near 0 fps while the windows lit up, and below 30 while the strips slid to About. The skyline was nine live SVG copies, one per strip, with a blur filter on every lit window. Fix 6 draws each strip's slice of the skyline into a canvas, blurs each window's glow once, and redraws only when a step of lights changes (`src/perf/skyCanvas.ts`); it turns on fix 3 too. GPU layers for the moving strips were measured on top and gained nothing, so they were left out. After the Mac test, all six fixes are on by default; `?fix=none` shows the page as it was, and `?fix=` can still pick some of them. Folding them into the dial without flags, and removing the old paths, is still to do.
+
+## 0005: Contact is a postcard the maps' road runs to
+
+**Context.** Contact was the last placeholder (Lessons learned and Skills were dropped: empty, and covered by About's stack, the maps' stacks and the Experience chart). Four transitions were tried as demos (`vault/ideas/contact-concepts/`); the owner chose the road running on to a postcard (01), with a sunrise behind it and a lighthouse stamp.
+
+**Decision.**
+- The red road picks up where the visitor left it: at sheet 03's X, at the foot of an open sheet 01 or 02, or out of folded sheet 03's right edge when no map is open. Projects says which sheet is open once the row has settled (`data-map-open`), so the road is never measured mid-unfold.
+- One scroll step plays it on its own clock, like the Experience chart (ADR 0003): the road starts drawing on the first frame, the page glides one screen, the road loops once and lands on the stamp, then the card, the postmark, the sunrise, the message (written in line by line with a soft-edged mask) and the links. One step up glides back and takes the road away; the next play measures it again.
+- The road is laid out live in px, from the start point and a fixed landing mark on the card, with the loop placed from the landing in frame units, so it lands on the stamp at any window size. Its SVG is sized to its own box, and it grows by its dash array: no full-screen mask.
+- Per frame only transforms, opacity and the dash array change (the sun and its glow move by transform; the dawn sky is a second gradient faded in). No live filters, after the Mac work (ADR 0004).
+- Landing on Contact any other way, and reduced motion, show it complete with no road.
+
+**Consequences.**
+- Contact has no scroll technique of its own beyond the glide; the page ends on it.
+- The links have no addresses yet, like About's.
+- Checked by `tools/parity/contact-check.cjs` (real wheel steps, four starts, three window sizes), a parity shot, and a `contact` scene in `mac-perf.cjs`. Not yet tried on the Mac.

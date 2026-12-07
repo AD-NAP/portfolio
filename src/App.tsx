@@ -3,7 +3,7 @@ import { fix } from "./perf/flags";
 import { onPageSlow } from "./quality/pageWatch";
 import { DEFS } from "./styles/defs";
 import { ThemeToggle } from "./components/ThemeToggle";
-import { Placeholders } from "./components/Placeholders";
+import { Contact } from "./contact/Contact";
 import { InkFilters } from "./about/About";
 import { Hero } from "./hero/Hero";
 import { Experience } from "./experience/Experience";
@@ -29,7 +29,7 @@ export function App() {
       <div id="after" className="withExp">
         <Experience about={frame} projects={projects} quality={quality.level} />
         <Projects sectionRef={setProjects} />
-        <Placeholders />
+        <Contact projects={projects} />
       </div>
       <ThemeToggle />
     </>

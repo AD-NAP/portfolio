@@ -67,7 +67,7 @@ const freeze = () => {
   window.__ringFrozen = 1; if (window.__ringDraw) window.__ringDraw(5);
 };
 
-const SC = ["sunset", "lights", "split", "intro", "handover", "chart", "fold"];
+const SC = ["sunset", "lights", "split", "intro", "handover", "chart", "fold", "contact"];
 const LV = ["L", "M", "H"]; // the dial's level, low medium high
 
 // one run of the five scenes on a fresh page
@@ -97,6 +97,13 @@ async function measure(b, v) {
   await scene("chart", async () => { await p.evaluate((y) => scrollTo(0, y), expTop + 900 * 1.1); return p.evaluate(watchScene, 3800); });
   // 5. the fold: the hold (copies made), then the whole fold into Projects
   await scene("fold", () => p.evaluate(scrollScene, [expTop + 900 * 1.25, expTop + 900 * 3.15, STEP]));
+  // 6. Contact: one step past the end of Projects plays the road, the glide and the postcard on their own clock
+  await scene("contact", async () => {
+    await p.evaluate(() => { const c = document.getElementById("contact"); scrollTo(0, c.getBoundingClientRect().top + scrollY - innerHeight); });
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => { const c = document.getElementById("contact"); scrollTo(0, c.getBoundingClientRect().top + scrollY - innerHeight + 40); });
+    return p.evaluate(watchScene, 4000);
+  });
   out.errors = errs.length;
   await ctx.close();
   return out;

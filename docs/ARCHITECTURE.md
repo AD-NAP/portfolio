@@ -5,7 +5,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Source
 - `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
-- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, Projects, the placeholders, the theme switch. It passes the hero's frame and the Projects section to Experience, and the quality level to the hero and Experience.
+- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, Projects, Contact, the theme switch. It passes the hero's frame and the Projects section to Experience and the Projects section to Contact, and the quality level to the hero and Experience.
 - `src/hero/`: the landing scene and the scroll down to About.
   - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
@@ -35,12 +35,13 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `map.ts`: the hand-drawn map as SVG strings (seed 4711, the prototype's generator), drawn once as one land with the three sheets one above the other, so each sheet continues into the next at its edges (an easter egg; the "continued on sheet 0N" labels are the only hint). Each panel shows its own window onto it.
   - `sheets.ts`: the row, `initRow(section, onOpen) -> { toggle, reset, dispose }`. It sets the frame's scale (the same as Experience's) and lays out the slots, the open sheet (as large as fits under the heading) and the pile under the plate. The unfolding is time-based (1.25 s open, 0.9 s fold, instant with reduced motion). Clicks are queued, so the open sheet folds back before the next opens.
   - `projects.css`: scoped under `.projSec`, with Experience's paper and ink.
-- `src/components/`: `ThemeToggle` (with its CSS) and `Placeholders` (sections 04 to 06, not designed yet).
+- `src/contact/`: Contact (No. 04). `Contact.tsx` (the postcard on a paper sea at dawn), `scene.ts` (the sea, the lighthouse stamp, the postmark, the far lighthouse, as SVG strings), `contact.css`, and `trail.ts`, the island: at the end of Projects one scroll step draws the red road from where the maps were left (sheet 03's X, an open sheet's foot, or folded sheet 03's right edge, read from `data-map-open` on the Projects section), glides one screen down while the road loops and lands on the stamp, then reveals the card, the sunrise, the handwritten message and the links. One step up glides back and takes the road away.
+- `src/components/`: `ThemeToggle` (with its CSS).
 - `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter. On every level, the About planet rests while it is hidden (opacity 0 or `visibility: hidden` anywhere above it).
   - `pageWatch.ts` (lab fix 4): one frame watcher for every scene (`busy()`), and naps for the canvas loops (`napper`, `wake`).
 - `src/perf/`: the Mac perf lab (`public/lab.html`, ADR 0004). Five fixes, each behind `?fix=` (`flags.ts`; `?fix=1,2,5`, `?fix=all`); with no flag the page is unchanged. `?hud` shows the frame meter (`hud.ts`). Fix 3's baked shadows (`shadows.ts`) and its optional baked colour punch (`punch.ts`, `?bakepunch`), and the lab's CSS (`lab.css`, every rule behind a class a flag sets).
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
-- `src/styles/`: `page.css` (reset, type, the frame, placeholders) and `defs.ts` (shared SVG filters).
+- `src/styles/`: `page.css` (reset, type, the frame) and `defs.ts` (shared SVG filters).
 - `src/lib/rng.ts`: the seeded random numbers.
 - `public/img/`: the eye and Zeus fills, and the About figure cut-out (`thinker.webp`).
 

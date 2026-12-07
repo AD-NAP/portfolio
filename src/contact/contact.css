@@ -1,0 +1,65 @@
+/* Contact (No. 04): a postcard on a paper sea at dawn, in the same 1440 x 900 frame as Experience and Projects
+   (scaled by --ck, set by trail.ts), with the sky and the sea to every edge. Scoped under .contactSec.
+   Nothing here is a live blur: the sun and its glow move with transforms, the dawn fades in with opacity. */
+.contactSec { --paper: #f1ece4; --ink: #10131c; --mute: #6b6458; --hair: rgba(16,19,28,.25); --mono: Consolas, "SF Mono", ui-monospace, monospace;
+  --sheet: #fbf8f2; --sheet2: #ece6da; --tone: rgba(176,134,70,.18); --cardShadow: rgba(40,30,20,.28); --rock: #8f969b;
+  --night0: #f1ece4; --night1: #e2d9c9; --dawn0: #efe0cf; --dawn1: #f3b393;
+  --sea0: #cfd3d0; --sea1: #c3c9c8; --sea2: #b6bdbe; --sea3: #aab2b5; --seaShadow: rgba(60,50,40,.18);
+  position: relative; z-index: 3; height: 100vh; color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
+  /* where the horizon sits: 700 of the frame's 900, on screen */
+  --horizon: calc(50% + 250px * var(--ck, 1)); }
+html[data-theme="dark"] .contactSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a8479; --hair: rgba(236,230,220,.18);
+  --sheet: #242731; --sheet2: #2a2d37; --tone: rgba(255,255,255,.035); --cardShadow: rgba(0,0,0,.55); --rock: #0b0d13;
+  --night0: #16181f; --night1: #1c1f30; --dawn0: #2a2238; --dawn1: #d9553f;
+  --sea0: #20263a; --sea1: #1b2132; --sea2: #171c2b; --sea3: #131724; --seaShadow: rgba(0,0,0,.45); }
+
+.cStage { position: relative; height: 100vh; overflow: clip; background: var(--paper); }
+.cSky { position: absolute; left: 0; right: 0; top: 0; height: var(--horizon); }
+.cSky.night { background: linear-gradient(var(--night0), var(--night1)); }
+.cSky.dawn { background: linear-gradient(var(--dawn0), var(--dawn1)); opacity: 0; }
+.cSea { position: absolute; left: 0; right: 0; top: calc(var(--horizon) - 6px); bottom: 0; background: var(--sea3); }
+.cSea svg { display: block; width: 100%; height: calc(200px * var(--ck, 1)); }
+
+.cFrame { position: absolute; left: 50%; top: 50%; width: 1440px; height: 900px; transform: translate(-50%, -50%) scale(var(--ck, 1)); }
+.cFrame > * { position: absolute; }
+.cFrame svg { overflow: visible; }
+/* the sun rises on the right, clear of the card; it starts below the horizon, behind the sea */
+.cSun { left: 1194px; top: 454px; width: 192px; height: 192px; border-radius: 50%; background: var(--red); transform: translateY(280px); }
+.cGlow { left: 830px; top: 90px; width: 920px; height: 920px; border-radius: 50%; transform: translateY(280px); opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,59,42,.5), rgba(255,90,58,.2) 35%, rgba(255,90,58,0)); }
+.cFar { left: 0; top: 0; width: 1440px; height: 900px; fill: var(--rock); }
+.cStreaks { left: 0; top: 0; width: 1440px; height: 900px; fill: var(--red); opacity: 0; pointer-events: none; }
+
+.contactSec .mono { font: 11px/1.6 var(--mono); letter-spacing: .26em; text-transform: uppercase; }
+.cCorner { left: 80px; top: 50px; }
+.cHead { left: 80px; top: 92px; }
+.cHead .lead { font: 700 13px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
+.cHead .huge { font: 400 150px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; color: var(--ink); }
+.cLand { left: 1064px; top: 326px; width: 0; height: 0; }
+
+/* the postcard: map paper, worn at the edges, turned a little like the sheets */
+.cCard { left: 300px; top: 300px; width: 840px; height: 520px; background: var(--sheet); border-radius: 3px; transform: rotate(-1.2deg);
+  box-shadow: inset 0 0 30px var(--tone), 0 24px 40px -18px var(--cardShadow); }
+.cCard > * { position: absolute; }
+.cEdge { left: 22px; top: 8px; font-size: 8px !important; color: var(--mute); }
+.cMute { color: var(--mute); }
+.cHalf { left: 44px; top: 46px; bottom: 34px; width: 360px; }
+.cHalf > * { position: relative; }
+.cMsg { font: italic 30px/1.3 Georgia, serif; color: var(--ink); margin: 22px 0 0; }
+.cLine { display: block; width: max-content; }
+.cSign { position: absolute; bottom: 0; }
+.cDivider { left: 440px; top: 46px; bottom: 34px; width: 1px; background: var(--hair); }
+.cPostmark { left: 560px; top: 24px; width: 150px; height: 80px; }
+.cStamp { left: 720px; top: 28px; width: 92px; height: 112px; transform-origin: 50% 50%; }
+.cPostmark text, .cStamp text { font-family: var(--mono); }
+.cAddr { left: 480px; top: 210px; width: 310px; }
+.cLink { display: block; margin-top: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--hair); font: 13px var(--mono); letter-spacing: .24em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none; cursor: pointer; }
+.cLink:hover { color: var(--red); }
+
+/* the road from the maps: placed and sized by the island to its own box, over the end of Projects */
+.cTrail { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; pointer-events: none; z-index: 4; }
+.cTrail path { fill: none; stroke: var(--red); stroke-linecap: round; }
+/* the margin note where the road leaves the map, on the map's paper (placed and scaled by the island) */
+.cNote { position: absolute; left: 0; top: 0; z-index: 4; font-size: 8px !important; letter-spacing: .2em; color: var(--mute); background: var(--sheet);
+  padding: 1px 4px; white-space: nowrap; opacity: 0; pointer-events: none; transform-origin: 0 0; }
