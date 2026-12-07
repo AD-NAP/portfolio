@@ -17,7 +17,7 @@ export function startHud(): () => void {
   });
   document.body.appendChild(box);
   const gpu = gpuInfo();
-  const fixes = (FIXES.size ? [...FIXES].join(",") : "none (live)") + (BAKE_PUNCH ? " +bakepunch" : "");
+  const fixes = (FIXES.size ? [...FIXES].join(",") : "none") + (BAKE_PUNCH ? " +bakepunch" : "");
   const times: number[] = []; // frame end times, last 2 s
   let raf = 0, last = 0, shown = 0;
   const tick = (now: number) => {

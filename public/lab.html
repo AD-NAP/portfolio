@@ -58,9 +58,9 @@
   <h3>How to use this page</h3>
   <p>Each button opens the site with one fix switched on and a frame meter in the bottom left corner: frames per second now, the average frame time over the last two seconds, the dial's level, and the fixes that are on. Scroll the same way each time and compare. The fixes can be combined, like <code>?fix=1,2,5</code>.</p>
   <div class="links">
-    <a class="alt" href="./?hud">Current live</a>
+    <a class="alt" href="./?fix=none&amp;hud">Before the fixes</a>
     <a class="alt" href="./?fix=all&amp;hud">All five</a>
-    <a href="./?fix=all,6&amp;hud">Recommended: all five + fix 6</a>
+    <a href="./?hud">Live now: all six</a>
   </div>
   <p class="note">The meter itself runs a small loop, so with <code>?hud</code> the page never fully rests. The dial can be pinned for a fair look at one level: add <code>&amp;quality=high</code>, <code>medium</code> or <code>low</code>.</p>
 
@@ -164,7 +164,7 @@
   </ul>
 
   <hr>
-  <p class="note">Measured with <code>tools/parity/mac-perf.cjs</code>, <code>rest-check.cjs</code>, <code>watch-check.cjs</code> and <code>gpu-check.cjs</code> on branch <code>perf/mac-lab</code>. With no <code>?fix=</code> the page is unchanged: the parity shots match the baseline at 0.00%.</p>
+  <p class="note">Measured with <code>tools/parity/mac-perf.cjs</code>, <code>rest-check.cjs</code>, <code>watch-check.cjs</code> and <code>gpu-check.cjs</code> on branch <code>perf/mac-lab</code>. All six fixes are on by default since 07-12-2026; <code>?fix=none</code> shows the page as it was before them.</p>
 </main>
 </body>
 </html>
