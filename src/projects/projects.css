@@ -6,7 +6,7 @@
   --scuff: rgba(255,255,255,.85); --corner: rgba(255,255,255,.6); --foldD: rgba(70,52,32,.1); --foldL: rgba(255,255,255,.7);
   position: relative; color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
   /* a screen that stays put for a short hold before the page moves on, like Experience's stage */
-  height: calc(100vh + var(--hold)); --hold: 60vh; }
+  height: calc(100vh + var(--hold)); --hold: 10vh; }
 html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a8479; --hair: rgba(236,230,220,.18); --rule: rgba(236,230,220,.18); --slab: #1c1f28; --hatch: #23262f;
   --shadow: rgba(0,0,0,.55);
   --sheet: #242731; --sheetB: #2a2d37; --tone: rgba(255,255,255,.035); --landE: rgba(255,255,255,.03); --waterE: rgba(0,0,0,.28);

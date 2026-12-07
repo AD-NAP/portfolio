@@ -3,17 +3,19 @@
 //   2. one screen more: the strips slide up along their slant and About's tails rise into their place,
 //      then the gaps snap shut and the page lands on one whole sheet;
 //   3. ABOUT_SCROLL more (one wheel step), still pinned: About's animation pauses, then Experience takes over.
-// A small scroll past the sunset glides the rest of the way to About; a small scroll up from About
-// glides back to the night skyline.
+// One step down from the top plays the sunset and the split to About on their own clock (scroll/steps.ts); one
+// step up plays them back. Scrolled some other way (the scrollbar, touch), a small scroll past the sunset glides
+// the rest of the way to About, and a small scroll up from About glides back to the night skyline.
 // GSAP's ScrollTrigger reports the scroll position; the maths below turns it into the scene. (No GSAP
 // pinning: the frame is pinned by CSS position: sticky, which Experience's overlap relies on.)
 // initHeroScroll(hero12, pins, state, hooks) starts it and returns dispose().
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
+import { ABOUT_SCROLL, CUT_SLOPE, H, SUNSET_SCROLL } from "./geometry";
 import { WIN_STEPS } from "./skyline.js";
 import type { Quality } from "../quality/quality";
 import { busy } from "../quality/pageWatch";
+import { addStop, stepping } from "../scroll/steps";
 
 /** What the ring reads every frame: the sunset's progress, how far each strip has slid (by order), and the quality level. */
 export type HeroState = { p: number; splits: number[]; quality: Quality };
@@ -80,7 +82,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     pins.style.opacity = String(1 - Math.min(1, q * 2.5));
   };
 
-  // the snap glide, with wheel input held while it glides
+  // the snap glide, for scrolls the steps don't make (the scrollbar, touch)
   const aboutTop = () => SUNSET_SCROLL + innerHeight;
   let gliding = 0, lastY = scrollY; // gliding: the glide's animation frame, 0 when not gliding
   const glide = (to: number) => {
@@ -93,24 +95,28 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     };
     gliding = requestAnimationFrame(() => step(t0));
   };
-  const onWheel = (ev: WheelEvent) => { if (gliding) ev.preventDefault(); };
   const onSnap = () => {
     if (gliding) return;
     const y = scrollY, down = y > lastY;
     lastY = y;
+    if (stepping()) return;
     if (down && y > SUNSET_SCROLL + 30 && y < aboutTop() - 2) glide(aboutTop());
     else if (!down && y < aboutTop() - 30 && y > SUNSET_SCROLL + 2) glide(SUNSET_SCROLL);
   };
 
   // over the whole page, so every scroll position reaches render(), always the live one
   const trigger = ScrollTrigger.create({ start: 0, end: "max", onUpdate: (self) => render(self.scroll()) });
-  addEventListener("wheel", onWheel, { passive: false });
   addEventListener("scroll", onSnap, { passive: true });
+  // the steps: the top, and About (pinned for ABOUT_SCROLL), reached through the night skyline
+  const stops = [
+    addStop({ order: 0, lo: () => 0, ms: 0 }),
+    addStop({ order: 1, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, via: () => [SUNSET_SCROLL], ms: [1700, 1100] }),
+  ];
   render(scrollY);
 
   return () => {
     trigger.kill();
-    removeEventListener("wheel", onWheel);
+    stops.forEach((s) => s());
     removeEventListener("scroll", onSnap);
     cancelAnimationFrame(gliding);
   };

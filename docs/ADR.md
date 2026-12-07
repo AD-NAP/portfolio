@@ -69,3 +69,16 @@ Superseded by 0002: the page is now built in this repo. The vault folder stays a
 - Contact has no scroll technique of its own beyond the glide; the page ends on it.
 - The links have no addresses yet, like About's.
 - Checked by `tools/parity/contact-check.cjs` (real wheel steps, four starts, three window sizes), a parity shot, and a `contact` scene in `mac-perf.cjs`. Not yet tried on the Mac.
+
+## 0006: One step per move, over the same scroll track
+Date: 07-12-2026. Status: accepted.
+
+**Context.** An outside review counted about 50 mouse-wheel notches from the hero to Contact. Only four moves were timed; the sunset (16 notches), About lifting into Experience (about 9), the fold (about 14) and a 60vh Projects hold (4 dead notches) were scrubbed. Separately, a fast trackpad flick into Contact ran past the start and the glide pulled the page back up.
+
+**Decision.** A page-wide step controller (`src/scroll/steps.ts`). Sections register rest stops: the top, About, the drawn chart (1.45 screens into Experience, in the fold's hold), Projects at rest, and Contact. One wheel gesture or one key (arrows, Page Up/Down, Space) glides to the next stop on its own clock; the sunset eases through the night skyline on the way to About. The scenes are unchanged: they still read the scroll position, so the tracks (`SUNSET_SCROLL`, `EXP_LEN`, `FOLD_AT`, `FOLD_LEN`) stay as they are, and a jump, the scrollbar, a reload or touch still lands them right.
+- The move starts on the wheel event and cancels it and the rest of its gesture, so a flick can't carry the page on. After a move, wheel input is ignored until it pauses for 180 ms, so a momentum tail can't start the next move.
+- A glide never moves against the page (`Math.max`/`Math.min` with the live position).
+- Contact owns its move (`arrive`, `leave`); a step down while the chart still draws finishes it in place.
+- Projects' hold is cut to 10vh. With reduced motion a step jumps.
+
+**Consequences.** Five notches from the top to Contact (one more if the chart is still drawing). Touch still scrolls natively (the phone layout is separate work). The hero's own snap glide stays only for the scrollbar and touch. Checked by `tools/parity/steps-check.cjs`.

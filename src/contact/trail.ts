@@ -12,6 +12,7 @@
 // Only transforms, opacity and one growing dash array change per frame: no live filters, no full-screen masks.
 // initContact(section, projects) starts it and returns dispose().
 import { busy } from "../quality/pageWatch";
+import { addStop } from "../scroll/steps";
 
 const W = 1440, H = 900;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -167,18 +168,21 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
   /** Shown complete, with no road (landed some other way, or reduced motion). */
   const complete = () => { hideRoad(); reveal(END); };
 
+  /** Resolves when the glide is over (the card goes on writing itself in). */
+  let glided = () => {};
   const play = async () => {
     state = "busy"; gliding = true;
+    const arrived = new Promise<void>((r) => { glided = r; });
     const g = ++gen;
     // wait for the maps to settle (a sheet still unfolding has no final road yet)
     const w0 = performance.now();
     while (projects.dataset.mapOpen === "moving" && performance.now() - w0 < 1500) await frame();
-    if (g !== gen) return;
+    if (g !== gen) { glided(); return arrived; }
     route();
     const to = top(), t0 = performance.now();
     let y0 = -1; // taken when the glide starts, so a scroll still settling before then is carried on, not undone
     const step = (now: number) => {
-      if (g !== gen) return;
+      if (g !== gen) { glided(); return; }
       const ms = window.__contactT !== undefined ? window.__contactT * END : now - t0;
       if (ms >= AT.glide[0] && y0 < 0) y0 = scrollY;
       // the road: off the map first, then on down the page with the glide
@@ -187,16 +191,17 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
       // never back against the page: a trackpad flick's momentum can't always be held (only the first wheel event
       // of a gesture can be cancelled), so if it runs ahead of the glide, the glide just carries on from there
       if (ms >= AT.glide[0] && gliding) scrollTo(0, Math.max(scrollY, y0 + (to - y0) * inOut(seg(ms, AT.glide[0], AT.glide[1]))));
-      if (ms >= AT.glide[1] && gliding) { gliding = false; lastY = scrollY; }
+      if (ms >= AT.glide[1] && gliding) { gliding = false; lastY = scrollY; glided(); }
       reveal(ms);
       busy(); // the page-wide frame watcher times this move too
       if (ms < END) raf = requestAnimationFrame(step);
       else { raf = 0; state = "there"; }
     };
     raf = requestAnimationFrame(step);
+    return arrived;
   };
 
-  const playBack = () => {
+  const playBack = () => new Promise<void>((back) => {
     state = "busy"; gliding = true;
     const g = ++gen, y0 = scrollY, to = projEnd(), t0 = performance.now();
     const step = (now: number) => {
@@ -206,23 +211,11 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
       trail.style.opacity = note.style.opacity = String(1 - seg(e, 0, 500)); // the road goes as the page goes back
       busy();
       if (e < BACK_MS) raf = requestAnimationFrame(step);
-      else { raf = 0; gliding = false; lastY = scrollY; reset(); state = "away"; }
+      else { raf = 0; gliding = false; lastY = scrollY; reset(); state = "away"; back(); }
     };
     raf = requestAnimationFrame(step);
-  };
+  });
 
-  // The wheel step that crosses the boundary starts the move itself, and goes no further: a fast flick would
-  // otherwise carry the page well past the start (even onto Contact) before a scroll event could start the glide.
-  const onWheel = (e: WheelEvent) => {
-    if (gliding) { e.preventDefault(); return; }
-    if (still || e.ctrlKey) return;
-    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-    const y = scrollY, pe = projEnd(), ct = top();
-    if (state === "away" && dy > 0 && y + dy > pe + 20 && y > pe - innerHeight && y < ct - 2) { e.preventDefault(); play(); }
-    else if (state === "there" && dy < 0 && y + dy < ct - 20 && y > pe) { e.preventDefault(); playBack(); }
-    else if (state === "busy" && dy < 0 && !gliding) { e.preventDefault(); playBack(); } // up while the card writes in
-    else if (state === "busy" && dy > 0) e.preventDefault(); // the flick's tail, at the bottom already
-  };
   const onScroll = () => {
     if (gliding) return;
     const y = scrollY, down = y > lastY, pe = projEnd(), ct = top();
@@ -250,12 +243,16 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
   fit();
   reset();
   if (scrollY >= top() - 2) { complete(); state = "there"; }
-  addEventListener("wheel", onWheel, { passive: false });
+  // the steps: Projects, at rest (its stage pinned over the hold), reached by the fold; and Contact, by this move
+  const stops = [
+    addStop({ order: 3, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1600 }),
+    addStop({ order: 4, lo: top, ms: 0, arrive: play, leave: playBack }),
+  ];
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", onResize);
   return () => {
     gen++; cancelAnimationFrame(raf);
-    removeEventListener("wheel", onWheel);
+    stops.forEach((s) => s());
     removeEventListener("scroll", onScroll);
     removeEventListener("resize", onResize);
     sec.style.removeProperty("--ck");

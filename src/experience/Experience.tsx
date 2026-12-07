@@ -4,10 +4,11 @@
 // stopped by its cleanup.
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Chart } from "./Chart";
-import { EXP_LEN } from "./data";
+import { EXP_LEN, FOLD_AT } from "./data";
 import { initExperience } from "./handover";
 import { startStars } from "./kurz-stars.js";
 import { initFold } from "./fold";
+import { addStop } from "../scroll/steps";
 import type { Quality } from "../quality/quality";
 import "./experience.css";
 
@@ -48,7 +49,11 @@ export function Experience({ about, projects, quality }: { about: HTMLElement | 
     const play = initExperience(section.current, about, () => level.current);
     const stars = startStars(section.current, canvas.current, () => level.current);
     const stopFold = projects ? initFold(section.current, projects, stars, play) : () => {};
-    return () => { stopFold(); stars.dispose(); play.dispose(); };
+    // the step: the chart, at rest, drawn. Just short of the fold, in its hold, so the fold's copies are made while
+    // the finished chart waits. A step down while it still draws finishes it; the next one folds.
+    const sec = section.current, top = () => sec.getBoundingClientRect().top + scrollY;
+    const stop = addStop({ order: 2, lo: () => top() + (FOLD_AT - 0.05) * innerHeight, ms: 1500, playing: () => !play.complete(), finish: play.finish });
+    return () => { stop(); stopFold(); stars.dispose(); play.dispose(); };
   }, [about, projects]);
 
   return (
