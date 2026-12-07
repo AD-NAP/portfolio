@@ -30,7 +30,7 @@ function ringTexture(TS) {
   g.font = nameFont; g.letterSpacing = "-1px";
   const nameW = g.measureText("SHAFIK ADAM").width;
   g.font = mono; g.letterSpacing = "2.6px";
-  const monoLines = ["PORTFOLIO", "MMXXVI", "1.3521\u00b0 N"];
+  const monoLines = ["PORTFOLIO", "XXVII.XII.XCVIII", "1.3521° N", "103.8198° E"];
   const monoW = Math.max(...monoLines.map(t => g.measureText(t).width));
   const ticksW = 110, dotW = 15, pad = 22;
   const gapW = (unit - 2 * pad - nameW - ticksW - monoW - dotW) / 3;
@@ -42,7 +42,7 @@ function ringTexture(TS) {
     for (let t = 0; t < ticksW; t += 7) g.fillRect(x + t, mid - 26, 2, 52);
     x += ticksW + gapW;
     g.font = mono; g.letterSpacing = "2.6px"; g.fillStyle = tint(light ? "#4a4f5c" : "#c9ced8");
-    monoLines.forEach((t, j) => g.fillText(t, x, mid - 19 + j * 19));
+    monoLines.forEach((t, j) => g.fillText(t, x, mid + (j - (monoLines.length - 1) / 2) * 19));
     x += monoW + gapW;
     g.fillStyle = tint("#ff3b2a"); g.beginPath(); g.arc(x + dotW / 2, mid, dotW / 2, 0, 7); g.fill();
   }

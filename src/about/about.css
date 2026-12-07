@@ -50,7 +50,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .plates b { display: block; margin-bottom: 12px; font: 12px Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; font-weight: 400; }
 .plates p { margin: 0 0 9px; padding-top: 9px; border-top: 1px solid var(--rule); font: 15px/1.35 Georgia, serif; }
 .plates i { display: inline-block; width: 30px; font: 11px Consolas, monospace; font-style: normal; letter-spacing: .2em; color: var(--mute); }
-.sheet12 .year { position: absolute; left: 1230px; top: 816px; font: 15px Consolas, monospace; letter-spacing: .5em; color: var(--ink); }
+.sheet12 .year { position: absolute; left: 1230px; top: 816px; font: 15px Consolas, monospace; letter-spacing: .12em; color: var(--ink); }
 .sheet12 .bc { position: absolute; left: 1230px; top: 840px; color: var(--ink); }
 .aboutCards { position: absolute; inset: 0; pointer-events: none; }
 .aboutCards > * { pointer-events: auto; }

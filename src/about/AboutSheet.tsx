@@ -76,7 +76,7 @@ function Words() {
         <p className="reveal"><i>II.</i> The bolt, out of the clouds.</p>
         <p className="reveal"><i>III.</i> The fall. And the climb back up.</p>
       </div>
-      <div className="year reveal">MMXXVI</div>
+      <div className="year reveal">XXVII.XII.XCVIII</div>
       <div className="bc reveal"><Barcode text="ABOUT-01" /></div>
     </>
   );

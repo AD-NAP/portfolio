@@ -70,9 +70,7 @@ function Pins({ pinsRef }: { pinsRef: Ref<HTMLDivElement> }) {
       <h1 className="t pin tag" style={{ left: 80, top: 70, margin: 0, padding: "6px 14px", fontWeight: 800, letterSpacing: ".2em", fontSize: 15 }}>SHAFIK ADAM</h1>
       <div className="hair pin" style={{ left: 80, top: 120, width: 1, height: 240 }} />
       <div className="t label pin" style={{ left: 96, top: 130, lineHeight: 2 }}>Software engineer<br />Singapore<br />2026</div>
-      <div className="t label pin" style={{ right: 70, top: "50%", transform: "translateY(-50%)", writingMode: "vertical-rl", letterSpacing: ".5em" }}>Cut by hand</div>
-      <div className="hair pin" style={{ right: 80, bottom: 70, width: 260, height: 1 }} />
-      <div className="t label pin" style={{ right: 80, bottom: 40 }}>Scroll</div>
+      <div className="t label pin" style={{ right: 70, top: "50%", transform: "translateY(-50%)", writingMode: "vertical-rl", letterSpacing: ".5em" }}>Crafted with care</div>
     </div>
   );
 }
