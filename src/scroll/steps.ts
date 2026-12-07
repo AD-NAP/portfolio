@@ -25,9 +25,8 @@ export type Stop = {
   ms: number | number[];
   /** points the glide from the stop above eases through on the way (the night skyline) */
   via?: () => number[];
-  /** something still plays here: a step down finishes it (`finish`) a moment before moving on */
+  /** something still plays here: a step down does nothing until it is over */
   playing?: () => boolean;
-  finish?: () => void;
   /** this stop's own move in from the stop above, and out to it (resolve when the page has arrived) */
   arrive?: () => Promise<void>;
   leave?: () => Promise<void>;
@@ -138,13 +137,13 @@ const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 async function go(dir: 1 | -1) {
   const at = where(scrollY);
   const here = Number.isInteger(at) ? stops[at] : null;
+  // something still plays here (the chart drawing in): a step down waits for it, so it can't be skipped by accident
+  if (dir > 0 && here?.playing?.()) return;
   const i = Number.isInteger(at) ? at + dir : dir > 0 ? Math.ceil(at) : Math.floor(at);
   if (i < 0 || i >= stops.length) return;
   const to = stops[i], from = stops[i - dir];
   moving = true; settled = false;
   try {
-    // still playing here (the chart drawing in): finish it, and let the next scene get ready, then move on
-    if (dir > 0 && here?.playing?.()) { here.finish?.(); await new Promise((r) => setTimeout(r, 300)); }
     if (still()) { scrollTo(0, dir > 0 ? to.lo() : to.hi?.() ?? to.lo()); return; }
     if (dir > 0 && to.arrive) return await to.arrive();
     if (dir < 0 && from?.leave) return await from.leave();
