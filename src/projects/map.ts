@@ -109,7 +109,7 @@ const GM = (() => {
   }
   const sn: Pt[] = [];
   // Atlantis, sunk in the south-east sea off the Lighthouse (sheet 03's third panel); the soundings keep clear of it
-  const [ax, ay] = [905, 1786];
+  const [ax, ay] = [905, 1728]; // clear of the open sheet's buttons in the bottom-right corner (Projects.tsx, .gact)
   const sound = (x: number, y: number) => { if (Math.abs(x - ax) < 46 && y > ay - 30 && y < ay + 44) return; if (sn.some(([a, b]) => Math.abs(a - x) < 24 && Math.abs(b - y) < 14)) return; sn.push([x, y]); add(x, y, `<text class="snd" x="${x.toFixed(0)}" y="${y.toFixed(0)}">${Math.round(4 + r() * 16)}</text>`); };
   for (let i = 0; i < 500 && sn.length < 20; i++) { const n = r() < .5, x = n ? r() * 340 : 700 + r() * 260, y = n ? r() * 320 : 1450 + r() * 410; if ((n ? seaN(x, y) : seaS(x, y)) && !inGap(y) && x > 6 && x < 950) sound(x, y); }
   ([[30, 1092], [92, 1118], [40, 1160], [140, 1150], [200, 1182], [60, 1206], [214, 1290], [150, 1336], [40, 1356], [94, 1380], [24, 1300]] as Pt[]).forEach(([x, y]) => { if (!inGap(y)) sound(x, y); });

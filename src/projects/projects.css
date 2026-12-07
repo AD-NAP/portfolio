@@ -65,7 +65,13 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .E .fact { font: 400 46px/.95 Impact, "Impact Sub", sans-serif; color: var(--red); margin: 6px 0 16px; }
 .projSec .E .sub { font: 15.5px/1.5 Georgia, "Georgia Sub", serif; margin: 0; }
 .projSec .E .sub + .sub { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); color: var(--mute); }
-.projSec .E .go { position: absolute; left: 26px; bottom: 26px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+/* the open sheet's way on, bottom right of panel III: the repo, then the next map */
+.projSec .E .gact { right: 26px; bottom: 26px; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.projSec .E .go { position: static; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+.projSec .E .go.soon { color: var(--mute); border-bottom-color: var(--hair); }
+.projSec .E .gnext { all: unset; cursor: pointer; font: 10.5px/1.6 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--ink); padding: 6px 10px; border: 1px solid var(--rule); background: var(--sheet); }
+.projSec .E a.go:hover, .projSec .E .gnext:hover { color: var(--red); }
+.projSec .E .go:focus-visible, .projSec .E .gnext:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; }
 /* the map */
 .projSec .E .coast { stroke-opacity: .55; stroke-width: 1.1; stroke-linejoin: round; }
 .projSec .E .hat { stroke-opacity: .26; stroke-width: .7; }

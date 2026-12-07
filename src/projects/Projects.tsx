@@ -99,7 +99,13 @@ function Sheet({ k, p, open, onToggle, toggleRef }: SheetProps) {
                     <div className="fact w">{p.fact.map((l, j) => <Fragment key={j}>{j > 0 && <br />}{l}</Fragment>)}</div>
                     {p.sub.map((s) => <p key={s} className="sub w">{s}</p>)}
                   </div>
-                  {p.link.href ? <a className="go m w" href={p.link.href}>{p.link.label}</a> : <span className="go m w">{p.link.label}</span>}
+                  {/* bottom right: where it lives (GitHub), then on to the next map (the last one goes back to the first) */}
+                  <div className="gact w">
+                    {p.link.href ? <a className="go m" href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.label}</a> : <span className="go m soon">{p.link.label}</span>}
+                    <button className="gnext m" type="button" onClick={() => onToggle((k + 1) % PROJECTS.length)}>
+                      {k < PROJECTS.length - 1 ? `Next map: ${no(k + 1)} →` : "Back to map 01 ↺"}
+                    </button>
+                  </div>
                 </Face>
               </div>
             </div>

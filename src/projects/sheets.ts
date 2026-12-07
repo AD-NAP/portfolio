@@ -1,6 +1,7 @@
 // The row of folded maps, as an imperative island. Each sheet has an open amount, 0 (folded in its slot) to 1
 // (open in the middle), played on its own clock. Opening one lifts it, moves it to the middle and unfolds it
-// panel by panel, while the other two shrink into a pile under the plate. Clicks are queued, so the open sheet
+// panel by panel, as large as the frame allows (over FORETHOUGHT), while the other two shrink into a pile under
+// the plate and fade out with it. Clicks are queued, so the open sheet
 // folds back before the next one opens. Everything moving is set on the elements here; React only hears which
 // sheet is open (onOpen), for the labels, aria and inert.
 // The frame is Experience's: 1440 x 900, centred and scaled to fit the screen, so the content lines up with the
@@ -16,9 +17,9 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The folded angles of panels II and III; open, they lie flat. */
 const REST1 = 166, REST2 = 156;
 /** The design: 1440 x 900 units. The left edge of everything (Experience's), the plate column (230 wide, 60 from
- *  the right edge), the gap kept to it, the row's top, the open sheet's top (under FORETHOUGHT; the line under it
- *  fades as a sheet opens) and the margin under it. */
-const W = 1440, H = 900, LEFT = 80, COL_W = 230, COL_R = 60, GUTTER = 40, ROW_TOP = 300, OPEN_TOP = 256, FOOT = 24;
+ *  the right edge), the gap kept to it, the row's top, and the open sheet's margin: it fills the frame but this, over
+ *  FORETHOUGHT, the plate and the pile, which fade as it opens. */
+const W = 1440, H = 900, LEFT = 80, COL_W = 230, COL_R = 60, GUTTER = 40, ROW_TOP = 300, OPEN_M = 50;
 /** Each slot's small offset down and turn, as in 03b; the widest gap between two sheets in the row. */
 const LILT = [[8, -1.6], [0, 1.1], [12, -.9]], MAX_GAP = 260;
 
@@ -28,10 +29,10 @@ function layout(w: number, h: number) {
   const col = w - COL_R - COL_W, span = col - GUTTER - LEFT;
   const rs = Math.min((h - ROW_TOP - 44) / 600, (span - 2 * 36) / 960), gap = Math.min(MAX_GAP, (span - 960 * rs) / 2);
   const slot = LILT.map(([dy, r], k) => [LEFT + k * (320 * rs + gap), ROW_TOP + dy, r]);
-  const os = Math.min(span / 960, (h - OPEN_TOP - FOOT) / 600);
+  const os = Math.min((w - 2 * LEFT) / 960, (h - 2 * OPEN_M) / 600), ow = 960 * os, oh = 600 * os;
   const ps = (COL_W - 14) / 640;
   const pile = [[col, 424, -3], [col + 320 * ps + 14, 436, 2]];
-  return { rs, slot, open: [LEFT, OPEN_TOP, os], ps, pile };
+  return { rs, slot, open: [(w - ow) / 2, (h - oh) / 2, os], ps, pile };
 }
 /** How long an open and a fold take, in ms. */
 const OPEN_MS = 1250, CLOSE_MS = 900;
@@ -41,7 +42,7 @@ export type Row = { toggle: (k: number) => void; reset: () => void; dispose: () 
 /** `root` holds the stage (`.projStage`), the sheets (`.gi`), and the line and note
  *  that fade as one opens (`.tag`, `.hint`). */
 export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
-  const items = [...root.querySelectorAll<HTMLElement>(".gi")], fades = [...root.querySelectorAll<HTMLElement>(".tag, .hint")];
+  const items = [...root.querySelectorAll<HTMLElement>(".gi")], fades = [...root.querySelectorAll<HTMLElement>(".tag, .hint, .plate, .projHead")];
   const stage = root.querySelector<HTMLElement>(".projStage")!;
   const L = layout(W, H);
   // the same scale as Experience's frame (handover.ts), centred by CSS; the graticule behind follows it
@@ -73,10 +74,11 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
         x = lerp(sx, open[0], m); y = lerp(sy, open[1], m) - lift * 26; r = lerp(sr, 0, m); sc = lerp(rs, open[2], m) * (1 + lift * .03);
       } else {
         const [px, py, pr] = PILE[slot++] ?? PILE[0];
-        x = lerp(sx, px, pile); y = lerp(sy, py, pile); r = lerp(sr, pr, pile); sc = lerp(rs, ps, pile); op = lerp(1, .85, pile);
+        x = lerp(sx, px, pile); y = lerp(sy, py, pile); r = lerp(sr, pr, pile); sc = lerp(rs, ps, pile); op = 1 - pile;
       }
       it.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
       it.style.opacity = String(op);
+      it.style.visibility = op < .01 ? "hidden" : ""; // gone from the pile: not clickable, not in the tab order
       it.style.zIndex = String(k === a && o > 0 ? 10 : k + 1);
 
       // the panels: II swings out, then III
