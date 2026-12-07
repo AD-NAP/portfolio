@@ -106,10 +106,12 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gsh { position: absolute; left: 0; top: 0; width: 330.6px; height: 600px; border-radius: 4px; pointer-events: none; box-shadow: 0 22px 40px -22px var(--shadow); }
 .projSec .glift { position: absolute; inset: 0; perspective: 2400px; perspective-origin: 400px 30%; transition: translate .35s ease; }
 .projSec .gi:not(.on) .glift:hover { translate: 0 -8px; }
-/* the folded cover's outline on hover (and on keyboard focus), over the lift */
-.projSec .gsheet > .gpn > .gf:first-child { transition: outline-color .25s ease; outline: 2px solid transparent; outline-offset: 4px; }
-.projSec .gi:not(.on) .glift:hover .gsheet > .gpn > .gf:first-child,
-.projSec .gi:not(.on) .glift:has(.gtg:focus-visible) .gsheet > .gpn > .gf:first-child { outline-color: #fff; }
+/* on hover (and keyboard focus), an outline in the ink colour (light on dark paper, dark on light) that follows the folded map's own shape: the cover and the panels'
+   edges peeking out behind it. Four hard drop-shadows trace the drawn silhouette. On .glift, which is flat (its
+   perspective only shapes the sheet inside), so the 3D fold is untouched; only while hovered, so it costs nothing at
+   rest or while a sheet unfolds. */
+.projSec .gi:not(.on) .glift:hover, .projSec .gi:not(.on) .glift:has(.gtg:focus-visible) {
+  filter: drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)); }
 .projSec .gsheet { position: absolute; left: 0; top: 0; width: 320px; height: 600px; transform-style: preserve-3d; }
 /* three panels, each hinged on the left edge of the one after the one before; folded behind the cover at rest */
 .projSec .gpn { position: absolute; top: 0; left: 0; width: 320px; height: 600px; transform-style: preserve-3d; transform-origin: 0 50%; }
