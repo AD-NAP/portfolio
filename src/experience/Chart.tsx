@@ -73,6 +73,7 @@ function ConstellationMark({ con, last }: { con: Constellation; last: boolean })
       {stars.map((s) => <StarMark key={s.label} star={s} />)}
       <text className="name" x={at[0]} y={at[1]}>{con.name}</text>
       <text className={`meta${last ? " metaR" : ""}`} x={at[0]} y={at[1] + 22}>{con.meta}</text>
+      <text className="meta what" x={at[0]} y={at[1] + 40}>{con.what}</text>
     </g>
   );
 }

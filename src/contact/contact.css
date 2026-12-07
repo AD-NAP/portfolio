@@ -32,6 +32,7 @@ html[data-theme="dark"] .contactSec { --paper: #16181f; --ink: #ece6dc; --mute: 
 
 .contactSec .mono { font: 11px/1.6 var(--mono); letter-spacing: .26em; text-transform: uppercase; }
 .cCorner { left: 80px; top: 50px; }
+.cFoot { left: 80px; bottom: 34px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink); opacity: .6; }
 .cHead { left: 80px; top: 92px; }
 .cHead .lead { font: 700 13px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
 .cHead .huge { font: 400 150px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; color: var(--ink); }

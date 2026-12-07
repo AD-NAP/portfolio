@@ -1,4 +1,4 @@
-// Contact (No. 04): a postcard from Lanternport, on a paper sea at dawn. The red road from the Projects maps
+// Contact (No. 04): a postcard on a paper sea at dawn. The red road from the Projects maps
 // runs off the sheet it was left on, loops once, and lands on the postcard's stamp; then the card is
 // postmarked, the message writes itself in and the links fill the address lines.
 // React renders the markup once; the road, the glide and the reveal are an imperative island (trail.ts).
@@ -36,6 +36,7 @@ export function Contact({ projects }: { projects: HTMLElement | null }) {
             })}
           </svg>
           <div className="mono cCorner">No. 04 / Contact</div>
+          <footer className="mono cFoot">© 2026 Shafik Adam · Singapore</footer>
           <div className="cHead"><div className="lead">Contact</div><h2 className="huge">POSTMARKED</h2></div>
           {/* where the road lands: the top of the stamp, on the card at rest (the card itself moves as it arrives) */}
           <i className="cLand" />
@@ -44,7 +45,7 @@ export function Contact({ projects }: { projects: HTMLElement | null }) {
             <div className="cHalf">
               <div className="mono cMute">Sheet 04 of 04 · Postcard</div>
               <p className="cMsg">{MESSAGE.map((l) => <span key={l} className="cLine">{l}</span>)}</p>
-              <div className="mono cMute cSign">Lanternport, 2026</div>
+              <div className="mono cMute cSign">Shafik Adam, Singapore, 2026</div>
             </div>
             <div className="cDivider" />
             <svg className="cPostmark" viewBox="0 0 150 80" aria-hidden="true" dangerouslySetInnerHTML={{ __html: POSTMARK }} />

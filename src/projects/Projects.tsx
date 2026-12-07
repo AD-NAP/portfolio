@@ -164,7 +164,7 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
         {CROSSES.map((at, i) => <span key={i} className="cross" style={at} />)}
         <div className="mono projCorner">No. 03 / Projects</div>
         <div className="projHead"><div className="lead">Projects</div><h2 className="huge">FORETHOUGHT</h2></div>
-        <p className="tag">Forethought. Plan it, then build it.</p>
+        <p className="tag">Plan it, then build it.</p>
         <figure className="plate">
           <img src="img/thinker-laptop.webp" width={690} height={853} decoding="async"
             alt="A sticker of a Greek marble philosopher on an office chair, chin on hand, reading a laptop that rests on a column" />

@@ -12,10 +12,11 @@ export type Star = {
   anchor: "start" | "middle" | "end";
 };
 
-/** One role: its name and meta line (placed at `at`), its stars, and the lines that join them. */
+/** One role: its name, meta line and one plain line on what it was (placed at `at`), its stars, and the lines that join them. */
 export type Constellation = {
   name: string;
   meta: string;
+  what: string;
   at: [number, number];
   stars: Star[];
   edges: [number, number][];
@@ -28,31 +29,31 @@ const star = (x: number, y: number, label: string, size: number, dx: number, dy:
 
 export const EXP: Constellation[] = [
   {
-    name: "The Window", meta: "2022 / Ground Labs / Intern", at: [sx(470), 836],
+    name: "The Window", meta: "2022 / Ground Labs / Intern", what: "A data discovery UI", at: [sx(470), 836],
     stars: [
       star(500, 700, "Data discovery", 5, 0, -18, "middle"),
-      star(620, 630, "Four panes", 7, 0, -26, "middle"),
-      star(740, 700, "Resizable", 5, 14, 4, "start"),
+      star(620, 630, "Four-pane viewer", 7, 0, -26, "middle"),
+      star(740, 700, "Resizable panes", 5, 14, 4, "start"),
       star(620, 770, "Match highlighting", 5, 14, 22, "start"),
     ],
     edges: [[0, 1], [1, 2], [2, 3], [3, 0]],
   },
   {
-    name: "The Shortcut", meta: "2025 / Azbil / Intern", at: [sx(1070), 560],
+    name: "The Shortcut", meta: "2025 / Azbil / Intern", what: "Building models to config, automated", at: [sx(1070), 560],
     stars: [
-      star(800, 470, "Brick TTL in", 5, 0, -18, "middle"),
-      star(915, 400, "SPARQL", 5, 0, -18, "middle"),
-      star(1030, 470, "Config files out", 5, 14, 4, "start"),
-      star(920, 550, "3 days to 5 min", 9, 0, 56, "middle"),
+      star(800, 470, "Reads Brick models", 5, -14, 4, "end"),
+      star(915, 400, "SPARQL queries", 5, 0, -18, "middle"),
+      star(1030, 470, "Writes config files", 5, 14, 4, "start"),
+      star(920, 550, "Setup: 3 days to 5 min", 9, 0, 56, "middle"),
     ],
     edges: [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]],
   },
   {
-    name: "The Platform", meta: "2026 / Azbil / Engineer", at: [sx(960), 150],
+    name: "The Platform", meta: "2026 / Azbil / Engineer", what: "Cloud building platform", at: [sx(960), 150],
     stars: [
       star(1080, 260, "Cloud BMS MVP, 9 months", 7, -22, 4, "end"),
       star(1170, 180, "GraphQL on AppSync", 5, 0, 26, "middle"),
-      star(1290, 130, "Cursor pages", 5, 0, -18, "middle"),
+      star(1290, 130, "Cursor pagination", 5, 0, -18, "middle"),
       star(1370, 230, "Svelte infinite scroll", 5, 10, 26, "end"),
       star(1250, 300, "Brick metadata app", 5, 0, 26, "middle"),
       star(1150, 350, "Onboarding guide", 4, -14, 4, "end"),

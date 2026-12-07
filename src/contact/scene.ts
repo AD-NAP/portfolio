@@ -33,7 +33,7 @@ export const STAMP = `
   </g>
   <path d="M54 30L82 22L82 40Z" fill="var(--red)" opacity=".22"/>
   <rect x="44" y="27.5" width="6" height="5.5" fill="var(--red)"/>
-  <text x="46" y="96" text-anchor="middle" font-size="7" letter-spacing="1.6" fill="var(--mute)">LANTERNPORT</text>`;
+  <text x="46" y="96" text-anchor="middle" font-size="7" letter-spacing="1.6" fill="var(--mute)">SINGAPORE</text>`;
 
 /** The postmark beside the stamp: two rings with the place and year, and three wavy cancel lines. 150 x 80. */
 export const POSTMARK = `
@@ -41,7 +41,7 @@ export const POSTMARK = `
     <circle cx="40" cy="40" r="30"/><circle cx="40" cy="40" r="24"/>
     <path d="M74 26q10-6 20 0t20 0t20 0M74 40q10-6 20 0t20 0t20 0M74 54q10-6 20 0t20 0t20 0"/>
   </g>
-  <text x="40" y="37" text-anchor="middle" font-size="6.5" letter-spacing="1" fill="var(--mute)">LANTERNPORT</text>
+  <text x="40" y="37" text-anchor="middle" font-size="6.5" letter-spacing="1" fill="var(--mute)">SINGAPORE</text>
   <text x="40" y="49" text-anchor="middle" font-size="6.5" letter-spacing="1" fill="var(--mute)">2026</text>`;
 
 /** The small lighthouse on the far horizon (frame px, horizon at y 700), with its red lamp. */
