@@ -36,7 +36,7 @@ declare global {
  *  neither replays nor undraws it. -Infinity: shown complete at once. */
 let drawStart: number | null = null;
 
-export type ChartPlay = { dispose: () => void; complete: () => boolean; finish: () => void };
+export type ChartPlay = { dispose: () => void; complete: () => boolean; finish: () => void; hurry: () => void };
 
 export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, quality: () => Quality = () => 2): ChartPlay {
   const stage = sec.querySelector<HTMLElement>(".expStage")!, chart = sec.querySelector<SVGSVGElement>(".chart")!;
@@ -118,7 +118,15 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     if (drawStart === null) return 0;
     return window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS);
   };
-  const tick = () => { raf = 0; draw(); };
+  // hurry(): each extra step while it draws plays the rest faster (the start is moved back a little every frame)
+  let speed = 1, lastTick = 0;
+  const tick = () => {
+    raf = 0;
+    const now = performance.now();
+    if (speed > 1 && lastTick && drawStart !== null && Number.isFinite(drawStart)) drawStart -= (now - lastTick) * (speed - 1);
+    lastTick = now;
+    draw();
+  };
 
   const draw = () => {
     const y = -sec.getBoundingClientRect().top, vh = innerHeight;
@@ -191,5 +199,6 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     complete: () => drawStart !== null && (window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS)) >= 1,
     // the rest of the drawing at once (the fold is starting)
     finish() { if (window.__expT === undefined) drawStart = -Infinity; draw(); },
+    hurry() { speed = Math.min(5, speed + 1.5); },
   };
 }

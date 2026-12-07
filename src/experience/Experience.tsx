@@ -55,13 +55,13 @@ export function Experience({ about, projects, quality }: { about: HTMLElement | 
     const stopFold = projects ? initFold(section.current, projects, stars, play) : () => {};
     // the steps. About lifting off the chart is scrubbed, at LIFT_GAIN times the wheel (about seven notches), each notch eased softly. The
     // chart then rests, drawn, just short of the fold, in its hold, so the fold's copies are made while the finished
-    // chart waits; the pinned stretch between looks the same, so the page jumps across it. A step down waits while
-    // the chart still draws; once it is drawn, the next one folds.
+    // chart waits; the pinned stretch between looks the same, so the page jumps across it. A step down while the
+    // chart still draws plays it faster; once it is drawn, the next one folds.
     const sec = section.current, top = () => sec.getBoundingClientRect().top + scrollY;
     const chartAt = () => top() + (FOLD_AT - 0.05) * innerHeight;
     const stops = [
       addZone({ lo: () => top() - ABOUT_SCROLL, hi: () => top() + innerHeight, gain: LIFT_GAIN, ease: LIFT_EASE, rest: chartAt }),
-      addStop({ order: 4, lo: chartAt, ms: 2400, playing: () => !play.complete() }),
+      addStop({ order: 4, lo: chartAt, ms: 2400, playing: () => !play.complete(), hurry: play.hurry }),
     ];
     return () => { stops.forEach((s) => s()); stopFold(); stars.dispose(); play.dispose(); };
   }, [about, projects]);
