@@ -31,3 +31,5 @@ body.solo .frame { width: 100vw; height: 100vh; aspect-ratio: auto; border-radiu
 html { scrollbar-color: rgba(150,156,170,.45) transparent; }
 html[data-theme="light"] { scrollbar-color: rgba(16,19,28,.3) transparent; }
 html.stepping { scrollbar-color: transparent transparent; }
+/* reduced motion: the windows stop flickering */
+@media (prefers-reduced-motion: reduce) { .flk { animation: none; } }

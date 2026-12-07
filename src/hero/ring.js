@@ -58,6 +58,7 @@ function ringTexture(TS) {
  *  `p` is the sunset's progress (0 to 1), `splits` how far each strip has slid (by order), and
  *  `quality` the dial's level. `onSlow` is called when frames are too slow at the current level. */
 export function startRing(canvas, { cuts, state, onSlow }) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stop = new AbortController(), { signal } = stop; // one switch for every listener
   const { cx, cy, R, BAND, persp, slices } = RING;
   const L = 2 * Math.PI * R, ax = RING.tiltX * Math.PI / 180, az = RING.tiltZ * Math.PI / 180;
@@ -67,7 +68,7 @@ export function startRing(canvas, { cuts, state, onSlow }) {
   addEventListener("themechange", () => { tex = ringTexture(TS); }, { signal });
   // where Consolas is missing, the band's small text waits on the stand-in web font (styles/fonts.css): draw it again once
   // that has loaded (a canvas doesn't redraw by itself)
-  document.fonts.addEventListener("loadingdone", () => { tex = ringTexture(TS); }, { signal });
+  document.fonts.addEventListener("loadingdone", () => { tex = ringTexture(TS); drawnFor = ""; if (!raf) raf = requestAnimationFrame(loop); }, { signal });
   const off = document.createElement("canvas");
   const ctx = canvas.getContext("2d"), o = off.getContext("2d");
   let k = 0, sizedFor = -1;
@@ -134,7 +135,7 @@ export function startRing(canvas, { cuts, state, onSlow }) {
   addEventListener("pointerdown", e => {
     if (!ringLive() || e.target.closest(".themeToggle, a, button")) return;
     const pt = toScene(e);
-    if (hitRing(pt.x, pt.y)) speed = Math.min(SPIN_MAX, speed + SPIN_KICK);
+    if (hitRing(pt.x, pt.y) && !still) speed = Math.min(SPIN_MAX, speed + SPIN_KICK);
   }, { signal });
   addEventListener("pointermove", e => {
     if (e.target.closest(".themeToggle")) return;
@@ -227,7 +228,8 @@ export function startRing(canvas, { cuts, state, onSlow }) {
     const away = state.splits.length > 0 && state.splits.every((v) => v >= H - .5);
     if (away && drewAway) { rest(); return; }
     drewAway = away;
-    const t = performance.now(), held = state.quality === 0 && state.p > 0; // low, and the scroll has started
+    // held: low and the scroll has started, or reduced motion (no spin at all): redrawn only when the scroll moves it
+    const t = performance.now(), held = still || (state.quality === 0 && state.p > 0);
     if (!held) clock += Math.min(.1, (t - lastNow) / 1000);
     lastNow = t;
     if (held) { // frozen: redraw only when the scroll has moved the sun or the strips

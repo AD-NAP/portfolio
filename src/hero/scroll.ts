@@ -89,6 +89,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
   const aboutTop = () => SUNSET_SCROLL + innerHeight;
   let gliding = 0, lastY = scrollY; // gliding: the glide's animation frame, 0 when not gliding
   const glide = (to: number) => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { scrollTo(0, to); lastY = to; return; } // reduced motion: a jump
     const from = scrollY, t0 = performance.now(), dur = 1100;
     const step = (now: number) => {
       const k = Math.min(1, (now - t0) / dur);

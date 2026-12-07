@@ -100,6 +100,8 @@ export function useIntro(landed: boolean) {
   useEffect(() => {
     if (!landed || !cards.current || !sheet.current) return;
     const anims = playIntro(cards.current, sheet.current);
+    // reduced motion: everything in its final place at once
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) anims.forEach((a) => a.finish());
     live = anims; hurried = 0;
     return () => { anims.forEach((a) => a.cancel()); if (live === anims) live = []; };
   }, [landed]);

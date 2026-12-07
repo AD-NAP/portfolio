@@ -267,12 +267,18 @@ export function startPlanet(canvas, links, paused = () => false, quality = () =>
     seen.observe(canvas);
     // the planet's own clock: it only runs while the planet is drawn, so after a pause it carries on where it stopped
     let clock = 0, lastNow = null, lastT = null, drawnAt = -1;
+    // reduced motion: the planet holds one pose (its clock stays at STILL_T) and draws once, then rests; a resize,
+    // a theme change or a hovered link draws it again
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches, STILL_T = 3;
+    let stillDrawn = false;
+    const redrawStill = () => { stillDrawn = false; if (!frame) frame = requestAnimationFrame(loop); };
+    if (still) { addEventListener("resize", redrawStill, { signal }); addEventListener("themechange", redrawStill, { signal }); links.forEach((a) => { a.addEventListener("pointerenter", redrawStill, { signal }); a.addEventListener("pointerleave", redrawStill, { signal }); }); }
     window.__kurzT = null; // test helper: a fixed time in seconds
     function loop() {
       frame = requestAnimationFrame(loop);
       // rest while off screen, while paused, or while on screen but hidden (About faded out under the
       // hand-over, or before its intro; checkVisibility looks up through the parents for opacity 0 and visibility: hidden)
-      if (!visible || paused() || (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) {
+      if (!visible || paused() || (still && stillDrawn) || (canvas.checkVisibility && !canvas.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) {
         lastNow = null;
         if (nap) { cancelAnimationFrame(frame); frame = 0; if (visible) nap.rest(); } // off screen: the observer wakes it
         return;
@@ -284,7 +290,7 @@ export function startPlanet(canvas, links, paused = () => false, quality = () =>
       drawnAt = now;
       busy(); // lab fix 4: the page-wide watcher times this frame
       clock += lastNow == null ? 0 : Math.min(.1, (now - lastNow) / 1000); lastNow = now;
-      const t = window.__kurzT ?? clock;
+      const t = window.__kurzT ?? (still ? STILL_T : clock);
       const dt = window.__kurzT != null ? 1 : Math.min(.1, t - (lastT ?? t)); lastT = t;
       planet.rotation.y = t * .16;
       orbit.rotation.y = t * .5; moonG.position.set(2.05, 0, 0);
@@ -297,6 +303,7 @@ export function startPlanet(canvas, links, paused = () => false, quality = () =>
       scene.updateMatrixWorld(); updateBeam(t, dt);
       planet.getWorldPosition(paperShadow.position); paperShadow.position.add(SHADOW_OFF);
       renderer.render(scene, camera);
+      stillDrawn = true;
     }
     loop();
 

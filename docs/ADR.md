@@ -95,3 +95,12 @@ Date: 07-12-2026. Status: accepted.
 Segoe UI falls back to the system UI font (San Francisco on a Mac), which reads well.
 
 **Consequences.** About 100 KB of fonts, loaded only where needed (Windows fetches the mono one for glyphs Consolas lacks, such as arrows). The ring's canvas redraws once a font finishes loading. Checked by renaming the local fonts in a test browser, so the stand-ins show.
+
+## 0008: Reduced motion holds every scene still
+Date: 07-12-2026. Status: accepted.
+
+**Context.** The chart, the fold, the maps and Contact already honoured `prefers-reduced-motion`; the hero (the ring's spin, the windows' flicker, the snap glide), About's intro, the planet sticker and the chart's 3D stars did not.
+
+**Decision.** With reduced motion nothing moves on its own; the visitor's scroll still sets the scene, and every step jumps (`scroll/steps.ts` already did; the zones don't scrub, they jump too). The ring is held as on the low quality level (no spin, clicks don't spin it, redrawn only when the scroll moves it). The windows don't flicker. About's intro is finished at once. The planet holds one pose and draws once (again on a resize, a theme change or a hovered link). The chart's stars don't breathe. The hero's snap glide is a jump.
+
+**Consequences.** Checked by `tools/parity/reduced-motion-check.cjs`: two shots 1.2 s apart match at the hero, About, the chart and Contact.

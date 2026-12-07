@@ -98,6 +98,7 @@ export function startStars(sec, canvas, quality = () => 2) {
   };
   window.__starsT = null; // test helper
   let drewEmpty = false; // nothing showing: the canvas was cleared once and can rest
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches; // reduced motion: the stars hold still
   let paused = false, lastT = 0; // paused: something else shows the chart (the fold), so the loop rests
   // Lab fix 5: draw only when what is drawn changes (a star's place, size or fade, the sun's breath), and below
   // high at most 30 times a second. A resize clears the canvas and a theme change recolours it, so both draw again.
@@ -110,7 +111,7 @@ export function startStars(sec, canvas, quality = () => 2) {
   // returns false when it drew nothing and has nothing to draw (lab fix 4 then lets the loop rest)
   loop(canvas, (t0) => {
     if (paused) return false;
-    const t = (lastT = window.__starsT ?? t0);
+    const t = (lastT = window.__starsT ?? (still ? 2 : t0));
     if (maxK() !== sizedK) { sizedK = maxK(); fitPixels(renderer, canvas, W, H, sizedK); drewEmpty = false; dirty = true; } // the dial moved: resize, then draw again
     if (fix(5) && !dirty && quality() < 2 && t0 - drawnAt < 1 / 30 - .002) return; // below high: 30 a second at most
     const shown = update(t);
