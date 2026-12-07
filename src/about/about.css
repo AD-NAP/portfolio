@@ -43,10 +43,14 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .aboutNote { left: 80px; top: 96px; width: 300px; font: 700 28px/1.15 Bahnschrift, "Arial Narrow", sans-serif; letter-spacing: .01em; }
 .stack span { display: block; }
 .wholeSheet .reveal { opacity: 0; }
-.aboutMore { position: absolute; left: 80px; top: 300px; width: 290px; margin: 0; font: 15.5px/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); }
+/* Claude's roast, a sticker under the note: the quote sits in the bubble's blank middle (its place in the image, in %) */
+.roast { position: absolute; left: 70px; top: 284px; width: 340px; margin: 0; transform: rotate(-2deg); }
+.roast img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.roast blockquote { position: absolute; left: 44.5%; top: 15%; width: 49%; height: 31%; margin: 0; display: grid; place-items: center;
+  font: italic 11.5px/1.3 Georgia, "Georgia Sub", serif; color: #10131c; text-align: center; }
 .stack { left: 1080px; top: 72px; width: 320px; font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.01em; }
 /* bottom left: a museum-style key to the figures, under the hero's sun as a printed stamp */
-.plates { position: absolute; left: 80px; top: 600px; width: 300px; color: var(--ink); }
+.plates { position: absolute; left: 80px; top: 622px; width: 300px; color: var(--ink); }
 .plates .sunStamp { display: block; width: 58px; height: 58px; margin-bottom: 26px; border-radius: 50%; background: #ff3b2a;
   box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px var(--hair); }
 .plates b { display: block; margin-bottom: 12px; font: 12px Consolas, "Consolas Sub", monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; font-weight: 400; }
