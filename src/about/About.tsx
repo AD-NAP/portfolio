@@ -18,7 +18,7 @@ const CHIN = 180; // the person's head rises over the paper above this line; the
  *  above the chin, with a soft shadow round the inside of the hole below it. */
 function Figure({ shown }: { shown: boolean }) {
   return (
-    <svg className="figure" viewBox="0 0 520 400" style={{ opacity: shown ? 1 : 0 }}>
+    <svg className="figure" viewBox="0 0 520 400" style={{ opacity: shown ? 1 : 0 }} role="img" aria-label="Me in a grey suit and a panda mascot head, climbing out of a tear in the page">
       <defs>
         <clipPath id="figClip"><path d={TEAR.hole} /><rect x="-200" y="-500" width="920" height={500 + CHIN} /></clipPath>
         <clipPath id="holeOnly"><path d={TEAR.hole} /></clipPath>
@@ -26,7 +26,7 @@ function Figure({ shown }: { shown: boolean }) {
         <filter id="figShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="12" stdDeviation="10" floodColor="#10131c" floodOpacity=".45" /></filter>
         <filter id="figSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10" /></filter>
       </defs>
-      <g clipPath="url(#figClip)"><g className="climb" filter="url(#figShadow)"><image href="img/thinker.webp" x="112" y="12" width="323" height="905" /></g></g>
+      <g clipPath="url(#figClip)"><g className="climb" filter="url(#figShadow)"><image href="img/panda.webp" x="95" y="-20" width="323" height="916" /></g></g>
       <g clipPath="url(#belowChin)"><g clipPath="url(#holeOnly)"><path d={TEAR.hole} fill="none" stroke="#000" strokeWidth="38" opacity=".7" filter="url(#figSoft)" /></g></g>
     </svg>
   );

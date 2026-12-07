@@ -45,7 +45,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
 - `src/styles/`: `page.css` (reset, type, the frame) and `defs.ts` (shared SVG filters).
 - `src/lib/rng.ts`: the seeded random numbers.
-- `public/img/`: the eye and Zeus fills, and the About figure cut-out (`thinker.webp`).
+- `public/img/`: the eye and Zeus fills, and the About figure cut-out (`panda.webp`: me in a panda mascot head), Claude's roast sticker (`claude-roast.webp`) and the Projects plate (`thinker-laptop.webp`).
 
 ## Rules
 - Canvas, WebGL and scroll code live in imperative islands: `init(elements, options) -> dispose`, started and stopped by an effect. `dispose` undoes everything the island did outside its own elements.
