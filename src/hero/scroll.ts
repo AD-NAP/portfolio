@@ -3,7 +3,7 @@
 //   2. one screen more: the strips slide up along their slant and About's tails rise into their place,
 //      then the gaps snap shut and the page lands on one whole sheet;
 //   3. ABOUT_SCROLL more (one wheel step), still pinned: About's animation pauses, then Experience takes over.
-// The sunset is scrubbed, at SUNSET_GAIN times the wheel (scroll/steps.ts: about five notches). One step past it
+// The sunset is scrubbed, at SUNSET_GAIN times the wheel (scroll/steps.ts: about eight notches, softly eased). One step past it
 // plays the split to About; one step up from About glides back to the night skyline. Scrolled some other way (the
 // scrollbar, touch), a small scroll past the sunset glides the rest of the way, the same.
 // GSAP's ScrollTrigger reports the scroll position; the maths below turns it into the scene. (No GSAP
@@ -39,8 +39,8 @@ const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 
 const LAND = 0.85;
 /** Every other strip leaves a little later, so neighbours pull apart at the cuts though they all move the same way. */
 const LAG = 0.15;
-/** How much farther than the wheel the sunset scrubs: about five notches. */
-const SUNSET_GAIN = 3.2;
+/** How much farther than the wheel the sunset scrubs (about eight notches), and how softly each notch eases (lower is softer). */
+const SUNSET_GAIN = 2, SUNSET_EASE = .09;
 
 export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: HeroState, hooks: HeroHooks): () => void {
   const splits = [...hero12.querySelectorAll<HTMLElement>(".split")];
@@ -116,7 +116,7 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
     addStop({ order: 0, lo: () => 0, ms: 0 }),
     addStop({ order: 1, lo: () => SUNSET_SCROLL, ms: 1700 }),
     addStop({ order: 2, lo: aboutTop, hi: () => aboutTop() + ABOUT_SCROLL, ms: 1100, playing: intro.playing, hurry: intro.hurry }),
-    addZone({ lo: () => 0, hi: () => SUNSET_SCROLL, gain: SUNSET_GAIN }),
+    addZone({ lo: () => 0, hi: () => SUNSET_SCROLL, gain: SUNSET_GAIN, ease: SUNSET_EASE }),
   ];
   render(scrollY);
 
