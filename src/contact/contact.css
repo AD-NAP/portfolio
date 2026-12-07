@@ -52,6 +52,7 @@ html[data-theme="dark"] .contactSec { --paper: #16181f; --ink: #ece6dc; --mute: 
 .cLine { display: block; width: max-content; }
 .cLine.ps { font-size: 21px; line-height: 1.35; color: var(--mute); }
 .cLine.gap { margin-top: 18px; }
+.cLine .cRed { font-style: inherit; color: var(--red); }
 .cSign { position: absolute; bottom: 0; }
 .cDivider { left: 440px; top: 46px; bottom: 34px; width: 1px; background: var(--hair); }
 .cPostmark { left: 560px; top: 24px; width: 150px; height: 80px; }
