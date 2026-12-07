@@ -1,7 +1,7 @@
 // The row of folded maps, as an imperative island. Each sheet has an open amount, 0 (folded in its slot) to 1
 // (open in the middle), played on its own clock. Opening one lifts it, moves it to the middle and unfolds it
-// panel by panel, as large as the frame allows (over FORETHOUGHT), while the other two shrink into a pile under
-// the plate and fade out with it. Clicks are queued, so the open sheet
+// panel by panel, as large as the frame allows (over FORETHOUGHT), while the other two tuck in behind its right
+// edge, turned, their titles peeping out, still there to click. Clicks are queued, so the open sheet
 // folds back before the next one opens. Everything moving is set on the elements here; React only hears which
 // sheet is open (onOpen), for the labels, aria and inert.
 // The frame is Experience's: 1440 x 900, centred and scaled to fit the screen, so the content lines up with the
@@ -23,16 +23,25 @@ const W = 1440, H = 900, LEFT = 80, COL_W = 230, COL_R = 60, GUTTER = 40, ROW_TO
 /** Each slot's small offset down and turn, as in 03b; the widest gap between two sheets in the row. */
 const LILT = [[8, -1.6], [0, 1.1], [12, -.9]], MAX_GAP = 260;
 
-/** Where everything goes for a frame of w x h units: the row [x, y, turn] and its scale, the open sheet's place and
- *  scale, and the pile under the plate [x, y, turn] and its scale (two side by side, as wide as the plate). */
-function layout(w: number, h: number) {
+/** The two sheets that aren't open peep out from behind the open one's right edge, turned 45 degrees, at PEEK_S,
+ *  so their titles read and they can be clicked: they need PEEK_W units right of it. Their cartouche (PEEK_AT, in
+ *  the sheet's own units) sits on these heights. */
+const PEEK_W = 230, PEEK_S = .58, PEEK_TURN = 45, PEEK_AT = [160, 140], PEEK_Y = [260, 590];
+
+/** Where everything goes for a frame of w x h units, with `ex` more units of screen on each side of it (a screen
+ *  wider than the frame): the row [x, y, turn] and its scale, the open sheet's place and scale (as large as fits,
+ *  leaving PEEK_W on the right, which the extra screen counts toward), and where the other two peep out
+ *  [x, y, turn] and their scale. */
+function layout(w: number, h: number, ex = 0) {
   const col = w - COL_R - COL_W, span = col - GUTTER - LEFT;
   const rs = Math.min((h - ROW_TOP - 44) / 600, (span - 2 * 36) / 960), gap = Math.min(MAX_GAP, (span - 960 * rs) / 2);
   const slot = LILT.map(([dy, r], k) => [LEFT + k * (320 * rs + gap), ROW_TOP + dy, r]);
-  const os = Math.min((w - 2 * LEFT) / 960, (h - 2 * OPEN_M) / 600), ow = 960 * os, oh = 600 * os;
-  const ps = (COL_W - 14) / 640;
-  const pile = [[col, 424, -3], [col + 320 * ps + 14, 436, 2]];
-  return { rs, slot, open: [(w - ow) / 2, (h - oh) / 2, os], ps, pile };
+  const os = Math.min((w - LEFT - Math.max(LEFT, PEEK_W - ex)) / 960, (h - 2 * OPEN_M) / 600), ow = 960 * os, oh = 600 * os;
+  // the peeking sheets: transformed about their top-left corner, so place that corner to put the cartouche where wanted
+  const right = LEFT + ow, room = w + ex - right, th = PEEK_TURN * Math.PI / 180, c = Math.cos(th), sn = Math.sin(th);
+  const [ux, uy] = [PEEK_AT[0] * PEEK_S, PEEK_AT[1] * PEEK_S], cx = right + Math.min(room, 260) * .42;
+  const pile = PEEK_Y.map((y) => [cx - (ux * c - uy * sn), y - (ux * sn + uy * c), PEEK_TURN]);
+  return { rs, slot, open: [LEFT, (h - oh) / 2, os], ps: PEEK_S, pile };
 }
 /** How long an open and a fold take, in ms. */
 const OPEN_MS = 1250, CLOSE_MS = 900;
@@ -44,11 +53,12 @@ export type Row = { toggle: (k: number) => void; reset: () => void; dispose: () 
 export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
   const items = [...root.querySelectorAll<HTMLElement>(".gi")], fades = [...root.querySelectorAll<HTMLElement>(".tag, .hint, .plate, .projHead")];
   const stage = root.querySelector<HTMLElement>(".projStage")!;
-  const L = layout(W, H);
+  let L = layout(W, H);
   // the same scale as Experience's frame (handover.ts), centred by CSS; the graticule behind follows it
   const fit = () => {
     const k = Math.min(innerWidth / W, innerHeight / H);
     stage.style.setProperty("--pk", String(k));
+    L = layout(W, H, Math.max(0, (innerWidth / k - W) / 2));
     draw();
   };
   const t = items.map(() => 0);
@@ -74,11 +84,10 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
         x = lerp(sx, open[0], m); y = lerp(sy, open[1], m) - lift * 26; r = lerp(sr, 0, m); sc = lerp(rs, open[2], m) * (1 + lift * .03);
       } else {
         const [px, py, pr] = PILE[slot++] ?? PILE[0];
-        x = lerp(sx, px, pile); y = lerp(sy, py, pile); r = lerp(sr, pr, pile); sc = lerp(rs, ps, pile); op = 1 - pile;
+        x = lerp(sx, px, pile); y = lerp(sy, py, pile); r = lerp(sr, pr, pile); sc = lerp(rs, ps, pile);
       }
       it.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
       it.style.opacity = String(op);
-      it.style.visibility = op < .01 ? "hidden" : ""; // gone from the pile: not clickable, not in the tab order
       it.style.zIndex = String(k === a && o > 0 ? 10 : k + 1);
 
       // the panels: II swings out, then III
