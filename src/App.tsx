@@ -23,6 +23,9 @@ export function App() {
 
   return (
     <>
+      {/* first in the tab order: past the scenes, to the first things to press, and the theme */}
+      <a className="skip" href="#projects">Skip to projects</a>
+      <ThemeToggle />
       <svg width="0" height="0" style={{ position: "absolute" }} dangerouslySetInnerHTML={{ __html: DEFS }} />
       <InkFilters />
       <Hero frameRef={setFrame} quality={quality.level} onSlow={quality.slower} />
@@ -31,7 +34,6 @@ export function App() {
         <Projects sectionRef={setProjects} />
         <Contact projects={projects} />
       </div>
-      <ThemeToggle />
     </>
   );
 }

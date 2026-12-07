@@ -23,3 +23,7 @@ body.solo { overflow-x: hidden; }
 body.solo.scrub .frame { position: sticky; top: 0; z-index: 2; background: none; }
 body.solo .gallery { padding: 0; gap: 0; }
 body.solo .frame { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; background: #020305; }
+/* the skip link: off screen until a keyboard focuses it */
+.skip { position: fixed; left: 16px; top: -60px; z-index: 60; padding: 8px 14px; border-radius: 999px; background: #f1ece4; color: #10131c;
+  font: 600 13px "Segoe UI", system-ui, sans-serif; text-decoration: none; transition: top .2s ease; }
+.skip:focus-visible { top: 16px; outline: 2px solid #ff3b2a; outline-offset: 2px; }

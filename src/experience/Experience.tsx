@@ -72,7 +72,7 @@ export function Experience({ about, projects, quality }: { about: HTMLElement | 
           {CROSSES.map(([x, y]) => <span key={`${x},${y}`} className="cross" style={{ left: x, top: y }} />)}
           <div className="mono corner abs" style={{ left: 80 }}>No. 02 / Experience</div>
           <div className="mono corner abs" style={{ left: 1180, top: 842 }}>Chart of 2022 to now</div>
-          <div className="expHead abs"><div className="lead">Experience</div><div className="huge">CHARTED</div></div>
+          <div className="expHead abs"><div className="lead">Experience</div><h2 className="huge">CHARTED</h2></div>
           <Chart />
           <canvas ref={canvas} className="starCanvas abs" aria-hidden="true" />
           <Key />

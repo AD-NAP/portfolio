@@ -68,7 +68,7 @@ function Words() {
       <Word n={2} lead="To" word="RESULTS" paint="bolt" />
       <div className="mono corner reveal" style={{ left: 80 }}>No. 01 / About</div>
       <div className="mono corner reveal" style={{ left: 1080 }}>SG / 2026</div>
-      <div className="aboutNote reveal"><b>About me</b>Shafik Adam.<br />Software engineer<br />at Azbil, Singapore.<br />I build cloud backends<br />and AI tools.</div>
+      <div className="aboutNote reveal"><h2>About me</h2>Shafik Adam.<br />Software engineer<br />at Azbil, Singapore.<br />I build cloud backends<br />and AI tools.</div>
       <div className="stack"><b className="reveal">Stack</b>{STACK.map((t) => <span key={t} className="reveal">{t}</span>)}</div>
       <div className="plates">
         <span className="sunStamp reveal" /><b className="reveal">Plates</b>

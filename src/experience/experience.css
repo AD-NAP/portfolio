@@ -21,7 +21,7 @@ html[data-theme="dark"] .expSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a8
 .expFrame .cross::after { top: 10px; left: 0; height: 1.2px; width: 22px; }
 .expHead { left: 80px; top: 104px; }
 .expHead .lead { font: 700 13px Consolas, monospace; letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
-.expHead .huge { font: 400 150px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; margin-top: 12px; }
+.expHead .huge { font: 400 150px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; margin: 12px 0 0; }
 .chart { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; overflow: visible; }
 .chart .grid { stroke: var(--rule); fill: none; stroke-width: 1; }
 .chart .grid.fine { stroke-dasharray: 2 6; }

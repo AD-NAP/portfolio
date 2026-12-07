@@ -21,7 +21,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .word .huge { font: 400 236px/.84 Impact, "Arial Black", sans-serif; letter-spacing: -4px; white-space: nowrap; }
 .w2 .huge { font-size: 214px; }
 /* the painted eyes, printed inside the letters of VISION */
-.huge.eyes { color: transparent; background: url(/img/eye.png) -232px -131px / 150% auto no-repeat; -webkit-background-clip: text; background-clip: text;
+.huge.eyes { color: transparent; background: url(/img/eye.webp) -232px -131px / 150% auto no-repeat; -webkit-background-clip: text; background-clip: text;
   filter: grayscale(1) contrast(1.45) brightness(.95); }
 /* the Zeus painting, printed inside RESULTS as a red and black duotone (filter #redInk): the raised bolt, the arm and the face */
 .huge.bolt { color: transparent; background: url(/img/zeus.webp) 0 -150px / 100% auto no-repeat; -webkit-background-clip: text; background-clip: text;
@@ -38,7 +38,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .hero .tear { position: absolute; inset: auto; left: 460px; top: 280px; width: 520px; height: 400px; overflow: visible; }
 .hero .bc svg { position: static; width: 150px; height: 26px; }
 .aboutNote, .stack { position: absolute; color: var(--ink); }
-.aboutNote b, .stack b { display: block; margin-bottom: 12px; font: 12px Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; }
+.aboutNote b, .aboutNote h2, .stack b { display: block; margin: 0 0 12px; font: 12px Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; }
 .aboutNote { left: 1080px; top: 72px; width: 320px; font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.01em; }
 .stack span { display: block; }
 .wholeSheet .reveal { opacity: 0; }
