@@ -128,7 +128,8 @@ export function initRow(root: HTMLElement, onOpen: (k: number) => void): Row {
   // Contact's trail, which picks up where the open sheet's road leaves it
   const settled = (v: string) => (root.dataset.mapOpen = v);
   settled("-1");
-  const open = async (k: number) => { cur = k; onOpen(k); await play(k, 1, OPEN_MS); };
+  // data-last-map: the sheet opened last, which the Experience fold lands on and folds back from (fold.ts)
+  const open = async (k: number) => { cur = k; root.dataset.lastMap = String(k); onOpen(k); await play(k, 1, OPEN_MS); };
   const close = async (k: number) => { onOpen(-1); await play(k, 0, CLOSE_MS); cur = -1; };
 
   fit();

@@ -1,7 +1,8 @@
 // The hand-over from Experience to Projects: once the chart is complete, it folds in thirds like a map
 // (the right third over the middle, then the middle over the left), so the back of the middle panel, which
-// is sheet 01's cover, ends up on top. The folded strip then shrinks evenly and travels onto sheet 01's real
-// cover, and the real sheet takes over in one frame.
+// is the cover of the map last opened (sheet 01 until one is: data-last-map on Projects), ends up on top. The folded
+// strip then shrinks evenly and travels onto that sheet's real cover, and the real sheet takes over in one frame;
+// the other two drop in. Scrolled back up, it plays backwards from the same sheet.
 // It plays at the end of Experience's pinned track, on one fixed layer in screen pixels (like the About
 // hand-over), with copies of the finished chart, made while the finished chart holds still just before. Projects
 // is pulled up one screen under the track, so the whole row is on screen, at rest, when the strip lands in slot 1;
@@ -35,16 +36,17 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {}; // no fold: the chart ends, Projects follows
 
   const stage = sec.querySelector<HTMLElement>(".expStage")!, frame = sec.querySelector<HTMLElement>(".expFrame")!;
-  const target = projects.querySelector<HTMLElement>("[data-cover]")!; // sheet 01's cover
-  // sheet 01 while the strip stands in for it: kept all but invisible (not hidden, so it stays painted and the
-  // landing frame doesn't have to paint it). Its .gs, because the row island sets the sheet's own opacity.
-  const sheet = target.closest<HTMLElement>(".gi")?.querySelector<HTMLElement>(".gs") ?? target;
+  // The sheet the strip lands on (T): its cover, and the sheet itself while the strip stands in for it, kept all but
+  // invisible (not hidden, so it stays painted and the landing frame doesn't have to paint it). Its .gs, because the
+  // row island sets the sheet's own opacity. Set by aim(), whenever the fold isn't playing.
+  let T = -1, target!: HTMLElement, sheet!: HTMLElement;
+  const sheets = [...projects.querySelectorAll<HTMLElement>(".gi")];
   const expLen0 = sec.style.getPropertyValue("--expLen");
   sec.style.setProperty("--expLen", `${END * 100}vh`);
   // Projects starts one screen up, under the end of the track: it fills the screen as the strip lands
   projects.style.marginTop = "-100vh";
-  // the sheets that drop in once the strip has landed (an attribute, not a class: React owns the class names)
-  const waiting = [...projects.querySelectorAll<HTMLElement>(".gi.dl")];
+  // the sheets that drop in once the strip has landed, in turn (an attribute, not a class: React owns the class names)
+  let waiting: HTMLElement[] = [];
 
   // the layer: paper over the chart's margins (fading in), the table under the chart, the strip's shadow, and the three panels,
   // each hinged on the right edge of the one before (the same nesting as a Projects sheet)
@@ -63,15 +65,28 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
   const fronts = pns.map((pn) => pn.querySelector<HTMLElement>(":scope > .fFace:not(.fBack)")!);
   const backs = pns.map((pn) => pn.querySelector<HTMLElement>(":scope > .fBack")!);
 
-  // The back of the middle panel: sheet 01's cover, copied from the real one (same component, same data, so
-  // it can't drift), inside the classes its CSS is scoped under, drawn at the panel's scale.
+  // The back of the middle panel: sheet T's cover, copied from the real one (same component, same data, so
+  // it can't drift), inside the classes its CSS is scoped under, drawn at the panel's scale. Copied when T is
+  // chosen, with the sheet folded, so the copy shows it folded.
   const cover = document.createElement("div");
   cover.className = "projSec fCover";
   cover.innerHTML = '<div class="gs E"></div>';
-  const coverFace = target.cloneNode(true) as HTMLElement;
-  coverFace.removeAttribute("data-cover");
-  cover.firstElementChild!.appendChild(coverFace);
   backs[1].prepend(cover);
+  const aim = (k: number) => {
+    if (k === T && target) return;
+    if (target) { target.style.opacity = ""; sheet.style.opacity = ""; }
+    waiting.forEach((w) => { w.removeAttribute("data-wait"); w.style.removeProperty("--dropI"); });
+    T = k;
+    target = sheets[T].querySelector<HTMLElement>("[data-cover]")!;
+    sheet = sheets[T].querySelector<HTMLElement>(".gs") ?? target;
+    const face = target.cloneNode(true) as HTMLElement;
+    face.removeAttribute("data-cover");
+    cover.firstElementChild!.replaceChildren(face);
+    waiting = sheets.filter((_, i) => i !== T);
+    waiting.forEach((w, i) => w.style.setProperty("--dropI", String(i)));
+  };
+  const lastMap = () => Math.max(0, Math.min(sheets.length - 1, +(projects.dataset.lastMap ?? 0) || 0));
+  aim(lastMap());
 
   // Screen geometry, kept until the window resizes: the chart's frame (pinned, so it doesn't move). The cover's
   // own place is read on every frame (pose), so the strip lands wherever the cover really is.
@@ -168,6 +183,9 @@ export function initFold(sec: HTMLElement, projects: HTMLElement, stars: Stars |
     window.__fold = p;
     const on = p > 0 && p < 1, hold = y >= HOLD * vh && p < 1;
     if (p < 1 && landed) projects.dispatchEvent(new Event("foldback")); // back into the fold: an open sheet folds
+    // the sheet to fold from or land on: the last one opened, chosen while the fold isn't playing (or on its first
+    // frame back, once the open sheet has folded); a new cover copy means the layer's copies are laid out again
+    if (!on || (p < 1 && landed)) { const k = lastMap(); if (k !== T) aim(k); }
     landed = p >= 1;
     waiting.forEach((w) => w.toggleAttribute("data-wait", !landed));
     // above the hold the chart may still change: the copies are dropped and made again next time

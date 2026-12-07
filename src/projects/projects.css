@@ -105,8 +105,8 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .gi:nth-child(3) { transform: translate(813.5px, 312px) rotate(-.9deg) scale(.927); }
 /* a sheet is drawn at 960 x 600 (three 320 panels) */
 .projSec .gs { position: absolute; left: 0; top: 0; width: 960px; height: 600px; transform-origin: 0 0;
-  transition: transform .75s cubic-bezier(.2,.9,.3,1.12), opacity .35s ease; transition-delay: calc(.05s + var(--i, 0) * .14s); }
-/* while the Experience fold plays, sheets 02 and 03 wait above the table (fold.ts sets data-wait on them until it
+  transition: transform .75s cubic-bezier(.2,.9,.3,1.12), opacity .35s ease; transition-delay: calc(.05s + var(--dropI, var(--i, 0)) * .14s); } /* --dropI: the drop-in order fold.ts sets */
+/* while the Experience fold plays, the two sheets it doesn't land on wait above the table (fold.ts sets data-wait on them until it
    lands), all but invisible (not 0: so they are painted ahead and the landing frame doesn't have to). Only
    non-inherited properties change here, so their maps are not restyled; sheets.ts ignores clicks on them. */
 .projSec .gi[data-wait] .gs { opacity: .004; transform: translateY(-190px) rotate(5deg); transition: none; }

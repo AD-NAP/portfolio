@@ -28,6 +28,8 @@ export type Stop = {
   /** something still plays here: a step down doesn't move on until it is over; it calls `hurry` instead */
   playing?: () => boolean;
   hurry?: () => void;
+  /** before the page moves up from here: something to put away first (an open map folds) */
+  beforeUp?: () => Promise<void>;
   /** this stop's own move in from the stop above, and out to it (resolve when the page has arrived) */
   arrive?: () => Promise<void>;
   leave?: () => Promise<void>;
@@ -166,6 +168,7 @@ async function go(dir: 1 | -1) {
   const to = stops[i], from = stops[i - dir];
   moving = true; settled = false; quietBar(true);
   try {
+    if (dir < 0 && from?.beforeUp) await from.beforeUp();
     if (still()) { scrollTo(0, dir > 0 ? to.lo() : to.hi?.() ?? to.lo()); return; }
     if (dir > 0 && to.arrive) return await to.arrive();
     if (dir < 0 && from?.leave) return await from.leave();

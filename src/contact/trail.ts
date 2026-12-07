@@ -245,9 +245,18 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
   fit();
   reset();
   if (scrollY >= top() - 2) { complete(); state = "there"; }
+  /** Going back up to Experience with a map open: it folds back into its slot first (through its own button, so
+   *  the row and React agree), then the Experience fold plays backwards from it. */
+  const foldMap = async () => {
+    const k = projects.dataset.mapOpen;
+    if (k === undefined || k === "-1") return;
+    if (k !== "moving") projects.querySelector<HTMLButtonElement>(`#projSheet${k} .gtg`)?.click();
+    const t0 = performance.now();
+    while (projects.dataset.mapOpen !== "-1" && performance.now() - t0 < 4000) await frame();
+  };
   // the steps: Projects, at rest (its stage pinned over the hold), reached by the fold; and Contact, by this move
   const stops = [
-    addStop({ order: 5, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1600 }),
+    addStop({ order: 5, lo: () => projects.getBoundingClientRect().top + scrollY, hi: projEnd, ms: 1600, beforeUp: foldMap }),
     addStop({ order: 6, lo: top, ms: 0, arrive: play, leave: playBack }),
   ];
   addEventListener("scroll", onScroll, { passive: true });
