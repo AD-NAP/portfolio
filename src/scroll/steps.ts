@@ -38,7 +38,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
 /** A scrubbed stretch, in page px. `rest`: where the page rests below it, looking the same as at `hi`. */
-export type Zone = { lo: () => number; hi: () => number; gain: number; rest?: () => number };
+export type Zone = { lo: () => number; hi: () => number; gain: number; rest?: () => number; /** how much of the way left the page eases each frame (default 0.16; lower is softer) */ ease?: number };
 
 const stops: Stop[] = [];
 const zones: Zone[] = [];
@@ -74,7 +74,7 @@ function scrub(z: Zone, dy: number) {
       }
       return;
     }
-    scrollTo(0, y + Math.sign(d) * Math.max(1, Math.abs(d) * 0.16)); // at least a pixel: scroll positions round
+    scrollTo(0, y + Math.sign(d) * Math.max(1, Math.abs(d) * (z.ease ?? 0.16))); // at least a pixel: scroll positions round
     busy();
     scrubRaf = requestAnimationFrame(step);
   };
