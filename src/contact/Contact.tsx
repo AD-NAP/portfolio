@@ -2,13 +2,13 @@
 // runs off the sheet it was left on, loops once, and lands on the postcard's stamp; then the card is
 // postmarked, the message writes itself in and the links fill the address lines.
 // React renders the markup once; the road, the glide and the reveal are an imperative island (trail.ts).
+import { LINKS, linkProps } from "../content/links";
 import { useEffect, useRef } from "react";
 import { FAR, POSTMARK, STAMP, sea } from "./scene";
 import { initContact } from "./trail";
 import "./contact.css";
 
 const SEA = sea();
-const LINKS = ["Email", "GitHub", "LinkedIn", "Resume"];
 /** The message, line by line: each line writes itself in, left to right. */
 const MESSAGE = ["You followed the road", "this far.", "Say hello."];
 
@@ -52,7 +52,7 @@ export function Contact({ projects }: { projects: HTMLElement | null }) {
             <svg className="cStamp" viewBox="0 0 92 112" aria-hidden="true" dangerouslySetInnerHTML={{ __html: STAMP }} />
             <nav className="cAddr" aria-label="Contact links">
               <div className="mono cMute">To</div>
-              {LINKS.map((l) => <a key={l} className="cLink">{l} ↗</a>)}
+              {LINKS.map((l) => <a key={l.label} className="cLink" {...linkProps(l)}>{l.label} ↗</a>)}
             </nav>
           </div>
         </div>

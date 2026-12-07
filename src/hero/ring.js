@@ -27,7 +27,7 @@ function ringTexture(TS) {
   const g = c.getContext("2d");
   g.scale(TS, TS);
   const light = document.documentElement.dataset.theme === "light";
-  const ink = tint(light ? "#10131c" : "#f1ece4"), nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, "Mono Sub", monospace';
+  const ink = tint(light ? "#10131c" : "#f1ece4"), nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, "Consolas Sub", monospace';
   g.font = nameFont; g.letterSpacing = "-1px";
   const nameW = g.measureText("SHAFIK ADAM").width;
   g.font = mono; g.letterSpacing = MONO_LS;

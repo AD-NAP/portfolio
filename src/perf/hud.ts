@@ -12,7 +12,7 @@ export function startHud(): () => void {
   box.setAttribute("aria-hidden", "true");
   Object.assign(box.style, {
     position: "fixed", left: "12px", bottom: "12px", zIndex: "100", pointerEvents: "none",
-    font: "11px/1.5 Consolas, 'Mono Sub', 'SF Mono', monospace", letterSpacing: ".06em", whiteSpace: "pre",
+    font: "11px/1.5 Consolas, 'Consolas Sub', 'SF Mono', monospace", letterSpacing: ".06em", whiteSpace: "pre",
     padding: "8px 10px", background: "rgba(16,19,28,.86)", color: "#f1ece4", borderLeft: "3px solid #ff3b2a",
   });
   document.body.appendChild(box);

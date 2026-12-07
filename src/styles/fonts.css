@@ -1,18 +1,20 @@
 /* Web fonts, only as fallbacks: every stack names the local font first (Consolas, Impact, Georgia), so Windows looks
    exactly as designed and never downloads these. Where the local font is missing (Consolas on a Mac, Impact on
    phones, Georgia on Android), a stand-in is sized to its metrics, so labels and headlines keep their widths:
-   - Mono Sub: JetBrains Mono at 91.6% (Consolas' advance, 0.55em, against 0.6em);
-   - Display Sub: Anton at 92% (Impact's cap height; Anton is a little narrower, so words come out shorter, never
+   - Consolas Sub: JetBrains Mono at 91.6% (Consolas' advance, 0.55em, against 0.6em);
+   - Impact Sub: Anton at 92% (Impact's cap height; Anton is a little narrower, so words come out shorter, never
      longer, and the tight headline line-heights don't collide);
-   - Serif Sub: Gelasio, drawn to Georgia's metrics, as is.
-   Self-hosted from @fontsource (Latin subset), font-display: swap. */
-@font-face { font-family: "Mono Sub"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+   - Georgia Sub: Gelasio, drawn to Georgia's metrics, as is.
+   Self-hosted from @fontsource (Latin subset), font-display: swap.
+   Names: "<local font> Sub". Never a word that is a generic family (serif, monospace...): the build's minifier drops
+   the quotes, and an unquoted name with a generic keyword in it is invalid, which threw out the whole font rule. */
+@font-face { font-family: "Consolas Sub"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap; size-adjust: 91.6%; }
-@font-face { font-family: "Mono Sub"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+@font-face { font-family: "Consolas Sub"; src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2") format("woff2");
   font-weight: 700; font-style: normal; font-display: swap; size-adjust: 91.6%; }
-@font-face { font-family: "Display Sub"; src: url("../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2");
+@font-face { font-family: "Impact Sub"; src: url("../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap; size-adjust: 92%; }
-@font-face { font-family: "Serif Sub"; src: url("../../node_modules/@fontsource/gelasio/files/gelasio-latin-400-normal.woff2") format("woff2");
+@font-face { font-family: "Georgia Sub"; src: url("../../node_modules/@fontsource/gelasio/files/gelasio-latin-400-normal.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Serif Sub"; src: url("../../node_modules/@fontsource/gelasio/files/gelasio-latin-400-italic.woff2") format("woff2");
+@font-face { font-family: "Georgia Sub"; src: url("../../node_modules/@fontsource/gelasio/files/gelasio-latin-400-italic.woff2") format("woff2");
   font-weight: 400; font-style: italic; font-display: swap; }

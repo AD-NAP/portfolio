@@ -1,7 +1,7 @@
 /* Contact (No. 04): a postcard on a paper sea at dawn, in the same 1440 x 900 frame as Experience and Projects
    (scaled by --ck, set by trail.ts), with the sky and the sea to every edge. Scoped under .contactSec.
    Nothing here is a live blur: the sun and its glow move with transforms, the dawn fades in with opacity. */
-.contactSec { --paper: #f1ece4; --ink: #10131c; --mute: #6b6458; --hair: rgba(16,19,28,.25); --mono: Consolas, "Mono Sub", "SF Mono", ui-monospace, monospace;
+.contactSec { --paper: #f1ece4; --ink: #10131c; --mute: #6b6458; --hair: rgba(16,19,28,.25); --mono: Consolas, "Consolas Sub", "SF Mono", ui-monospace, monospace;
   --sheet: #fbf8f2; --sheet2: #ece6da; --tone: rgba(176,134,70,.18); --cardShadow: rgba(40,30,20,.28); --rock: #8f969b;
   --night0: #f1ece4; --night1: #e2d9c9; --dawn0: #efe0cf; --dawn1: #f3b393;
   --sea0: #cfd3d0; --sea1: #c3c9c8; --sea2: #b6bdbe; --sea3: #aab2b5; --seaShadow: rgba(60,50,40,.18);
@@ -37,7 +37,7 @@ html[data-theme="dark"] .contactSec { --paper: #16181f; --ink: #ece6dc; --mute: 
 .cFoot { left: 80px; bottom: 34px; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink); opacity: .6; }
 .cHead { left: 80px; top: 92px; }
 .cHead .lead { font: 700 13px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
-.cHead .huge { font: 400 150px/.84 Impact, "Display Sub", "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; color: var(--ink); }
+.cHead .huge { font: 400 150px/.84 Impact, "Impact Sub", "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; color: var(--ink); }
 .cLand { left: 1064px; top: 326px; width: 0; height: 0; }
 
 /* the postcard: map paper, worn at the edges, turned a little like the sheets */
@@ -48,7 +48,7 @@ html[data-theme="dark"] .contactSec { --paper: #16181f; --ink: #ece6dc; --mute: 
 .cMute { color: var(--mute); }
 .cHalf { left: 44px; top: 46px; bottom: 34px; width: 360px; }
 .cHalf > * { position: relative; }
-.cMsg { font: italic 30px/1.3 Georgia, "Serif Sub", serif; color: var(--ink); margin: 22px 0 0; }
+.cMsg { font: italic 30px/1.3 Georgia, "Georgia Sub", serif; color: var(--ink); margin: 22px 0 0; }
 .cLine { display: block; width: max-content; }
 .cSign { position: absolute; bottom: 0; }
 .cDivider { left: 440px; top: 46px; bottom: 34px; width: 1px; background: var(--hair); }

@@ -4,6 +4,7 @@
 // things from its scroll:
 //   landed: the strips have landed, so the intro plays (and is undone when you scroll back up)
 //   figureShown: the sheet has closed up, so the person can show through the tear
+import { LINKS, linkProps } from "../content/links";
 import { useEffect, useRef } from "react";
 import { playIntro } from "./intro";
 import { startPlanet } from "./kurz-planet.js";
@@ -12,7 +13,6 @@ import type { Quality } from "../quality/quality";
 import "./about.css";
 
 const CHIN = 180; // the person's head rises over the paper above this line; the shoulders stay in the hole
-const LINKS = ["Email", "GitHub", "LinkedIn", "Resume"];
 
 /** The person behind the sheet, pushing out through the tear. Clipped to the hole plus everything
  *  above the chin, with a soft shadow round the inside of the hole below it. */
@@ -46,7 +46,7 @@ function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Qualit
   return (
     <>
       <div className="sticker angel kurz"><canvas ref={canvas} aria-label="A small paper planet with a lighthouse, a ring and a red moon" /></div>
-      <nav ref={nav} className="aboutLinks">{LINKS.map((l) => <a key={l}>{l}</a>)}</nav>
+      <nav ref={nav} className="aboutLinks">{LINKS.map((l) => <a key={l.label} {...linkProps(l)}>{l.label}</a>)}</nav>
     </>
   );
 }

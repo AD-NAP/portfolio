@@ -89,10 +89,12 @@ Date: 07-12-2026. Status: accepted.
 **Context.** The design uses system fonts tuned on Windows: Impact, Georgia, Consolas, Segoe UI. A Mac has Impact and Georgia but not Consolas (every small spaced label: Menlo is about 10% wider, so labels drift); phones lack Impact, Android lacks Georgia.
 
 **Decision.** Self-host three stand-ins from @fontsource (Latin subset, woff2, `font-display: swap`) in `src/styles/fonts.css`, named after their role and listed right after the local name in every stack, so a machine with the local font never downloads them and Windows looks exactly as designed:
-- `Mono Sub`: JetBrains Mono 400 and 700 at `size-adjust: 91.6%`, Consolas' 0.55em advance.
-- `Display Sub`: Anton at 92%, Impact's cap height. Anton is narrower, so headlines come out about 15% shorter, never longer, and the tight line-heights don't collide.
-- `Serif Sub`: Gelasio 400 normal and italic, metric-compatible with Georgia.
+- `Consolas Sub`: JetBrains Mono 400 and 700 at `size-adjust: 91.6%`, Consolas' 0.55em advance.
+- `Impact Sub`: Anton at 92%, Impact's cap height. Anton is narrower, so headlines come out about 15% shorter, never longer, and the tight line-heights don't collide.
+- `Georgia Sub`: Gelasio 400 normal and italic, metric-compatible with Georgia.
 Segoe UI falls back to the system UI font (San Francisco on a Mac), which reads well.
+
+The names avoid generic family words: the first version's `"Serif Sub"` came out of the minifier unquoted, and an unquoted name containing `serif` is invalid CSS, so every serif rule fell back to the body's sans in the build (not in dev).
 
 **Consequences.** About 100 KB of fonts, loaded only where needed (Windows fetches the mono one for glyphs Consolas lacks, such as arrows). The ring's canvas redraws once a font finishes loading. Checked by renaming the local fonts in a test browser, so the stand-ins show.
 
