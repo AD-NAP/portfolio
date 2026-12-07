@@ -166,7 +166,7 @@ export function Projects({ sectionRef }: { sectionRef?: (el: HTMLElement | null)
         <div className="projHead"><div className="lead">Projects</div><h2 className="huge">FORETHOUGHT</h2></div>
         <p className="tag">Prometheus: forethought. Plan it, then build it.</p>
         <figure className="plate">
-          <img src="img/thinker-laptop.webp" width={690} height={854} decoding="async"
+          <img src="img/thinker-laptop.webp" width={690} height={853} decoding="async"
             alt="A sticker of a Greek marble philosopher on an office chair, chin on hand, reading a laptop that rests on a column" />
         </figure>
         <div className="mono hint">Three projects, folded.<br />Open one to read it.<br /><br />Esc folds it back.</div>
