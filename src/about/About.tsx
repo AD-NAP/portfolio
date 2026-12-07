@@ -13,6 +13,10 @@ import type { Quality } from "../quality/quality";
 import "./about.css";
 
 const CHIN = 122; // the person's head rises over the paper above this line (the ears overlap VISION a little); the shoulders stay in the hole
+/** Only the head rises over the paper: above CHIN, the figure shows between these x (the head's width, in the figure's
+ *  units); the shoulders' tops, just above CHIN beside it, stay behind the paper (otherwise they show as two short
+ *  flat slivers either side of the hole once the figure has climbed up). */
+const HEAD_X = [166, 410];
 /** The cut-out, as large as fills the hole: its place in the figure's units. */
 const FIG = { x: 81, y: -51, w: 330, h: 1069 };
 
@@ -22,7 +26,7 @@ function Figure({ shown }: { shown: boolean }) {
   return (
     <svg className="figure" viewBox="0 0 520 400" style={{ opacity: shown ? 1 : 0 }} role="img" aria-label="Me in a grey suit and a panda mascot head, climbing out of a tear in the page">
       <defs>
-        <clipPath id="figClip"><path d={TEAR.hole} /><rect x="-200" y="-500" width="920" height={500 + CHIN} /></clipPath>
+        <clipPath id="figClip"><path d={TEAR.hole} /><rect x={HEAD_X[0]} y="-500" width={HEAD_X[1] - HEAD_X[0]} height={500 + CHIN} /></clipPath>
         <clipPath id="holeOnly"><path d={TEAR.hole} /></clipPath>
         <clipPath id="belowChin"><rect x="-200" y={CHIN} width="920" height="600" /></clipPath>
         <filter id="figShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="12" stdDeviation="10" floodColor="#10131c" floodOpacity=".45" /></filter>
