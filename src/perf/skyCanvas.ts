@@ -124,7 +124,9 @@ export function initSkyCanvas(hero12: HTMLElement, frame: HTMLElement) {
   const draw = () => {
     if (!pics.length || want === shown) return;
     shown = want;
+    const t0 = performance.now();
     for (let i = 0; i < SKY_BOX.length; i++) stamp(i, want);
+    ((window as unknown as { __skyMs?: number[] }).__skyMs ??= []).push(performance.now() - t0); // test hook: ms per redraw
   };
 
   let t = 0;
