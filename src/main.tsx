@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "./styles/fonts.css";
 import "./styles/page.css"; // first, so each component's own CSS comes after it
 import { App } from "./App";
 import { BAKE_PUNCH, HUD, fix } from "./perf/flags";

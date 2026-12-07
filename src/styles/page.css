@@ -11,7 +11,7 @@ body { background: #05070b; color: var(--ink); font-family: "Inter", "Segoe UI",
 .hero svg { position: absolute; inset: 0; width: 1440px; height: 900px; }
 /* type */
 .t { position: absolute; }
-.label { font-family: "Consolas", "SF Mono", monospace; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
+.label { font-family: "Consolas", "Mono Sub", "SF Mono", monospace; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--mute); }
 .name { font-weight: 800; letter-spacing: -.035em; line-height: .88; color: var(--ink); }
 .hair { position: absolute; background: rgba(241,236,228,.35); }
 .flk { animation: flk 9s steps(1) infinite; }

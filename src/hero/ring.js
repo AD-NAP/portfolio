@@ -27,7 +27,7 @@ function ringTexture(TS) {
   const g = c.getContext("2d");
   g.scale(TS, TS);
   const light = document.documentElement.dataset.theme === "light";
-  const ink = tint(light ? "#10131c" : "#f1ece4"), nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, monospace';
+  const ink = tint(light ? "#10131c" : "#f1ece4"), nameFont = '900 84px Inter, "Segoe UI", system-ui, sans-serif', mono = '13px Consolas, "Mono Sub", monospace';
   g.font = nameFont; g.letterSpacing = "-1px";
   const nameW = g.measureText("SHAFIK ADAM").width;
   g.font = mono; g.letterSpacing = MONO_LS;
@@ -65,6 +65,9 @@ export function startRing(canvas, { cuts, state, onSlow }) {
   const TS = 2;
   let tex = ringTexture(TS);
   addEventListener("themechange", () => { tex = ringTexture(TS); }, { signal });
+  // where Consolas is missing, the band's small text waits on the stand-in web font (styles/fonts.css): draw it again once
+  // that has loaded (a canvas doesn't redraw by itself)
+  document.fonts.addEventListener("loadingdone", () => { tex = ringTexture(TS); }, { signal });
   const off = document.createElement("canvas");
   const ctx = canvas.getContext("2d"), o = off.getContext("2d");
   let k = 0, sizedFor = -1;

@@ -13,12 +13,12 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .sheet12 .cross::before, .sheet12 .cross::after { content: ""; position: absolute; background: var(--ink); }
 .sheet12 .cross::before { left: 10px; top: 0; width: 1.2px; height: 22px; }
 .sheet12 .cross::after { top: 10px; left: 0; height: 1.2px; width: 22px; }
-.sheet12 .mono { position: absolute; font: 11px/1.6 Consolas, monospace; letter-spacing: .26em; text-transform: uppercase; color: var(--ink); }
+.sheet12 .mono { position: absolute; font: 11px/1.6 Consolas, "Mono Sub", monospace; letter-spacing: .26em; text-transform: uppercase; color: var(--ink); }
 .sheet12 .corner { top: 30px; }
 /* huge condensed words; each lead-in sits above its word, flush with the word's left edge */
 .word { position: absolute; left: 720px; width: max-content; transform: translateX(-50%); }
 .word .lead { font: 700 24px "Segoe UI", system-ui, sans-serif; letter-spacing: 1.1em; text-transform: uppercase; color: #ff3b2a; padding-left: .12em; }
-.word .huge { font: 400 236px/.84 Impact, "Arial Black", sans-serif; letter-spacing: -4px; white-space: nowrap; }
+.word .huge { font: 400 236px/.84 Impact, "Display Sub", "Arial Black", sans-serif; letter-spacing: -4px; white-space: nowrap; }
 .w2 .huge { font-size: 214px; }
 /* the painted eyes, printed inside the letters of VISION */
 .huge.eyes { color: transparent; background: url(/img/eye.webp) -232px -131px / 150% auto no-repeat; -webkit-background-clip: text; background-clip: text;
@@ -38,7 +38,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .hero .tear { position: absolute; inset: auto; left: 460px; top: 280px; width: 520px; height: 400px; overflow: visible; }
 .hero .bc svg { position: static; width: 150px; height: 26px; }
 .aboutNote, .stack { position: absolute; color: var(--ink); }
-.aboutNote b, .aboutNote h2, .stack b { display: block; margin: 0 0 12px; font: 12px Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; }
+.aboutNote b, .aboutNote h2, .stack b { display: block; margin: 0 0 12px; font: 12px Consolas, "Mono Sub", monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; }
 .aboutNote { left: 1080px; top: 72px; width: 320px; font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.01em; }
 .stack span { display: block; }
 .wholeSheet .reveal { opacity: 0; }
@@ -47,10 +47,10 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .plates { position: absolute; left: 80px; top: 600px; width: 270px; color: var(--ink); }
 .plates .sunStamp { display: block; width: 58px; height: 58px; margin-bottom: 26px; border-radius: 50%; background: #ff3b2a;
   box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px var(--hair); }
-.plates b { display: block; margin-bottom: 12px; font: 12px Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; font-weight: 400; }
-.plates p { margin: 0 0 9px; padding-top: 9px; border-top: 1px solid var(--rule); font: 15px/1.35 Georgia, serif; }
-.plates i { display: inline-block; width: 30px; font: 11px Consolas, monospace; font-style: normal; letter-spacing: .2em; color: var(--mute); }
-.sheet12 .year { position: absolute; left: 1230px; top: 816px; font: 15px Consolas, monospace; letter-spacing: .12em; color: var(--ink); }
+.plates b { display: block; margin-bottom: 12px; font: 12px Consolas, "Mono Sub", monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; font-weight: 400; }
+.plates p { margin: 0 0 9px; padding-top: 9px; border-top: 1px solid var(--rule); font: 15px/1.35 Georgia, "Serif Sub", serif; }
+.plates i { display: inline-block; width: 30px; font: 11px Consolas, "Mono Sub", monospace; font-style: normal; letter-spacing: .2em; color: var(--mute); }
+.sheet12 .year { position: absolute; left: 1230px; top: 816px; font: 15px Consolas, "Mono Sub", monospace; letter-spacing: .12em; color: var(--ink); }
 .sheet12 .bc { position: absolute; left: 1230px; top: 840px; color: var(--ink); }
 .aboutCards { position: absolute; inset: 0; pointer-events: none; }
 .aboutCards > * { pointer-events: auto; }
@@ -68,5 +68,5 @@ html[data-theme="light"] .angel.kurz { filter: none; } /* its paper shadow is dr
 .aboutLinks a { transition: box-shadow .35s ease, background .2s; }
 .aboutLinks a.lit { box-shadow: 0 0 28px 8px rgba(255,217,140,.65); }
 .aboutLinks { position: absolute; left: 1080px; top: 292px; display: flex; gap: 8px; opacity: 0; }
-.aboutLinks a { font-family: Consolas, monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; padding: 9px 12px; background: var(--btn); color: var(--btnText); cursor: pointer; }
+.aboutLinks a { font-family: Consolas, "Mono Sub", monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; padding: 9px 12px; background: var(--btn); color: var(--btnText); cursor: pointer; }
 .aboutLinks a:hover { background: #ff3b2a; }

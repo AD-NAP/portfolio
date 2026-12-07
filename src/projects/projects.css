@@ -1,7 +1,7 @@
 /* Projects (concept 03b): three folded map sheets side by side on the table. Everything is scoped under .projSec. */
 /* the same paper and ink as the Experience chart above, plus the sheet's own paper, toning and wear */
 .projSec { --paper: #f1ece4; --ink: #10131c; --mute: #6b6458; --hair: rgba(16,19,28,.32); --rule: rgba(16,19,28,.25); --slab: #e6dfd2; --hatch: #d9d1c3;
-  --shadow: rgba(40,30,20,.28); --mono: Consolas, "SF Mono", ui-monospace, monospace;
+  --shadow: rgba(40,30,20,.28); --mono: Consolas, "Mono Sub", "SF Mono", ui-monospace, monospace;
   --sheet: #fbf8f2; --sheetB: #ece6da; --tone: rgba(176,134,70,.18); --landE: rgba(176,140,80,.1); --waterE: rgba(80,96,112,.09);
   --scuff: rgba(255,255,255,.85); --corner: rgba(255,255,255,.6); --foldD: rgba(70,52,32,.1); --foldL: rgba(255,255,255,.7);
   position: relative; color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif;
@@ -32,15 +32,15 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .projCorner { left: 80px; top: 50px; } /* where Experience puts its own */
 .projHead { left: 80px; top: 104px; }
 .projHead .lead { font: 700 13px var(--mono); letter-spacing: .5em; text-transform: uppercase; color: var(--red); }
-.projHead .huge { font: 400 132px/.84 Impact, "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; }
-.projSec .tag { left: 80px; top: 262px; font: italic 20px Georgia, serif; color: var(--mute); margin: 0; }
+.projHead .huge { font: 400 132px/.84 Impact, "Display Sub", "Arial Narrow", sans-serif; letter-spacing: -3px; white-space: nowrap; margin: 12px 0 0; }
+.projSec .tag { left: 80px; top: 262px; font: italic 20px Georgia, "Serif Sub", serif; color: var(--mute); margin: 0; }
 /* a figure we haven't sourced yet: hatched plate with its caption */
 /* the figure: a marble thinker at a laptop, a sticker cut-out like About's (its soft shadow is in the picture) */
 .projSec .plate { right: 60px; top: 96px; width: 230px; height: 300px; margin: 0; display: grid; place-items: end center; transform: rotate(2deg); }
 .projSec .plate img { width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
 .projSec .hint { right: 60px; top: 432px; width: 230px; color: var(--mute); }
 /* the haiku beside the maps, in the tagline's italic serif so each line stays whole */
-.projSec .hint.poem { margin: 0; font: italic 15px/1.6 Georgia, serif; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.projSec .hint.poem { margin: 0; font: italic 15px/1.6 Georgia, "Serif Sub", serif; letter-spacing: 0; text-transform: none; white-space: nowrap; }
 
 /* shared print: small mono caps, svg text, the red marks, the wear's scuffs */
 .projSec .m { font: 10.5px/1.6 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--mute); }
@@ -52,7 +52,7 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 /* the printing on the sheets: text sits on a soft wash of paper so the map shows around it */
 .projSec .E .w { background: color-mix(in srgb, var(--sheet) 84%, transparent); box-shadow: 0 0 10px 7px color-mix(in srgb, var(--sheet) 84%, transparent); }
 .projSec .E .lab { color: var(--red); margin: 0 0 12px; display: inline-block; }
-.projSec .E .q { font: italic 20px/1.35 Georgia, serif; margin: 0; }
+.projSec .E .q { font: italic 20px/1.35 Georgia, "Serif Sub", serif; margin: 0; }
 .projSec .E svg.dg { display: block; width: 268px; height: 290px; overflow: visible; }
 .projSec .E .dg .bx, .projSec .E .dg .ln, .projSec .E .dg .dim path { fill: none; stroke: var(--ink); stroke-width: 1; }
 .projSec .E .dg .bx { fill: var(--sheet); }
@@ -61,9 +61,9 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .E .dg .key { fill: none; stroke: var(--ink); stroke-width: 2.2; }
 .projSec .E .dg text { font: 9.5px var(--mono); letter-spacing: .14em; fill: var(--ink); }
 .projSec .E .dg .tm { fill: var(--mute); font-size: 8.5px; }
-.projSec .E .cap { font: 15px/1.5 Georgia, serif; margin: 8px 0 0; }
-.projSec .E .fact { font: 400 46px/.95 Impact, sans-serif; color: var(--red); margin: 6px 0 16px; }
-.projSec .E .sub { font: 15.5px/1.5 Georgia, serif; margin: 0; }
+.projSec .E .cap { font: 15px/1.5 Georgia, "Serif Sub", serif; margin: 8px 0 0; }
+.projSec .E .fact { font: 400 46px/.95 Impact, "Display Sub", sans-serif; color: var(--red); margin: 6px 0 16px; }
+.projSec .E .sub { font: 15.5px/1.5 Georgia, "Serif Sub", serif; margin: 0; }
 .projSec .E .sub + .sub { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); color: var(--mute); }
 .projSec .E .go { position: absolute; left: 26px; bottom: 26px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
 /* the map */
@@ -73,7 +73,7 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .E .dc { stroke-opacity: .3; stroke-dasharray: 1 4; stroke-linecap: round; stroke-width: 1.1; }
 .projSec .E .rose { stroke-opacity: .5; stroke-width: .7; }
 .projSec .E .rosef { fill: var(--ink) !important; fill-opacity: .4; stroke: none !important; }
-.projSec .E .snd { font: italic 8.5px Georgia, serif; fill: var(--ink); fill-opacity: .42; }
+.projSec .E .snd { font: italic 8.5px Georgia, "Serif Sub", serif; fill: var(--ink); fill-opacity: .42; }
 .projSec .E .cart { stroke-opacity: .55; stroke-width: .9; }
 .projSec .E .cartf { fill: color-mix(in srgb, var(--sheet) 88%, transparent) !important; stroke: none !important; }
 .projSec .E .landE { fill: var(--landE) !important; stroke: none !important; }
@@ -86,7 +86,7 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 .projSec .E .riv { stroke-opacity: .5; stroke-width: 3.2; stroke-linecap: round; }
 .projSec .E .riv2 { stroke: var(--sheet) !important; stroke-width: 1.6; stroke-linecap: round; }
 .projSec .E .brg { stroke-opacity: .75; stroke-width: 1.2; }
-.projSec .E .pl { font: italic 9.5px Georgia, serif; fill: var(--ink); fill-opacity: .62; }
+.projSec .E .pl { font: italic 9.5px Georgia, "Serif Sub", serif; fill: var(--ink); fill-opacity: .62; }
 .projSec .E .wave { stroke-opacity: .35; stroke-width: .8; }
 .projSec .E .atl { stroke-opacity: .5; stroke-dasharray: 1.5 3; stroke-width: 1; }
 
@@ -131,8 +131,8 @@ html[data-theme="dark"] .projSec { --paper: #16181f; --ink: #ece6dc; --mute: #8a
 /* the cover: cartouche, summary, cells, the problem (shown once open) and the toggle */
 .projSec .gcart { left: 26px; top: 22px; width: 268px; height: 100px; display: grid; place-content: center; text-align: center; gap: 4px; }
 .projSec .gcart .m { font-size: 8px; letter-spacing: .22em; justify-content: center; }
-.projSec .gcart i { font: italic 24px/1.05 Georgia, serif; color: var(--ink); }
-.projSec .gsum { left: 26px; right: 26px; top: 134px; font: 16px/1.45 Georgia, serif; margin: 0; }
+.projSec .gcart i { font: italic 24px/1.05 Georgia, "Serif Sub", serif; color: var(--ink); }
+.projSec .gsum { left: 26px; right: 26px; top: 134px; font: 16px/1.45 Georgia, "Serif Sub", serif; margin: 0; }
 .projSec .gcells { left: 26px; right: 26px; top: 212px; display: grid; grid-template-columns: 1.65fr 1fr; letter-spacing: .14em; border-top: 1px solid var(--hair); }
 .projSec .gcells div { padding: 7px 0 0; }
 .projSec .gcells div + div { border-left: 1px solid var(--hair); padding-left: 12px; }

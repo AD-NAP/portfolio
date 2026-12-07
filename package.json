@@ -9,6 +9,9 @@
     "parity": "node tools/parity/parity.cjs"
   },
   "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/gelasio": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@gsap/react": "2.1.2",
     "gsap": "3.15.1",
     "react": "19.3.1",
