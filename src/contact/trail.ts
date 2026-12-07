@@ -123,7 +123,9 @@ export function initContact(sec: HTMLElement, projects: HTMLElement): () => void
 
   /** The road drawn up to `len` px: a dash array of the road's own dashes up to there, then one long gap. */
   const drawRoad = (len: number) => {
-    if (len <= 0) { road.style.strokeDasharray = `0 ${L + 10}`; shown = false; return; }
+    // none of it: hidden outright (a zero-length dash with a round cap still paints a dot where the road starts)
+    if (len <= 0) { road.style.strokeDasharray = `0 ${L + 10}`; road.style.visibility = "hidden"; shown = false; return; }
+    road.style.visibility = "";
     const u = 10 * k, n = Math.floor(len / u), rem = len - n * u;
     road.style.strokeDasharray = `${`${(6 * k).toFixed(2)} ${(4 * k).toFixed(2)} `.repeat(n)}${Math.min(6 * k, rem).toFixed(2)} ${L + 10}`;
     shown = true;
