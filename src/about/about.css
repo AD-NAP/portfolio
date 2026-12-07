@@ -44,7 +44,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .wholeSheet .reveal { opacity: 0; }
 .stack { left: 80px; top: 96px; font: 700 30px/1.12 Bahnschrift, "Arial Narrow", sans-serif; letter-spacing: .04em; text-transform: uppercase; }
 /* bottom left: a museum-style key to the figures, under the hero's sun as a printed stamp */
-.plates { position: absolute; left: 80px; top: 600px; width: 270px; color: var(--ink); }
+.plates { position: absolute; left: 80px; top: 600px; width: 300px; color: var(--ink); }
 .plates .sunStamp { display: block; width: 58px; height: 58px; margin-bottom: 26px; border-radius: 50%; background: #ff3b2a;
   box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px var(--hair); }
 .plates b { display: block; margin-bottom: 12px; font: 12px Consolas, "Consolas Sub", monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; font-weight: 400; }

@@ -10,7 +10,9 @@ import "./contact.css";
 
 const SEA = sea();
 /** The message, line by line: each line writes itself in, left to right. */
-const MESSAGE = ["You followed the road", "this far.", "Say hello."];
+// (the last two lines are a smaller afterthought, written in the same hand: .cLine.ps)
+const MESSAGE = ["You followed the road", "this far.", "Say hello.", "Looking forward to", "collaborating with you."];
+const PS_FROM = 3;
 
 export function Contact({ projects }: { projects: HTMLElement | null }) {
   const section = useRef<HTMLElement>(null);
@@ -44,7 +46,7 @@ export function Contact({ projects }: { projects: HTMLElement | null }) {
             <div className="cEdge mono">↑ from sheet 03</div>
             <div className="cHalf">
               <div className="mono cMute">Sheet 04 of 04 · Postcard</div>
-              <p className="cMsg">{MESSAGE.map((l) => <span key={l} className="cLine">{l}</span>)}</p>
+              <p className="cMsg">{MESSAGE.map((l, i) => <span key={l} className={`cLine${i >= PS_FROM ? " ps" : ""}${i === PS_FROM ? " gap" : ""}`}>{l}</span>)}</p>
               <div className="mono cMute cSign">Shafik Adam, Singapore, 2026</div>
             </div>
             <div className="cDivider" />

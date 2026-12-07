@@ -72,9 +72,9 @@ function Words() {
       <div className="stack"><b className="reveal">Stack</b>{STACK.map((t) => <span key={t} className="reveal">{t}</span>)}</div>
       <div className="plates">
         <span className="sunStamp reveal" /><b className="reveal">Plates</b>
-        <p className="reveal"><i>I.</i> The eye. The light-bringer.</p>
-        <p className="reveal"><i>II.</i> The bolt, out of the clouds.</p>
-        <p className="reveal"><i>III.</i> The fall. And the climb back up.</p>
+        <p className="reveal"><i>I.</i> The eye: see the problem first.</p>
+        <p className="reveal"><i>II.</i> The bolt: then ship it, fast.</p>
+        <p className="reveal"><i>III.</i> The climb: and keep getting back up.</p>
       </div>
       <div className="year reveal">XXVII.XII.XCVIII</div>
       <div className="bc reveal"><Barcode text="ABOUT-01" /></div>
