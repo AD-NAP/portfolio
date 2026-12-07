@@ -8,7 +8,7 @@ const out = process.argv[2];
   for (const k of [1, 2]) {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
     await p.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await p.goto("http://localhost:5340/portfolio-redesign/?quality=high"); await p.waitForTimeout(1500);
+    await p.goto("http://localhost:5340/portfolio/?quality=high"); await p.waitForTimeout(1500);
     await p.evaluate(() => { const e = document.getElementById("projects"); scrollTo(0, e.getBoundingClientRect().top + scrollY); }); await p.waitForTimeout(2500);
     const r = await p.evaluate((k) => { const e = document.querySelector(`#projSheet${k} .gtg`).getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height * .7 }; }, k);
     await p.mouse.click(r.x, r.y); await p.waitForTimeout(2600); await p.mouse.move(720, 450);

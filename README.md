@@ -2,7 +2,7 @@
 
 A preview of the redesigned portfolio, published with GitHub Pages so it can be viewed away from the desk.
 
-Live: https://ad-nap.github.io/portfolio-redesign/
+Live: https://ad-nap.github.io/portfolio/
 
 It is a desktop-first prototype: hero (cut-paper skyline, red sun, name on a 3D ring), About, and Experience (a star chart). Mobile layout and web fonts come later.
 
@@ -12,7 +12,7 @@ Built with Vite + React + TypeScript + GSAP, ported from a vanilla prototype tha
 
 ```sh
 npm ci
-npm run dev     # http://localhost:5340/portfolio-redesign/
+npm run dev     # http://localhost:5340/portfolio/
 npm run build   # typecheck, then build to dist/
 ```
 

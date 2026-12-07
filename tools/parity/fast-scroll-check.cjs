@@ -7,7 +7,7 @@ const out = process.argv[2];
   for (const mode of ["open", "switch"]) {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
     await p.addInitScript(() => localStorage.setItem("theme", "dark"));
-    await p.goto("http://localhost:5340/portfolio-redesign/?quality=high"); await p.waitForTimeout(1500);
+    await p.goto("http://localhost:5340/portfolio/?quality=high"); await p.waitForTimeout(1500);
     await p.evaluate(() => { const c = document.getElementById("contact"); scrollTo(0, c.getBoundingClientRect().top + scrollY - innerHeight); }); await p.waitForTimeout(2500);
     const click = async (k) => { const r = await p.evaluate((k) => { const e = document.querySelector(`#projSheet${k} .gcart i`).getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; }, k); await p.mouse.click(r.x, r.y); };
     if (mode === "switch") { await click(0); await p.waitForTimeout(2600); await click(1); } else await click(1);

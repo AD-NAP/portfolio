@@ -6,7 +6,7 @@ const out = process.argv[2];
   const b = await chromium.launch({ args: ["--use-angle=d3d11", "--ignore-gpu-blocklist"] });
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
-  await p.goto("http://localhost:5340/portfolio-redesign/?quality=high"); await p.waitForTimeout(2000);
+  await p.goto("http://localhost:5340/portfolio/?quality=high"); await p.waitForTimeout(2000);
   const same = async (name) => { const a = await p.screenshot(); await p.waitForTimeout(1200); const c = await p.screenshot(); let d = 0; for (let i = 0; i < a.length && i < c.length; i++) if (a[i] !== c[i]) d++; await p.screenshot({ path: `${out}/rm-${name}.png` }); return d === 0 && a.length === c.length ? "still" : "MOVES"; };
   const res = { hero: await same("hero") };
   await p.mouse.move(720, 450);
