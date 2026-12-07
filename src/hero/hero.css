@@ -26,7 +26,7 @@ html[data-theme="light"] .pinLayer .hair { background: rgba(16,19,28,.4); }
   --wall: #b4aa9a; --wallShade: rgba(16,19,28,.55); --rim: #8f8576; --crack: rgba(16,19,28,.62); --crackHi: rgba(255,255,255,.85); }
 html[data-theme="dark"] .hero12 { --paper: #16181f; --ink: #ece6dc; --slab: #1c1f28; --slabHi: rgba(255,255,255,.04); --mute: #8a8479; --hair: rgba(236,230,220,.18); --rule: rgba(236,230,220,.18);
   --knock: #ece6dc; --knockText: #16181f; --knock2: #ff3b2a; --knock2Text: #16181f; --btn: #ece6dc; --btnText: #16181f;
-  --wall: #2c2f39; --wallShade: rgba(0,0,0,.6); --rim: #4d5160; --crack: rgba(0,0,0,.85); --crackHi: rgba(255,255,255,.16); }
+  --wall: #2c2f39; --wallShade: rgba(0,0,0,.6); --rim: #4d5160; --crack: #000; --crackHi: rgba(236,230,220,.42); }
 .cream { position: absolute; inset: 0; transform-origin: 720px 450px; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
 .cutLines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .cutLines line { stroke: var(--hair); stroke-width: 1; }
