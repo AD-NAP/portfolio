@@ -42,7 +42,7 @@ export type Zone = { lo: () => number; hi: () => number; gain: number; rest?: ()
 
 const stops: Stop[] = [];
 const zones: Zone[] = [];
-let moving = false, settled = true, lastWheel = 0;
+let moving = false, settled = true, lastWheel = 0, lastHurry = 0;
 
 // The scrollbar's thumb hides while the page steps or scrubs: the steps move it in jumps (across the chart's still
 // stretch, for one), which reads as a glitch. A class on <html>, a moment after the last move (page.css); the bar
@@ -150,7 +150,12 @@ async function go(dir: 1 | -1) {
   const at = where(scrollY);
   const here = Number.isInteger(at) ? stops[at] : null;
   // something still plays here (the chart drawing in): a step down can't skip it, only hurry it along
-  if (dir > 0 && here?.playing?.()) { here.hurry?.(); return; }
+  // (counted at most every 150 ms: a trackpad swipe sends dozens of wheel events, and should count as about one)
+  if (dir > 0 && here?.playing?.()) {
+    const now = performance.now();
+    if (now - lastHurry >= 150) { lastHurry = now; here.hurry?.(); }
+    return;
+  }
   const i = Number.isInteger(at) ? at + dir : dir > 0 ? Math.ceil(at) : Math.floor(at);
   if (i < 0 || i >= stops.length) return;
   const to = stops[i], from = stops[i - dir];

@@ -118,8 +118,15 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     if (drawStart === null) return 0;
     return window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS);
   };
-  // hurry(): each extra step while it draws plays the rest faster (the start is moved back a little every frame)
-  let speed = 1, lastTick = 0;
+  // hurry(): extra steps while it draws play the rest faster, in tiers, so one or two stray notches change nothing:
+  // up to 2 extra steps, the whole drawing still takes PLAY_MS; 3 to 5, 2 s; 6 or more, 1.4 s. The speed is set so
+  // the rest ends on time (the start is moved back a little every frame).
+  let speed = 1, lastTick = 0, steps = 0, realStart = 0;
+  const hurryTo = (total: number) => {
+    if (drawStart === null || !Number.isFinite(drawStart)) return;
+    const now = performance.now(), p = clamp((now - drawStart) / PLAY_MS);
+    speed = Math.max(1, ((1 - p) * PLAY_MS) / Math.max(250, realStart + total - now));
+  };
   const tick = () => {
     raf = 0;
     const now = performance.now();
@@ -199,6 +206,11 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     complete: () => drawStart !== null && (window.__expT ?? clamp((performance.now() - drawStart) / PLAY_MS)) >= 1,
     // the rest of the drawing at once (the fold is starting)
     finish() { if (window.__expT === undefined) drawStart = -Infinity; draw(); },
-    hurry() { speed = Math.min(5, speed + 1.5); },
+    hurry() {
+      if (drawStart === null || !Number.isFinite(drawStart)) return;
+      if (!steps++) realStart = drawStart;
+      if (steps >= 6) hurryTo(1400);
+      else if (steps >= 3) hurryTo(2000);
+    },
   };
 }
