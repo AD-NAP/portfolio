@@ -143,7 +143,7 @@ export function initExperience(sec: HTMLElement, aboutFrame: HTMLElement, qualit
     // About is sticky and the page would carry it up: hold it in place until the paper has covered it
     const live = a > 0 && a < 1;
     aboutFrame.style.transform = a > 0 ? `translateY(${Math.min(y, vh)}px)` : "";
-    // hide About with opacity: a child that sets visibility: visible (the planet's fly-in does) would show through visibility: hidden
+    // hide About with opacity: a child that sets visibility: visible (Claude's sticker, popped out) would show through visibility: hidden
     aboutFrame.style.opacity = a >= 0.34 ? "0" : "";
     veil.style.display = live ? "block" : "none";
     if (live) {

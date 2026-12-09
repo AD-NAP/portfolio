@@ -15,11 +15,10 @@ Ported from the vanilla prototype one section at a time; every step kept the par
   - `scroll.ts`: the sunset, the split and the landing, driven by GSAP ScrollTrigger, plus the snap glide. `initHeroScroll(hero12, pins, state, hooks) -> dispose`.
   - `hero.css`.
 - `src/about/`: No. 01 / About, rendered by the hero into its strip tails and on top.
-  - `About.tsx`: the cards (person, planet sticker, links), the ink filters, and `useIntro(landed)`, which plays the intro and returns the two refs it needs.
-  - `AboutSheet.tsx`: the printed sheet. `full` adds the words, note, stack, plates and barcode. Each tear gets its own ids from `useId`.
+  - `About.tsx`: the cards (the person in the tear, moved left with the words), the ink filters, and `useIntro(landed)`, which plays the intro and returns the two refs it needs.
+  - `AboutSheet.tsx`: the printed sheet. `full` adds the words (grouped in `.centre`, which the intro moves left) and the column: the note, written out line by line, the stack, the links and the button for Claude's take. Each tear gets its own ids from `useId`.
   - `tear.ts`: the torn hole and the night behind it (seed 41).
   - `intro.ts`: the landing animations, `playIntro(cards, sheet) -> Animation[]`.
-  - `kurz-planet.js`: the planet sticker, `startPlanet(canvas, links, paused) -> dispose`. It pauses one scroll step past About's landing (`onPast` in `scroll.ts`), before the hand-over starts on the next step (`ABOUT_SCROLL` is 100 px, one wheel step).
   - `about.css`.
 - `src/experience/`: No. 02 / Experience.
   - `data.ts`: roles, stars and edges.
@@ -39,7 +38,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - `src/scroll/steps.ts`: the page's steps (ADR 0006). Sections register rest stops with `addStop({ order, lo, hi?, ms, via?, playing?, hurry?, arrive?, leave? }) -> remove`; one wheel gesture or key glides to the next one; `addZone({ lo, hi, gain, rest? })` keeps a stretch scrubbed, faster than the wheel (the sunset, About's lift). `stepping()` tells other scroll listeners to stand aside.
 - `src/contact/`: Contact (No. 04). `Contact.tsx` (the postcard on a paper sea at dawn), `scene.ts` (the sea, the lighthouse stamp, the postmark, the far lighthouse, as SVG strings), `contact.css`, and `trail.ts`, the island: at the end of Projects one scroll step draws the red road from where the maps were left (sheet 03's X, an open sheet's foot, or folded sheet 03's right edge, read from `data-map-open` on the Projects section), glides one screen down while the road loops and lands on the stamp, then reveals the card, the sunrise, the handwritten message and the links. One step up glides back and takes the road away.
 - `src/components/`: `ThemeToggle` (with its CSS).
-- `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter. On every level, the About planet rests while it is hidden (opacity 0 or `visibility: hidden` anywhere above it).
+- `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter.
   - `pageWatch.ts` (lab fix 4): one frame watcher for every scene (`busy()`), and naps for the canvas loops (`napper`, `wake`).
 - `src/perf/`: the Mac perf lab (`public/lab.html`, ADR 0004). Five fixes, each behind `?fix=` (`flags.ts`; `?fix=1,2,5`, `?fix=all`); with no flag the page is unchanged. `?hud` shows the frame meter (`hud.ts`). Fix 3's baked shadows (`shadows.ts`) and its optional baked colour punch (`punch.ts`, `?bakepunch`), and the lab's CSS (`lab.css`, every rule behind a class a flag sets).
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).

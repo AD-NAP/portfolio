@@ -104,16 +104,10 @@ function Column({ landed }: { landed: boolean }) {
   );
 }
 
-/** Kept for now, not printed (the About rework, 09-12-2026): the plates, the sun stamp, the date and the barcode. */
+/** Kept for now, not printed (the About rework, 09-12-2026): the date and the barcode. */
 export function Retired() {
   return (
     <>
-      <div className="plates">
-        <span className="sunStamp" /><b>Plates</b>
-        <p><i>I.</i> The eye: see the problem first.</p>
-        <p><i>II.</i> The bolt: then ship it, fast.</p>
-        <p><i>III.</i> The climb: and keep getting back up.</p>
-      </div>
       <div className="year">XXVII.XII.XCVIII</div>
       <div className="bc"><Barcode text="ABOUT-01" /></div>
     </>

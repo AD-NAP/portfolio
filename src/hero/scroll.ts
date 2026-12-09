@@ -2,10 +2,10 @@
 //   1. the sunset, over SUNSET_SCROLL px: the sun sinks, the haze fades, the windows light up step by step;
 //   2. one screen more: the strips slide up along their slant and About's tails rise into their place,
 //      then the gaps snap shut and the page lands on one whole sheet;
-//   3. ABOUT_SCROLL more (one wheel step), still pinned: About's animation pauses, then Experience takes over.
-// The sunset is scrubbed, at SUNSET_GAIN times the wheel (scroll/steps.ts: about eight notches, softly eased). One step past it
-// plays the split to About; one step up from About glides back to the night skyline. Scrolled some other way (the
-// scrollbar, touch), a small scroll past the sunset glides the rest of the way, the same.
+//   3. ABOUT_SCROLL more (one wheel step), still pinned, then Experience takes over.
+// One step from the top plays the sunset and the split to About as one move (scroll/steps.ts, HERO_MS); one step up
+// from About goes back to the top. Scrolled some other way (the scrollbar, touch), a small scroll past the sunset
+// glides the rest of the way.
 // GSAP's ScrollTrigger reports the scroll position; the maths below turns it into the scene. (No GSAP
 // pinning: the frame is pinned by CSS position: sticky, which Experience's overlap relies on.)
 // initHeroScroll(hero12, pins, state, hooks) starts it and returns dispose().
@@ -25,8 +25,6 @@ export type HeroHooks = {
   onLand(landed: boolean): void;
   /** true once the sheet has closed up, so the person can show through the tear */
   onFigure(shown: boolean): void;
-  /** true once the scroll has moved on past the landing (About's animation pauses before the hand-over) */
-  onPast(past: boolean): void;
   /** Lab fix 6: how many of the WIN_STEPS steps of windows are lit, instead of the .onN classes */
   onLights?(n: number): void;
 };
@@ -51,7 +49,6 @@ export function initHeroScroll(hero12: HTMLElement, pins: HTMLElement, state: He
 
   let lastP = -1, lastQ = -1;
   const render = (y: number) => {
-    hooks.onPast(y > SUNSET_SCROLL + innerHeight + 1); // React skips the update when it hasn't changed
     const p = clamp01(y / SUNSET_SCROLL), q = clamp01((y - SUNSET_SCROLL) / innerHeight);
     if (p === lastP && q === lastQ) return; // past the landing, every value below stays the same: skip the work
     lastP = p; lastQ = q;

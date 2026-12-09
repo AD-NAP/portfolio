@@ -1,14 +1,11 @@
 // No. 01 / About. The hero cuts the page into paper strips; each strip's tail carries a bare copy of
-// the sheet (AboutSheet), the whole sheet lies underneath, and the cards sit on top (the person in the tear). The hero renders these pieces in its own markup and tells them two
-// things from its scroll:
+// the sheet (AboutSheet), the whole sheet lies underneath, and the cards sit on top (the person in the tear).
+// The hero renders these pieces in its own markup and tells them two things from its scroll:
 //   landed: the strips have landed, so the intro plays (and is undone when you scroll back up)
 //   figureShown: the sheet has closed up, so the person can show through the tear
-import { LINKS, linkProps } from "../content/links";
 import { useEffect, useRef } from "react";
 import { playIntro } from "./intro";
-import { startPlanet } from "./kurz-planet.js";
 import { TEAR } from "./tear";
-import type { Quality } from "../quality/quality";
 import "./about.css";
 
 const CHIN = 122; // the person's head rises over the paper above this line (the ears overlap VISION a little); the shoulders stay in the hole
@@ -34,26 +31,6 @@ function Figure({ shown }: { shown: boolean }) {
       <g clipPath="url(#figClip)"><g className="climb" filter="url(#figShadow)"><image href="img/panda.webp" x={FIG.x} y={FIG.y} width={FIG.w} height={FIG.h} /></g></g>
       <g clipPath="url(#belowChin)"><g clipPath="url(#holeOnly)"><path d={TEAR.hole} fill="none" stroke="#000" strokeWidth="38" opacity=".7" filter="url(#figSoft)" /></g></g>
     </svg>
-  );
-}
-
-/** The planet sticker and the links: the planet's beam swings onto a hovered link, so they start together.
- *  `paused` holds the planet still (the page has scrolled on toward Experience). Kept for now, not shown (the About
- *  rework, 09-12-2026: the links are in the sheet's column). */
-export function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Quality }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const nav = useRef<HTMLElement>(null);
-  // the loop asks for these every frame, so a change doesn't restart the planet
-  const hold = useRef(paused);
-  useEffect(() => { hold.current = paused; }, [paused]);
-  const level = useRef(quality);
-  useEffect(() => { level.current = quality; }, [quality]);
-  useEffect(() => startPlanet(canvas.current!, [...nav.current!.querySelectorAll("a")], () => hold.current, () => level.current), []);
-  return (
-    <>
-      <div className="sticker angel kurz"><canvas ref={canvas} aria-label="A small paper planet with a lighthouse, a ring and a red moon" /></div>
-      <nav ref={nav} className="aboutLinks">{LINKS.map((l) => <a key={l.label} {...linkProps(l)}>{l.label}</a>)}</nav>
-    </>
   );
 }
 

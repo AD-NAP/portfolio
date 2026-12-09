@@ -90,7 +90,6 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
   // event, but they only flip a few times, and React skips the render when the value is unchanged.
   const [landed, setLanded] = useState(false);
   const [figureShown, setFigureShown] = useState(false);
-  const [past, setPast] = useState(false); // scrolled on past About's landing: its planet pauses
   const intro = useIntro(landed);
   // the ring reads the quality level from the shared box, so the box is kept in step with the prop
   useEffect(() => { state.current.quality = quality; }, [quality]);
@@ -144,7 +143,7 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
     return () => { sky.current?.dispose(); sky.current = null; };
   }, []);
   useEffect(() => initHeroScroll(hero12.current!, pins.current!, state.current, {
-    onLand: setLanded, onFigure: setFigureShown, onPast: setPast,
+    onLand: setLanded, onFigure: setFigureShown,
     onLights: fix(6) ? (n) => sky.current?.set(n) : undefined,
   }), []);
   useEffect(() => startRing(ring.current!, { cuts: CUTS, state: state.current, onSlow }), []);

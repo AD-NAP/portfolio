@@ -13,9 +13,6 @@ html.fx3 .hero12.baked .strip, html.fx3 .hero12.baked .cream { filter: none; }
 /* as before: no strip shadows on low, and the tails drop theirs once they have landed (scroll.ts sets filter: none) */
 html.fx3 .hero12[data-quality="0"] .strip > .bakedShadow { display: none; }
 html.fx3 .hero12 .cream[style*="filter: none"] > .bakedShadow { display: none; }
-/* the planet's soft shadow on dark paper (a live blur under a canvas that redraws every frame) goes: it is ink
-   on ink, and leaving it out changes 0.3% of the About screen by more than 8 levels out of 255 */
-html.fx3[data-theme="dark"] .angel.kurz { filter: none; }
 
 /* Lab fix 3 with ?bakepunch (html.fx3p): no colour filter over the hero either. The punch is baked into the colours
    (perf/punch.ts). The colours below are the ones written into the stylesheets, punched by the same sum:
@@ -31,8 +28,7 @@ html.fx3p[data-theme="light"] .huge.bolt { filter: url(#redInk) contrast(1.2) sa
 html.fx3p[data-theme="dark"] .huge.bolt { filter: url(#redInkDark) contrast(1.2) saturate(1.4) brightness(.96); }
 
 /* About's fixed colours */
-html.fx3p .hero12 .word .lead, html.fx3p .hero12 .aboutNote b, html.fx3p .hero12 .stack b, html.fx3p .hero12 .plates b { color: #f51b00; }
-html.fx3p .hero12 .plates .sunStamp { background: #f51b00; }
+html.fx3p .hero12 .word .lead, html.fx3p .hero12 .aboutCol .lbl { color: #f51b00; }
 html.fx3p .hero12 .aboutLinks a:hover { background: #f51b00; }
 html.fx3p .hero12 .aboutLinks a.lit { box-shadow: 0 0 28px 8px rgba(245,226,102,.65); }
 html.fx3p .hero12 .sheet12 .slab { box-shadow: 0 1px 0 var(--slabHi) inset, 0 4px 10px rgba(0,0,11,.12); }
