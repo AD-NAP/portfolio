@@ -11,10 +11,10 @@ const out = process.argv[2];
   const res = { hero: await same("hero") };
   await p.mouse.move(720, 450);
   const step = async () => { const t = Date.now(), y0 = await p.evaluate(() => scrollY); await p.mouse.wheel(0, 100); await p.waitForTimeout(150); return `${y0}>${await p.evaluate(() => scrollY)} in ${Date.now() - t}ms`; };
-  res.toNight = await step(); await p.waitForTimeout(800);
   res.toAbout = await step(); await p.waitForTimeout(1500);
   res.about = await same("about");
-  res.aboutShown = await p.evaluate(() => getComputedStyle(document.querySelector(".aboutNote")).opacity);
+  // the end state: the middle moved left, the note written out, the button shown, Claude's sticker still tucked away
+  res.aboutShown = await p.evaluate(() => [getComputedStyle(document.querySelector(".wholeSheet .centre")).translate, getComputedStyle(document.querySelector(".aboutCol .typed:last-child")).clipPath, getComputedStyle(document.querySelector(".claudeBtn")).opacity, getComputedStyle(document.querySelector(".roast")).visibility].join(" | "));
   res.toChart = await step(); await p.waitForTimeout(1500);
   res.chart = await same("chart");
   res.toProjects = await step(); await p.waitForTimeout(1500);

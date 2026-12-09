@@ -1,8 +1,10 @@
 // The About sheet: everything printed on the paper. The hero cuts the page into nine strips, and each
 // strip's tail carries a copy of the sheet; when they land, one whole sheet takes their place. So the
 // sheet is printed ten times: nine bare copies (paper, slabs, crosses, the tear) and one full copy
-// with the words, the note, the stack, the plates and the barcode.
-import { useId } from "react";
+// with the words round the tear and, once they have moved left, the column: the note, the stack, the links and
+// Claude's take.
+import { useEffect, useId, useState } from "react";
+import { LINKS, linkProps } from "../content/links";
 import { TEAR } from "./tear";
 
 /** The broken hole with the night sky behind it. Every copy needs its own ids for its clip, gradients
@@ -63,44 +65,81 @@ function Word({ n, lead, word, paint }: { n: 1 | 2; lead: string; word: string; 
 }
 
 const STACK = ["Python", "TypeScript", "AWS", "Svelte", "GraphQL"];
+/** The note, line by line: the intro writes each line out in turn. */
+const NOTE = ["Shafik Adam.", "Software engineer", "at Azbil, Singapore.", "I build cloud backends", "and AI tools."];
 
-/** What only the whole sheet prints. Each `.reveal` piece starts hidden and the intro brings it in. */
+/** The words in the middle: FROM VISION TO RESULTS round the tear. Once they have printed, the intro moves this
+ *  group (with the person, in the cards: About.tsx) to the left, and the column comes in on the right. */
 function Words() {
   return (
     <>
       <Word n={1} lead="From" word="VISION" paint="eyes" />
       <Word n={2} lead="To" word="RESULTS" paint="bolt" />
-      <div className="mono corner reveal" style={{ left: 80 }}>No. 01 / About</div>
-      <div className="mono corner reveal" style={{ left: 1080 }}>SG / 2026</div>
-      <div className="aboutNote reveal"><h2>About me</h2>Shafik Adam.<br />Software engineer<br />at Azbil, Singapore.<br />I build cloud backends<br />and AI tools.</div>
-      {/* Claude's roast: the sticker's bubble is left blank and the quote is set in real text over it */}
-      <figure className="roast reveal">
-        <img src="img/claude-roast.webp" width={720} height={679} decoding="async" alt="Claude Code's pixel mascot, coffee in hand, roasting me" />
-        <blockquote>You have a vault with a manager agent, spaced-repetition quizzes and a daily job digest, and the one paragraph you can&apos;t decide on is the one about yourself.</blockquote>
-      </figure>
-      <div className="stack"><b className="reveal">Stack</b>{STACK.map((t) => <span key={t} className="reveal">{t}</span>)}</div>
-      <div className="plates">
-        <span className="sunStamp reveal" /><b className="reveal">Plates</b>
-        <p className="reveal"><i>I.</i> The eye: see the problem first.</p>
-        <p className="reveal"><i>II.</i> The bolt: then ship it, fast.</p>
-        <p className="reveal"><i>III.</i> The climb: and keep getting back up.</p>
-      </div>
-      <div className="year reveal">XXVII.XII.XCVIII</div>
-      <div className="bc reveal"><Barcode text="ABOUT-01" /></div>
     </>
   );
 }
 
-export function AboutSheet({ full = false }: { full?: boolean }) {
+/** The column on the right, read top to bottom: who I am (written out), the stack, the links, and a button that
+ *  brings out Claude's take on me. Each `.reveal` piece starts hidden and the intro brings it in. */
+function Column({ landed }: { landed: boolean }) {
+  const [roast, setRoast] = useState(false);
+  useEffect(() => { if (!landed) setRoast(false); }, [landed]); // tucked away again when you scroll back up
+  return (
+    <div className="aboutCol">
+      <h2 className="lbl reveal"><i>01</i>About me</h2>
+      <p className="note">{NOTE.map((l) => <span key={l} className="typed">{l}</span>)}</p>
+      <h3 className="lbl reveal"><i>02</i>Stack</h3>
+      <p className="stack">{STACK.map((t) => <span key={t} className="reveal">{t}</span>)}</p>
+      <h3 className="lbl reveal"><i>03</i>Get in touch</h3>
+      <nav className="aboutLinks" aria-label="Contact">{LINKS.map((l) => <a key={l.label} className="reveal" {...linkProps(l)}>{l.label}</a>)}</nav>
+      <button type="button" className="claudeBtn reveal" aria-expanded={roast} aria-controls="roast" onClick={() => setRoast((v) => !v)}>
+        What Claude thinks of me <span aria-hidden="true">{roast ? "↑" : "↓"}</span>
+      </button>
+      {/* Claude's roast: the sticker's bubble is left blank and the quote is set in real text over it */}
+      <figure id="roast" className={roast ? "roast out" : "roast"}>
+        <img src="img/claude-roast.webp" width={720} height={679} decoding="async" alt="Claude Code's pixel mascot, coffee in hand, roasting me" />
+        <blockquote>You have a vault with a manager agent, spaced-repetition quizzes and a daily job digest, and the one paragraph you can&apos;t decide on is the one about yourself.</blockquote>
+      </figure>
+    </div>
+  );
+}
+
+/** Kept for now, not printed (the About rework, 09-12-2026): the plates, the sun stamp, the date and the barcode. */
+export function Retired() {
+  return (
+    <>
+      <div className="plates">
+        <span className="sunStamp" /><b>Plates</b>
+        <p><i>I.</i> The eye: see the problem first.</p>
+        <p><i>II.</i> The bolt: then ship it, fast.</p>
+        <p><i>III.</i> The climb: and keep getting back up.</p>
+      </div>
+      <div className="year">XXVII.XII.XCVIII</div>
+      <div className="bc"><Barcode text="ABOUT-01" /></div>
+    </>
+  );
+}
+
+export function AboutSheet({ full = false, landed = false }: { full?: boolean; landed?: boolean }) {
   return (
     <div className="sheet12">
       <div className="sheetContent">
-        <div className="slab" style={{ left: 380, top: 60, width: 130, height: 340 }} />
-        <div className="slab" style={{ left: 1260, top: 330, width: 100, height: 420 }} />
+        {!full && <div className="slab" style={{ left: 380, top: 60, width: 130, height: 340 }} />}
         <span className="cross" style={{ left: 40, top: 40 }} />
         <span className="cross" style={{ left: 40, top: 860 }} /><span className="cross" style={{ left: 1400, top: 860 }} />
-        <Tear />
-        {full && <Words />}
+        {full ? (
+          <>
+            <div className="mono corner reveal" style={{ left: 80, top: 852 }}>No. 01 / About</div>{/* bottom left: FROM moves over the top-left corner */}
+            <div className="mono corner reveal" style={{ left: 1080 }}>SG / 2026</div>
+            {/* moved left as one, after the words print (intro.ts) */}
+            <div className="centre">
+              <div className="slab" style={{ left: 380, top: 60, width: 130, height: 340 }} />
+              <Tear />
+              <Words />
+            </div>
+            <Column landed={landed} />
+          </>
+        ) : <Tear />}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 // About's intro: it plays on its own clock once the page lands, and is undone when you scroll back up.
-// The person climbs out of the tear, the planet sticker flies in, the links rise; on the sheet, the
-// words print in, then the corners, the stack word by word, the note, the sun stamp (the one sharp
-// beat) and its captions, and the barcode last.
+// The person climbs out of the tear while the words print in round it (FROM VISION TO RESULTS); then the whole
+// middle moves left (one group on the sheet, one in the cards, moved alike), and the column on the right reads in:
+// "About me" written out line by line, the stack word by word, the links, and the button for Claude's take.
 // playIntro(cards, sheet) starts every animation and returns them, so the caller can cancel them all.
 
 type Frames = Keyframe[];
@@ -15,11 +15,14 @@ const wipe = { easing: "cubic-bezier(.65,0,.35,1)" };
 const stencil: Frames = [{ clipPath: IN, ...wipe }, { clipPath: FULL, offset: 0.35, ...wipe }, { clipPath: FULL, offset: 0.6, ...wipe }, { clipPath: OUT }];
 const show: Frames = [{ opacity: 0 }, { opacity: 1 }];
 
+/** How far the middle moves left once the words have printed, and when (ms). */
+const SHIFT = -270, SHIFT_AT = 1850, SHIFT_MS = 800;
+/** How long each character of the note takes to write. */
+const CHAR_MS = 18;
+
 export function playIntro(cards: Element, sheet: Element): Animation[] {
   const steps: Step[] = [
     [cards.querySelector(".climb")!, [{ transform: "translateY(330px)" }, { transform: "translateY(0)" }], 1500, 150],
-    [cards.querySelector(".angel")!, [{ transform: "translate(620px,-160px) rotate(14deg)", visibility: "visible" }, { transform: "translate(0,0) rotate(-6deg)", visibility: "visible" }], 1400, 550],
-    [cards.querySelector(".aboutLinks")!, [{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none" }], 700, 1900],
   ];
   // every element matching `sel` on the sheet, each `step` ms after the one before
   const add = (sel: string, frames: Frames, dur: number, delay: number, step = 0, easing?: string, fill?: FillMode) =>
@@ -33,11 +36,25 @@ export function playIntro(cards: Element, sheet: Element): Animation[] {
   add(".w2 .huge.bolt", show, 1, 1200);
   add(".w2", [{ filter: "brightness(1)" }, { filter: "brightness(2.4)", offset: 0.12 }, { filter: "brightness(1)" }], 700, 1680);
   add(".corner", up(-12), 600, 100, 120);
-  add(".stack .reveal", up(), 650, 300, 70);
-  add(".aboutNote", up(), 800, 650);
-  add(".roast", [{ opacity: 0, transform: "translateY(18px) rotate(-6deg) scale(.92)" }, { opacity: 1, transform: "rotate(-2deg)" }], 700, 900, 0, "cubic-bezier(.34,1.4,.64,1)");
-  add(".sunStamp", [{ opacity: 0, transform: "scale(0)" }, { opacity: 1, transform: "scale(1)" }], 600, 1000, 0, "cubic-bezier(.34,1.6,.64,1)");
-  add(".plates b, .plates p", up(16), 600, 1150, 110);
-  add(".year, .bc", up(12), 600, 1500, 100);
+  // the middle moves left, both layers alike (translate: the words keep their own centring transform)
+  const left: Frames = [{ translate: "0 0" }, { translate: `${SHIFT}px 0` }];
+  [sheet.querySelector(".centre"), cards.querySelector(".centre")].forEach((el) => el && steps.push([el, left, SHIFT_MS, SHIFT_AT, "cubic-bezier(.65,0,.35,1)"]));
+  // the column: its first label, then the note written out a line at a time (each line unclipped in steps, one per
+  // character), then the stack, the links and the button
+  let t = SHIFT_AT + SHIFT_MS - 250;
+  const lbls = [...sheet.querySelectorAll(".aboutCol .lbl")];
+  if (lbls[0]) steps.push([lbls[0], up(10), 450, t]);
+  t += 250;
+  sheet.querySelectorAll<HTMLElement>(".aboutCol .typed").forEach((el) => {
+    const n = el.textContent!.length, ms = n * CHAR_MS;
+    steps.push([el, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], ms, t, `steps(${n}, end)`]);
+    t += ms + 40;
+  });
+  if (lbls[1]) steps.push([lbls[1], up(10), 450, t]);
+  add(".aboutCol .stack span", up(12), 450, t + 120, 70);
+  t += 120 + 5 * 70 + 150;
+  if (lbls[2]) steps.push([lbls[2], up(10), 450, t]);
+  add(".aboutLinks a", up(12), 450, t + 120, 80);
+  add(".claudeBtn", up(12), 500, t + 120 + 3 * 80 + 120);
   return steps.map(([el, frames, duration, delay, easing = sine, fill = "both"]) => el.animate(frames, { duration, delay, easing, fill }));
 }

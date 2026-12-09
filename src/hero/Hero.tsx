@@ -182,10 +182,10 @@ export function Hero({ frameRef, quality, onSlow }: { frameRef: Ref<HTMLDivEleme
                 </div>
               ))}
               <div ref={intro.sheet} className="wholeSheet">
-                <AboutSheet full />
+                <AboutSheet full landed={landed} />
                 <svg viewBox={`0 0 ${W} ${H}`} className="cutLines">{CUT_LINES.map((l) => <line key={l.x2} {...l} />)}</svg>
               </div>
-              <div ref={intro.cards} className="aboutCards"><AboutCards figureShown={figureShown} paused={past} quality={quality} /></div>
+              <div ref={intro.cards} className="aboutCards"><AboutCards figureShown={figureShown} /></div>
               {tile
                 ? <div className="grainTile" style={{ ...fill, backgroundImage: `url(${tile})` }} />
                 : <svg viewBox={`0 0 ${W} ${H}`} style={{ ...fill, pointerEvents: "none" }}><rect width={W} height={H} filter="url(#grain)" /></svg>}

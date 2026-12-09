@@ -1,6 +1,5 @@
 // No. 01 / About. The hero cuts the page into paper strips; each strip's tail carries a bare copy of
-// the sheet (AboutSheet), the whole sheet lies underneath, and the cards sit on top (the person, the
-// planet sticker, the links). The hero renders these pieces in its own markup and tells them two
+// the sheet (AboutSheet), the whole sheet lies underneath, and the cards sit on top (the person in the tear). The hero renders these pieces in its own markup and tells them two
 // things from its scroll:
 //   landed: the strips have landed, so the intro plays (and is undone when you scroll back up)
 //   figureShown: the sheet has closed up, so the person can show through the tear
@@ -38,9 +37,10 @@ function Figure({ shown }: { shown: boolean }) {
   );
 }
 
-/** The planet sticker and the links: the planet's beam swings onto a hovered link, so they start together. */
-/** `paused` holds the planet still (the page has scrolled on toward Experience). */
-function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Quality }) {
+/** The planet sticker and the links: the planet's beam swings onto a hovered link, so they start together.
+ *  `paused` holds the planet still (the page has scrolled on toward Experience). Kept for now, not shown (the About
+ *  rework, 09-12-2026: the links are in the sheet's column). */
+export function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Quality }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const nav = useRef<HTMLElement>(null);
   // the loop asks for these every frame, so a change doesn't restart the planet
@@ -57,15 +57,14 @@ function StickerAndLinks({ paused, quality }: { paused: boolean; quality: Qualit
   );
 }
 
-/** The cards on top of the sheet: the person in the tear, the planet sticker and the links. */
-export function AboutCards({ figureShown, paused, quality }: { figureShown: boolean; paused: boolean; quality: Quality }) {
+/** The cards on top of the sheet: the person in the tear, moved left with the words (intro.ts). */
+export function AboutCards({ figureShown }: { figureShown: boolean }) {
   return (
-    <>
+    <div className="centre">
       <Figure shown={figureShown} />
       {/* RESULTS' ink block, over the person in the tear: shown while the sheet's RESULTS is hovered (about.css) */}
       <div className="word wFront" aria-hidden="true"><div className="lead">To</div><div className="hw"><div className="huge">RESULTS</div><div className="huge knock">RESULTS</div></div></div>
-      <StickerAndLinks paused={paused} quality={quality} />
-    </>
+    </div>
   );
 }
 

@@ -35,7 +35,7 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .wholeSheet .word:hover .knock { clip-path: inset(-30px -30px -30px -30px); }
 /* RESULTS' block again, in the cards over the tear, so on hover it covers the person climbing out (the hover is the
    sheet's word: this copy lets the pointer through) */
-.aboutCards > .wFront { top: 546px; pointer-events: none; }
+.aboutCards .wFront { top: 546px; pointer-events: none; }
 .wFront .lead, .wFront .huge:not(.knock) { visibility: hidden; } .wFront .lead { margin-bottom: 34px; }
 .wFront .huge { font-size: 214px; }
 .wFront .knock { color: var(--knock2Text); background: var(--knock2); box-shadow: 0 0 0 22px var(--knock2); }
@@ -44,19 +44,39 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .w2 { top: 546px; } .w2 .lead { margin-bottom: 34px; }
 .hero .tear { position: absolute; inset: auto; left: 460px; top: 280px; width: 520px; height: 400px; overflow: visible; }
 .hero .bc svg { position: static; width: 150px; height: 26px; }
-.aboutNote, .stack { position: absolute; color: var(--ink); }
-.aboutNote b, .aboutNote h2, .stack b { display: block; margin: 0 0 12px; font: 12px Consolas, "Consolas Sub", monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; }
-/* top left, large: who I am; top right, smaller: the stack (swapped from the prototype, so the note leads) */
-.aboutNote { left: 80px; top: 96px; width: 300px; font: 700 28px/1.15 Bahnschrift, "Arial Narrow", sans-serif; letter-spacing: .01em; }
-.stack span { display: block; }
 .wholeSheet .reveal { opacity: 0; }
-/* Claude's roast, a sticker under the note: the quote sits in the bubble's blank middle (its place in the image, in %) */
-.roast { position: absolute; left: 70px; top: 284px; width: 340px; margin: 0; transform: rotate(-2deg); }
+/* the middle (the words round the tear, and the person in it, in the cards): one group per layer, moved left together
+   by the intro once the words have printed */
+.centre { position: absolute; inset: 0; pointer-events: none; }
+.wholeSheet .centre > * { pointer-events: auto; }
+.aboutCards > .centre { pointer-events: none; }
+/* the column on the right, read top to bottom: 01 about me (written out line by line), 02 stack, 03 the links,
+   then the button for Claude's take */
+.aboutCol { position: absolute; left: 880px; top: 96px; width: 500px; color: var(--ink); }
+.aboutCol .lbl { display: flex; gap: 12px; margin: 0 0 14px; font: 400 12px Consolas, "Consolas Sub", monospace; letter-spacing: .3em; text-transform: uppercase; color: #ff3b2a; }
+.aboutCol .lbl i { font-style: normal; color: var(--mute); }
+.aboutCol .note { margin: 0 0 40px; font: 700 34px/1.12 Bahnschrift, "Arial Narrow", sans-serif; letter-spacing: .01em; }
+.aboutCol .typed { display: block; width: max-content; }
+.wholeSheet .typed { clip-path: inset(0 100% 0 0); }
+.aboutCol .stack { margin: 0 0 40px; font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; }
+.aboutCol .stack span + span::before { content: " · "; color: var(--mute); }
+.aboutLinks { display: flex; gap: 8px; margin: 0 0 22px; }
+.aboutLinks a { font-family: Consolas, "Consolas Sub", monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; padding: 9px 12px; background: var(--btn); color: var(--btnText); cursor: pointer; text-decoration: none; transition: background .2s; }
+.aboutLinks a:focus-visible, .claudeBtn:focus-visible { outline: 2px solid #ff3b2a; outline-offset: 2px; }
+.aboutLinks a:hover { background: #ff3b2a; }
+/* Claude's take: an outlined button in Claude's orange on hover; the sticker pops out under it */
+.claudeBtn { display: inline-flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
+  font: 11px Consolas, "Consolas Sub", monospace; letter-spacing: .18em; text-transform: uppercase; transition: background .2s, border-color .2s, color .2s; }
+.claudeBtn:hover, .claudeBtn[aria-expanded="true"] { background: #d97757; border-color: #d97757; color: #10131c; }
+/* the sticker: the quote sits in the bubble's blank middle (its place in the image, in %) */
+.roast { position: absolute; left: 40px; top: 480px; width: 310px; margin: 0; pointer-events: none; visibility: hidden; opacity: 0;
+  transform: translateY(-30px) rotate(-10deg) scale(.5); transform-origin: 20% 0;
+  transition: opacity .2s, transform .35s cubic-bezier(.5,0,.75,0), visibility 0s .35s; }
+.roast.out { visibility: visible; opacity: 1; transform: rotate(-3deg); transition: opacity .2s, transform .55s cubic-bezier(.34,1.5,.64,1), visibility 0s; }
 .roast img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 .roast blockquote { position: absolute; left: 44.5%; top: 15%; width: 49%; height: 31%; margin: 0; display: grid; place-items: center;
-  font: italic 11.5px/1.3 Georgia, "Georgia Sub", serif; color: #10131c; text-align: center; }
-.stack { left: 1080px; top: 72px; width: 320px; font-size: 21px; line-height: 1.32; font-weight: 600; letter-spacing: -.01em; }
-/* bottom left: a museum-style key to the figures, under the hero's sun as a printed stamp */
+  font: italic 10.5px/1.28 Georgia, "Georgia Sub", serif; color: #10131c; text-align: center; }
+/* retired (AboutSheet.tsx, Retired): bottom left: a museum-style key to the figures, under the hero's sun as a printed stamp */
 .plates { position: absolute; left: 80px; top: 622px; width: 300px; color: var(--ink); }
 .plates .sunStamp { display: block; width: 58px; height: 58px; margin-bottom: 26px; border-radius: 50%; background: #ff3b2a;
   box-shadow: 0 0 0 8px var(--paper), 0 0 0 9px var(--hair); }
@@ -77,10 +97,5 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 /* light paper: a crisp cut-paper offset shadow instead of a soft one */
 html[data-theme="light"] .angel.kurz { filter: none; } /* its paper shadow is drawn in the scene, so the beam casts none */
 .angel.kurz canvas { width: 100%; height: 100%; display: block; }
-/* the beam lands on a hovered link: a warm halo round the button */
-.aboutLinks a { transition: box-shadow .35s ease, background .2s; }
+/* the beam lands on a hovered link (the planet, kept for now, not shown) */
 .aboutLinks a.lit { box-shadow: 0 0 28px 8px rgba(255,217,140,.65); }
-.aboutLinks { position: absolute; left: 1080px; top: 292px; display: flex; gap: 8px; opacity: 0; }
-.aboutLinks a { font-family: Consolas, "Consolas Sub", monospace; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; padding: 9px 12px; background: var(--btn); color: var(--btnText); cursor: pointer; text-decoration: none; }
-.aboutLinks a:focus-visible { outline: 2px solid #ff3b2a; outline-offset: 2px; }
-.aboutLinks a:hover { background: #ff3b2a; }
