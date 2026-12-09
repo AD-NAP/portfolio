@@ -6,7 +6,6 @@ import { onPageSlow } from "./quality/pageWatch";
 import { DEFS } from "./styles/defs";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { Contact } from "./contact/Contact";
-import { InkFilters } from "./about/About";
 import { Hero } from "./hero/Hero";
 import { Experience } from "./experience/Experience";
 import { Projects } from "./projects/Projects";
@@ -29,7 +28,6 @@ export default function DesktopApp() {
       <a className="skip" href="#projects">Skip to projects</a>
       <ThemeToggle />
       <svg width="0" height="0" style={{ position: "absolute" }} dangerouslySetInnerHTML={{ __html: DEFS }} />
-      <InkFilters />
       <Hero frameRef={setFrame} quality={quality.level} onSlow={quality.slower} />
       <div id="after" className="withExp">
         <Experience about={frame} projects={projects} quality={quality.level} />

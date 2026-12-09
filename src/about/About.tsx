@@ -45,29 +45,6 @@ export function AboutCards({ figureShown }: { figureShown: boolean }) {
   );
 }
 
-/** The duotone filters that print the paintings inside VISION and RESULTS. */
-export function InkFilters() {
-  return (
-    <svg width="0" height="0" style={{ position: "absolute" }}>
-      {/* red and black: grey levels map ink (#10131c) -> red (#ff3b2a) -> paper (#f1ece4), so the bolt stays the brightest thing */}
-      <filter id="redInk" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer><feFuncR type="table" tableValues="0.063 0.28 0.85 1 0.97" /><feFuncG type="table" tableValues="0.075 0.08 0.2 0.3 0.94" /><feFuncB type="table" tableValues="0.11 0.1 0.15 0.2 0.9" /></feComponentTransfer>
-      </filter>
-      <filter id="liftInk" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer><feFuncR type="linear" slope="1.7" intercept="-.3" /><feFuncG type="linear" slope="1.7" intercept="-.3" /><feFuncB type="linear" slope="1.7" intercept="-.3" /></feComponentTransfer>
-        <feComponentTransfer><feFuncR type="table" tableValues="0.25 0.55 0.97" /><feFuncG type="table" tableValues="0.26 0.54 0.95" /><feFuncB type="table" tableValues="0.3 0.53 0.91" /></feComponentTransfer>
-      </filter>
-      <filter id="redInkDark" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="saturate" values="0" />
-        <feComponentTransfer><feFuncR type="linear" slope="1.9" intercept="-.45" /><feFuncG type="linear" slope="1.9" intercept="-.45" /><feFuncB type="linear" slope="1.9" intercept="-.45" /></feComponentTransfer>
-        <feComponentTransfer><feFuncR type="table" tableValues="0.3 0.8 1 1 0.95" /><feFuncG type="table" tableValues="0.05 0.12 0.23 0.55 0.92" /><feFuncB type="table" tableValues="0.05 0.09 0.16 0.47 0.88" /></feComponentTransfer>
-      </filter>
-    </svg>
-  );
-}
-
 // The intro now playing, for the page's steps (scroll/steps.ts): a step down waits while it plays, so it can't be
 // skipped by accident; extra steps play it faster, in tiers, as the chart's drawing does: up to 2, as is; 3 to 5,
 // 1.75x; 6 or more, 2.5x.

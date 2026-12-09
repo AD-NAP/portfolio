@@ -49,7 +49,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - `src/theme/useTheme.ts`: the theme state (`<html data-theme>`, `localStorage`, a `themechange` event for the canvas and 3D code).
 - `src/styles/`: `page.css` (reset, type, the frame) and `defs.ts` (shared SVG filters).
 - `src/lib/rng.ts`: the seeded random numbers.
-- `public/img/`: the eye and Zeus fills, and the About figure cut-out (`panda.webp`: me in a panda mascot head), Claude's roast sticker (`claude-roast.webp`) and the Projects plate (`thinker-laptop.webp`).
+- `public/img/`: the eye and Zeus fills printed inside VISION and RESULTS on both pages (`*-ink.webp`, `*-ink-dark.webp`: colours baked by `tools/ink/`), and the About figure cut-out (`panda.webp`: me in a panda mascot head), Claude's roast sticker (`claude-roast.webp`) and the Projects plate (`thinker-laptop.webp`).
 
 ## Rules
 - Canvas, WebGL and scroll code live in imperative islands: `init(elements, options) -> dispose`, started and stopped by an effect. `dispose` undoes everything the island did outside its own elements.
@@ -61,6 +61,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - No scroll anchoring (`overflow-anchor: none` in `page.css`): the islands set the page's length after load, and anchoring would move a reloaded page.
 
 ## Tools
+- `tools/ink/`: the two paintings as they came, and `bake.py`, which bakes their colour filters into the fills in `public/img/` (light and dark): `py tools/ink/bake.py tools/ink public/img`.
 - `tools/parity/`: Playwright shots of six scroll states, light and dark, at two sizes, compared with `baseline/` (taken from the vanilla prototype, commit 943b19a).
   `npm run parity -- <url> <dir>`, then `py tools/parity/compare.py tools/parity/baseline <dir>`.
   - `click-theme.cjs` and `click-theme-chart.cjs` check the theme switch.

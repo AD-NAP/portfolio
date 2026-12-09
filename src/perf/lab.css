@@ -22,10 +22,7 @@ html.fx3p .punch { filter: none; }
 
 /* the photos keep their own small filters, with the punch added at the end */
 html.fx3p .hero .figure { filter: contrast(1.2) saturate(1.4) brightness(.96); }
-html.fx3p[data-theme="light"] .huge.eyes { filter: grayscale(1) contrast(1.45) brightness(.95) contrast(1.2) saturate(1.4) brightness(.96); }
-html.fx3p[data-theme="dark"] .huge.eyes { filter: url(#liftInk) contrast(1.2) saturate(1.4) brightness(.96); }
-html.fx3p[data-theme="light"] .huge.bolt { filter: url(#redInk) contrast(1.2) saturate(1.4) brightness(.96); }
-html.fx3p[data-theme="dark"] .huge.bolt { filter: url(#redInkDark) contrast(1.2) saturate(1.4) brightness(.96); }
+html.fx3p .huge.eyes, html.fx3p .huge.bolt { filter: contrast(1.2) saturate(1.4) brightness(.96); }
 
 /* About's fixed colours */
 html.fx3p .hero12 .word .lead, html.fx3p .hero12 .aboutCol .lbl { color: #f51b00; }

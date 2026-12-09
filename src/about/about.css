@@ -1,7 +1,7 @@
 /* About: the printed sheet, the person in the tear, and the column (note, stack, links, Claude's take). */
 /* on dark paper the paintings print as light ink: VISION as a negative, RESULTS from red up to paper */
-html[data-theme="dark"] .huge.eyes { filter: url(#liftInk); }
-html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
+html[data-theme="dark"] .huge.eyes { background-image: url(/img/eye-ink-dark.webp); }
+html[data-theme="dark"] .huge.bolt { background-image: url(/img/zeus-ink-dark.webp); }
 .sheet12, .wholeSheet { position: absolute; inset: 0; background: var(--paper); color: var(--ink); }
 .wholeSheet { opacity: 0; }
 .sheet12 { overflow: hidden; }
@@ -20,12 +20,11 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .word .lead { font: 700 24px "Segoe UI", system-ui, sans-serif; letter-spacing: 1.1em; text-transform: uppercase; color: #ff3b2a; padding-left: .12em; }
 .word .huge { font: 400 236px/.84 Impact, "Impact Sub", "Arial Black", sans-serif; letter-spacing: -4px; white-space: nowrap; }
 .w2 .huge { font-size: 214px; }
-/* the painted eyes, printed inside the letters of VISION */
-.huge.eyes { color: transparent; background: url(/img/eye.webp) -232px -131px / 150% auto no-repeat; -webkit-background-clip: text; background-clip: text;
-  filter: grayscale(1) contrast(1.45) brightness(.95); }
-/* the Zeus painting, printed inside RESULTS as a red and black duotone (filter #redInk): the raised bolt, the arm and the face */
-.huge.bolt { color: transparent; background: url(/img/zeus.webp) 0 -150px / 100% auto no-repeat; -webkit-background-clip: text; background-clip: text;
-  filter: url(#redInk); }
+/* The paintings printed inside the letters, their colours baked into the images (tools/ink/bake.py), so no browser
+   runs an SVG filter on clipped text (Safari's support for that is patchy). The painted eyes in VISION, in grey; */
+.huge.eyes { color: transparent; background: url(/img/eye-ink.webp) -232px -131px / 150% auto no-repeat; -webkit-background-clip: text; background-clip: text; }
+/* the Zeus painting in RESULTS as a red and black duotone: the raised bolt, the arm and the face */
+.huge.bolt { color: transparent; background: url(/img/zeus-ink.webp) 0 -150px / 100% auto no-repeat; -webkit-background-clip: text; background-clip: text; }
 /* the stencil: each word as an ink block with the letters cut out in paper. It wipes on and off during the
    entrance, and comes back on hover. */
 .hw { position: relative; }
