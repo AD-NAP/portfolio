@@ -11,6 +11,7 @@ import { PROJECTS, type DiagramPart } from "../projects/data";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { useArrive } from "./usePhone";
 import { Chart } from "./Chart";
+import { startPhoneRing } from "./ring";
 import "./phone.css";
 
 /** A delay for the arrival animations, in ms, as the --d variable. */
@@ -18,7 +19,8 @@ const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
 /** No. 00: the sun with the name on it sets behind the skyline as the page scrolls. */
 function Hero() {
-  const sun = useRef<HTMLDivElement>(null);
+  const sun = useRef<HTMLDivElement>(null), ring = useRef<HTMLCanvasElement>(null);
+  useEffect(() => startPhoneRing(ring.current!), []);
   useEffect(() => {
     const el = sun.current!;
     let raf = 0;
@@ -30,9 +32,9 @@ function Hero() {
   }, []);
   return (
     <header className="pzHero">
-      <div className="pzTag">SHAFIK ADAM</div>
+      <div className="pzTag">PORTFOLIO</div>
       <div className="pzMono pzMeta">Software engineer<br />Singapore<br />2026</div>
-      <div className="pzSun" ref={sun}><h1 className="pzName">SHAFIK<br />ADAM</h1></div>
+      <div className="pzSun" ref={sun}><canvas className="pzRing" ref={ring} aria-hidden="true" /><h1 className="pzName">Shafik Adam</h1></div>
       <svg className="pzSky" viewBox="360 560 720 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SKY }} />
       <div className="pzMono pzHint" aria-hidden="true">↓ Scroll</div>
     </header>
@@ -50,11 +52,11 @@ function About() {
       <div className="pzMono pzPin">No. 01 / About</div>
       <div className="pzMid pzA">
         <div className="pzLead" style={d(0)}>From</div>
-        <div className="pzBig pzWord" style={d(100)}>VISION</div>
+        <div className="pzBig pzWord pzEyes" style={d(100)}>VISION</div>
         <div className="pzHole" style={d(500)} />
         <div className="pzFig" style={d(700)}><img src="img/panda.webp" alt="Me, in a suit and a panda head, climbing out of the page" decoding="async" /></div>
         <div className="pzLead pzTo" style={d(300)}>To</div>
-        <div className="pzBig pzWord pzRed" style={d(400)}>RESULTS</div>
+        <div className="pzBig pzWord pzRed pzBolt" style={d(400)}>RESULTS</div>
       </div>
       <div className="pzCol pzA">
         <h2 className="pzLbl pzIn" id="pzAboutH" style={next(250)}><i>01</i>About me</h2>

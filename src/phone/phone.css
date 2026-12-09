@@ -37,9 +37,12 @@ body:has(.pz) .themeToggle button { padding: 6px 10px; gap: 6px; }
   background-image: repeating-linear-gradient(112deg, transparent 0 96px, var(--hair) 96px 97px, transparent 97px 190px), linear-gradient(var(--sky1), var(--sky2)); }
 .pz .pzTag { position: absolute; left: 22px; top: 64px; background: var(--ink); color: var(--paper); font: 700 12px var(--mono); letter-spacing: .22em; padding: 6px 10px; }
 .pz .pzMeta { position: absolute; left: 22px; top: 100px; line-height: 1.9; }
-.pz .pzSun { --p: 0; position: absolute; left: 50%; top: 27svh; width: min(78vw, 46svh); aspect-ratio: 1; margin-left: calc(min(78vw, 46svh) / -2);
-  border-radius: 50%; background: var(--red); display: grid; place-items: center; transform: translateY(calc(var(--p) * 34svh)); }
-.pz .pzName { margin: 0; font: 400 clamp(64px, 21vw, 96px)/.86 var(--imp); color: #10131c; text-align: center; transform: rotate(-14deg); letter-spacing: -.01em; }
+/* the sun is drawn on .pzRing with its ring (ring.ts), which carries the name; the box only places it. The canvas is
+   2.1 suns wide (HALF in ring.ts: 420 scene px each side of a sun of radius 200) */
+.pz .pzSun { --p: 0; --d: min(52vw, 34svh); position: absolute; left: 50%; top: 31svh; width: var(--d); aspect-ratio: 1; margin-left: calc(var(--d) / -2);
+  transform: translateY(calc(var(--p) * 34svh)); }
+.pz .pzRing { position: absolute; left: 50%; top: 50%; width: 210%; height: 210%; translate: -50% -50%; touch-action: pan-y; }
+.pz .pzName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
 .pz .pzSky { position: absolute; left: 0; bottom: 0; width: 100%; height: 44svh; }
 .pz .pzHint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; color: #f1ece4; opacity: .85; }
 
@@ -50,6 +53,14 @@ body:has(.pz) .themeToggle button { padding: 6px 10px; gap: 6px; }
 .pz .pzMid .pzRed { top: 238px; color: var(--red); }
 .pz .pzMid .pzLead { position: absolute; left: 2px; top: 0; }
 .pz .pzMid .pzTo { top: 224px; }
+/* the desktop's paintings printed inside the letters (about.css), offsets in em so they scale with the word: the eyes
+   in VISION, Zeus's raised bolt in RESULTS. The desktop's colour filters are baked into these copies, so no browser
+   has to run an SVG filter on text (Safari's support for that is patchy) */
+.pz .pzMid .pzEyes, .pz .pzMid .pzBolt { color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat; }
+.pz .pzMid .pzEyes { background-image: url(/img/eye-ink.webp); background-position: -.98em -.56em; background-size: 150% auto; }
+.pz .pzMid .pzBolt { background-image: url(/img/zeus-ink.webp); background-position: 0 -.7em; background-size: 100% auto; }
+html[data-theme="dark"] .pz .pzMid .pzEyes { background-image: url(/img/eye-ink-dark.webp); }
+html[data-theme="dark"] .pz .pzMid .pzBolt { background-image: url(/img/zeus-ink-dark.webp); }
 .pz .pzHole { position: absolute; left: 50%; top: 150px; width: 210px; height: 92px; margin-left: -80px; border-radius: 50%; background: var(--hole);
   clip-path: polygon(0 50%, 8% 22%, 20% 30%, 30% 6%, 46% 18%, 58% 0, 70% 16%, 86% 8%, 92% 30%, 100% 50%, 94% 76%, 80% 70%, 70% 96%, 52% 84%, 38% 100%, 26% 80%, 10% 86%); }
 .pz .pzFig { position: absolute; left: 50%; top: 52px; width: 186px; height: 172px; margin-left: -62px; overflow: hidden; }
