@@ -43,7 +43,6 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .w1 { top: 6px; } .w1 .lead { margin-bottom: 34px; }
 .w2 { top: 546px; } .w2 .lead { margin-bottom: 34px; }
 .hero .tear { position: absolute; inset: auto; left: 460px; top: 280px; width: 520px; height: 400px; overflow: visible; }
-.hero .bc svg { position: static; width: 150px; height: 26px; }
 .wholeSheet .reveal { opacity: 0; }
 /* the middle (the words round the tear, and the person in it, in the cards): one group per layer, moved left together
    by the intro once the words have printed */
@@ -76,9 +75,6 @@ html[data-theme="dark"] .huge.bolt { filter: url(#redInkDark); }
 .roast img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 .roast blockquote { position: absolute; left: 44.5%; top: 15%; width: 49%; height: 31%; margin: 0; display: grid; place-items: center;
   font: italic 10.5px/1.28 Georgia, "Georgia Sub", serif; color: #10131c; text-align: center; }
-/* retired (AboutSheet.tsx, Retired): the date and the barcode */
-.sheet12 .year { position: absolute; left: 1230px; top: 816px; font: 15px Consolas, "Consolas Sub", monospace; letter-spacing: .12em; color: var(--ink); }
-.sheet12 .bc { position: absolute; left: 1230px; top: 840px; color: var(--ink); }
 .aboutCards { position: absolute; inset: 0; pointer-events: none; }
 .aboutCards > * { pointer-events: auto; }
 .hero .figure { position: absolute; inset: auto; left: 460px; top: 280px; width: 520px; height: 400px; overflow: visible; pointer-events: none; opacity: 0; }

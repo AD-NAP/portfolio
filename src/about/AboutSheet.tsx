@@ -38,19 +38,6 @@ function Tear() {
   );
 }
 
-/** A barcode that spells `text` in its bars: each character's 8 bits, every third bar a little wider. */
-function Barcode({ text, w = 150, h = 26 }: { text: string; w?: number; h?: number }) {
-  const bars = [1, 0, 1];
-  for (const c of text) for (let b = 7; b >= 0; b--) bars.push((c.charCodeAt(0) >> b) & 1 ? 1 : 0, 0);
-  bars.push(1, 0, 1);
-  const unit = w / bars.length;
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} fill="currentColor" style={{ position: "static" }}>
-      {bars.map((on, i) => on ? <rect key={i} x={(i * unit).toFixed(2)} width={(unit * (i % 3 ? 1 : 1.6)).toFixed(2)} height={h} /> : null)}
-    </svg>
-  );
-}
-
 /** A huge word with its lead-in above it, and the ink stencil copy that wipes over it. */
 function Word({ n, lead, word, paint }: { n: 1 | 2; lead: string; word: string; paint: "eyes" | "bolt" }) {
   return (
@@ -101,16 +88,6 @@ function Column({ landed }: { landed: boolean }) {
         <blockquote>You have a vault with a manager agent, spaced-repetition quizzes and a daily job digest, and the one paragraph you can&apos;t decide on is the one about yourself.</blockquote>
       </figure>
     </div>
-  );
-}
-
-/** Kept for now, not printed (the About rework, 09-12-2026): the date and the barcode. */
-export function Retired() {
-  return (
-    <>
-      <div className="year">XXVII.XII.XCVIII</div>
-      <div className="bc"><Barcode text="ABOUT-01" /></div>
-    </>
   );
 }
 
