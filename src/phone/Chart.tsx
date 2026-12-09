@@ -2,7 +2,7 @@
 // newest at the top, each keeping its shape and its labels' placement, scaled down until it fits the width.
 // The red course still runs through the brightest star of each role, now from the bottom up to Now.
 // Each role draws itself as it scrolls in.
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { COURSE, EXP, type Constellation, type Star } from "../experience/data";
 
 const VW = 390, EDGE = 14, STAR_EDGE = 60, MAX_S = 0.8, GAP = 56, CHAR = 6.4; // CHAR: one label character's width at 9.5px mono
@@ -60,8 +60,27 @@ function layout() {
 const { roles: ROLES, height: VH } = layout();
 const course = COURSE.map((s) => { const r = ROLES.find((p) => p.c.stars.includes(s))!; return r.pts[r.c.stars.indexOf(s)]; });
 
+/** Each role draws itself when a third of it is on screen. Watched through plain HTML markers laid over the
+ *  chart (one per role), not the SVG groups themselves, which not every browser observes. */
+function useRoles() {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = box.current!, groups = root.querySelectorAll<SVGGElement>(".pzRole"), marks = root.querySelectorAll<HTMLElement>(".pzMark");
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { groups[Number((e.target as HTMLElement).dataset.role)].dataset.on = ""; io.unobserve(e.target); }
+    }, { threshold: 0.3 });
+    marks.forEach((m) => io.observe(m));
+    return () => io.disconnect();
+  }, []);
+  return box;
+}
+
 export function Chart() {
+  const box = useRoles();
   return (
+    <div className="pzChartBox" ref={box}>
+      {ROLES.map((r, i) => <div key={i} className="pzMark" data-role={i} aria-hidden="true"
+        style={{ top: `${(r.top / VH) * 100}%`, height: `${((r.nameY + NAME_H - r.top) / VH) * 100}%` }} />)}
     <svg className="pzChart" viewBox={`0 0 ${VW} ${VH.toFixed(0)}`} role="img" aria-label="Experience, newest first: the roles and what each one shipped">
       <g className="pzGrid" aria-hidden="true">
         <path d={`M-40 ${VH * 0.95} A ${VW * 1.6} ${VW * 1.6} 0 0 1 ${VW + 40} ${VH * 0.3}`} />
@@ -69,7 +88,7 @@ export function Chart() {
       </g>
       <path className="pzCourse" d={"M" + course.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")} />
       {ROLES.map(({ c, pts, labels, nameX, nameY }) => (
-        <g key={c.name} className="pzRole pzA">
+        <g key={c.name} className="pzRole">
           <g className="pzEdges">{c.edges.map(([a, b], i) => <path key={i} d={`M${pts[a][0]} ${pts[a][1]}L${pts[b][0]} ${pts[b][1]}`} pathLength={1} style={{ "--i": i } as CSSProperties} />)}</g>
           {c.stars.map((s, i) => {
             const [x, y] = pts[i], red = COURSE.includes(s);
@@ -88,5 +107,6 @@ export function Chart() {
         </g>
       ))}
     </svg>
+    </div>
   );
 }

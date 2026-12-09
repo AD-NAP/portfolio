@@ -43,7 +43,7 @@ function Hero() {
 function About() {
   const root = useArrive<HTMLElement>();
   const [roast, setRoast] = useState(false);
-  let t = 1500; // the column starts once the words and the person are in
+  let t = 150; // the column has its own arrival, so it starts as soon as it is on screen
   const next = (ms: number) => { const s = t; t += ms; return d(s); };
   return (
     <section className="pzSec pzAbout" aria-labelledby="pzAboutH" ref={root}>
@@ -115,9 +115,16 @@ function Projects() {
   const [open, setOpen] = useState(-1);
   const sheets = useRef<(HTMLElement | null)[]>([]);
   const toggle = (k: number) => {
-    setOpen((o) => (o === k ? -1 : k));
-    // keep the tapped cover in view while the sheet above it folds away
-    if (open !== k) requestAnimationFrame(() => sheets.current[k]?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    const prev = open, map = sheets.current[k];
+    setOpen(prev === k ? -1 : k);
+    if (!map) return;
+    // Bring the cover to the top of the screen: when opening, and when folding up from the sheet's foot (the cover
+    // is then above the screen). A sheet folding away above it is still open now, so take its height off the target.
+    const top = map.getBoundingClientRect().top;
+    if (prev === k && top >= 0) return;
+    let y = top + scrollY - 16;
+    if (prev !== -1 && prev < k) y -= sheets.current[prev]?.querySelector(".pzSheet")?.getBoundingClientRect().height ?? 0;
+    scrollTo({ top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   return (
     <section className="pzSec pzProj" id="projects" aria-labelledby="pzProjH" ref={root}>
@@ -143,7 +150,10 @@ function Projects() {
                 <h3 className="pzLbl">Result</h3>
                 <p className="pzFact">{p.fact.map((f) => <span key={f}>{f}</span>)}</p>
                 <p className="pzSerif pzSmall">{p.sub[0]}</p><p className="pzSerif pzSmall pzMute">{p.sub[1]}</p>
-                {p.link.href ? <a className="pzBtn" href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.label}</a> : <span className="pzBtn pzOff">{p.link.label}</span>}
+                <div className="pzFoot2">
+                  {p.link.href ? <a className="pzBtn" href={p.link.href} target="_blank" rel="noopener noreferrer">{p.link.label}</a> : <span className="pzBtn pzOff">{p.link.label}</span>}
+                  <button type="button" className="pzBtn" onClick={() => toggle(k)}>Fold up ↑</button>
+                </div>
               </div>
             </div>
           </div>
