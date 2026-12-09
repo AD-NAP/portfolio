@@ -106,3 +106,12 @@ Date: 07-12-2026. Status: accepted.
 **Decision.** With reduced motion nothing moves on its own; the visitor's scroll still sets the scene, and every step jumps (`scroll/steps.ts` already did; the zones don't scrub, they jump too). The ring is held as on the low quality level (no spin, clicks don't spin it, redrawn only when the scroll moves it). The windows don't flicker. About's intro is finished at once. The planet holds one pose and draws once (again on a resize, a theme change or a hovered link). The chart's stars don't breathe. The hero's snap glide is a jump.
 
 **Consequences.** Checked by `tools/parity/reduced-motion-check.cjs`: two shots 1.2 s apart match at the hero, About, the chart and Contact.
+
+## 0009: Phones get their own page, scrolled freely
+Date: 10-12-2026. Status: accepted.
+
+**Context.** Every desktop scene is drawn at 1440 x 900 and scaled to the window. On a phone (390 px wide) that shrank About, the chart, the maps and the postcard to about a quarter, and the steps only listen to the wheel and keys, so touch scrolled freely through scenes built for timed moves (About's column sat off screen).
+
+**Decision.** Below 640 px wide the app renders a separate phone tree (`src/phone`), chosen on the first render so the desktop scenes never mount there. Same content, read from the desktop's data. Native scrolling, no steps, pins or hand-overs; each block plays once on arrival. From mockups (10-12-2026): the chart stays a chart, its roles stacked newest first; the maps are stacked and unfold in place; the postcard stands upright. The hero keeps the skyline, the red sun and the name, and drops the 3D ring and the paper strips.
+
+**Consequences.** The desktop is unchanged (steps, Contact and reduced-motion checks pass). Two layouts to keep in step when content changes, but the content itself lives in one place. A phone turned sideways gets the desktop page, as before. The phone still downloads the desktop bundle (three.js included) without running it; splitting it out is a separate job.

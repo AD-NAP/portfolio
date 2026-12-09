@@ -11,10 +11,10 @@ import "./contact.css";
 const SEA = sea();
 /** The message, line by line: each line writes itself in, left to right. */
 // (the last two lines are a smaller afterthought, written in the same hand: .cLine.ps)
-const MESSAGE = ["You followed the road", "this far.", "Say hello.", "Looking forward to", "collaborating with you."];
-const PS_FROM = 3;
+export const MESSAGE = ["You followed the road", "this far.", "Say hello.", "Looking forward to", "collaborating with you."];
+export const PS_FROM = 3;
 /** The words written in the red accent. */
-const RED = /(hello|collaborating)/;
+export const RED = /(hello|collaborating)/;
 const inked = (line: string) => line.split(RED).map((w, i) => (i % 2 ? <em key={i} className="cRed">{w}</em> : w));
 
 export function Contact({ projects }: { projects: HTMLElement | null }) {

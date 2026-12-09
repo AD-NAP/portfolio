@@ -5,7 +5,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Source
 - `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
-- `src/App.tsx`: the page in order: the shared SVG filters, Hero, Experience, Projects, Contact, the theme switch. It passes the hero's frame and the Projects section to Experience and the Projects section to Contact, and the quality level to the hero and Experience.
+- `src/App.tsx`: picks the page: on a phone-width window (640 px or less, `phone/usePhone.ts`, read on the first render) the phone page, loaded lazily; otherwise the desktop page in order: the shared SVG filters, Hero, Experience, Projects, Contact, the theme switch. It passes the hero's frame and the Projects section to Experience and the Projects section to Contact, and the quality level to the hero and Experience.
 - `src/hero/`: the landing scene and the scroll down to About.
   - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
@@ -37,6 +37,10 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - `src/styles/fonts.css`: web fonts as fallbacks only (ADR 0007): `Consolas Sub`, `Impact Sub`, `Georgia Sub`, listed after Consolas, Impact and Georgia in every stack.
 - `src/scroll/steps.ts`: the page's steps (ADR 0006). Sections register rest stops with `addStop({ order, lo, hi?, ms, via?, playing?, hurry?, arrive?, leave? }) -> remove`; one wheel gesture or key glides to the next one; `addZone({ lo, hi, gain, rest? })` keeps a stretch scrubbed, faster than the wheel (the sunset, About's lift). `stepping()` tells other scroll listeners to stand aside.
 - `src/contact/`: Contact (No. 04). `Contact.tsx` (the postcard on a paper sea at dawn), `scene.ts` (the sea, the lighthouse stamp, the postmark, the far lighthouse, as SVG strings), `contact.css`, and `trail.ts`, the island: at the end of Projects one scroll step draws the red road from where the maps were left (sheet 03's X, an open sheet's foot, or folded sheet 03's right edge, read from `data-map-open` on the Projects section), glides one screen down while the road loops and lands on the stamp, then reveals the card, the sunrise, the handwritten message and the links. One step up glides back and takes the road away.
+- `src/phone/`: the phone page (ADR 0009), a separate tree with the same content (it reads the desktop data: About's note and stack, Experience's roles, the projects, the postcard's message and stamp). Scrolled freely; each block plays once as it arrives (`useArrive` sets `data-on`, never a class, so React re-renders keep it).
+  - `PhoneSite.tsx`: the hero (the real skyline, the sun with the name sets as you scroll), About (the words and the person, then the column reads in; Claude's take opens in flow), Experience, Projects (the three maps stacked; a cover unfolds its sheet in place, one at a time), Contact (the postcard stood upright).
+  - `Chart.tsx`: the constellations stacked newest first, each scaled to fit the width with its labels; labels that would leave the screen turn inward, a few are placed by hand (`PLACE`), and each has a paper halo.
+  - `phone.css`: every rule under `.pz`, every class prefixed `pz`, so it never meets the desktop CSS.
 - `src/components/`: `ThemeToggle` (with its CSS).
 - `src/quality/`: the quality dial (high, medium, low) for the whole page. `quality.ts` picks the starting level from the device's memory and cores and has the frame watcher; `useQuality()` in App holds the level and steps it down (never up) when the hero's frames are slow. `?quality=high|medium|low` pins it. `MAX_PIXEL_RATIO` caps every canvas per level (1x, 1.5x, 2x). On low the paper grain is a pre-drawn tile (`hero/grain.ts`) instead of a live SVG filter.
   - `pageWatch.ts` (lab fix 4): one frame watcher for every scene (`busy()`), and naps for the canvas loops (`napper`, `wake`).
@@ -51,7 +55,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 - Work that doesn't change between frames is done once and kept (the hand-over's bend points), and canvases rest while nothing on them changes or shows.
 - Scroll-driven values never go through React state: the islands set styles directly. Only moments that change what is rendered (`landed`, `figureShown`) are state.
 - Everything runs inside `<StrictMode>`, so a missing cleanup shows up in development.
-- Lighter work on weaker devices goes through the quality dial, not a separate version of the page. Every level keeps the same design.
+- Lighter work on weaker devices goes through the quality dial, not a separate version of the page. Every level keeps the same design. (The phone page is a separate layout for a narrow screen, not a lighter version: ADR 0009.)
 - No GSAP pinning: the hero frame is pinned by `position: sticky`, and Experience overlaps it by one screen. Projects is pulled up under Experience's track by the fold.
 - No scroll anchoring (`overflow-anchor: none` in `page.css`): the islands set the page's length after load, and anchoring would move a reloaded page.
 

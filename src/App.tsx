@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { usePhone } from "./phone/usePhone";
 import { fix } from "./perf/flags";
 import { onPageSlow } from "./quality/pageWatch";
 import { DEFS } from "./styles/defs";
@@ -10,7 +11,16 @@ import { Experience } from "./experience/Experience";
 import { Projects } from "./projects/Projects";
 import { useQuality } from "./quality/useQuality";
 
+// The phone page is its own small tree, loaded only on phones.
+const PhoneSite = lazy(() => import("./phone/PhoneSite"));
+
 export function App() {
+  const phone = usePhone();
+  if (phone) return <Suspense fallback={null}><PhoneSite /></Suspense>;
+  return <DesktopApp />;
+}
+
+function DesktopApp() {
   // The hero's sticky frame, which Experience takes over from. Passing the state setter as a ref
   // means React hands over the element as soon as it is on the page (and null when it goes).
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);

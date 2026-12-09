@@ -51,9 +51,9 @@ function Word({ n, lead, word, paint }: { n: 1 | 2; lead: string; word: string; 
   );
 }
 
-const STACK = ["Python", "TypeScript", "AWS", "Svelte", "GraphQL"];
+export const STACK = ["Python", "TypeScript", "AWS", "Svelte", "GraphQL"];
 /** The note, line by line: the intro writes each line out in turn. */
-const NOTE = ["Shafik Adam.", "Software engineer", "at Azbil, Singapore.", "I build cloud backends", "and AI tools."];
+export const NOTE = ["Shafik Adam.", "Software engineer", "at Azbil, Singapore.", "I build cloud backends", "and AI tools."];
 
 /** The words in the middle: FROM VISION TO RESULTS round the tear. Once they have printed, the intro moves this
  *  group (with the person, in the cards: About.tsx) to the left, and the column comes in on the right. */
