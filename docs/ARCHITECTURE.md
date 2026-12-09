@@ -5,7 +5,7 @@ Ported from the vanilla prototype one section at a time; every step kept the par
 
 ## Source
 - `src/main.tsx`: loads the page CSS, then mounts `<App />` inside `<StrictMode>`.
-- `src/App.tsx`: picks the page: on a phone-width window (640 px or less, `phone/usePhone.ts`, read on the first render) the phone page, loaded lazily; otherwise the desktop page in order: the shared SVG filters, Hero, Experience, Projects, Contact, the theme switch. It passes the hero's frame and the Projects section to Experience and the Projects section to Contact, and the quality level to the hero and Experience.
+- `src/App.tsx`: picks the page, each loaded lazily so neither downloads the other: on a phone-width window (640 px or less, `phone/usePhone.ts`, read on the first render) the phone page; otherwise `src/DesktopApp.tsx`, the desktop page in order: the shared SVG filters, Hero, Experience, Projects, Contact, the theme switch. It passes the hero's frame and the Projects section to Experience and the Projects section to Contact, and the quality level to the hero and Experience.
 - `src/hero/`: the landing scene and the scroll down to About.
   - `Hero.tsx`: the strips, tails, whole sheet, cards and pinned labels. Owns `landed` and `figureShown`, and starts the three islands below.
   - `geometry.ts`: the scene's numbers and the strip cuts (seed 9).
