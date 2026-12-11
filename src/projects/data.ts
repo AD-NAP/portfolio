@@ -45,8 +45,8 @@ export const PROJECTS: Project[] = [
       dim(0, 278, 282, "ONE QUESTION, ONE CITED ANSWER"), line("M50 50V100M100 120H160M219 140V190", "key"),
     ],
     how: "Retrieval (RAG) finds the passages. The agent answers, cites its sources and calls tools. An eval set measures it.",
-    fact: ["Cites its sources"],
-    sub: ["Answers questions over a document set, calls tools, and is measured against an eval set.", "Each answer points to the passage it came from."],
+    fact: ["2 → 0 of 15", "wrongly refused"],
+    sub: ["Real study questions it refused, before and after smaller chunks, on a 21-question eval.", "Each answer cites the passage it came from."],
     link: { label: "GitHub ↗", href: "https://github.com/AD-NAP/cumulus-coach" },
   },
   {
